@@ -8,6 +8,7 @@ import type { Asset } from '@engine/index';
 import { getPack } from '@content/index';
 import { copy } from '@content/copy/smallbiz';
 import { Round } from './Round';
+import { dollars } from '@skins/shared/format';
 
 const pack = getPack('dental')!;
 let root: HTMLDivElement;
@@ -18,7 +19,7 @@ function mount(seed = 7, debug = false, given?: Game) {
   const game = given ?? createGame(pack, seed);
   act(() => {
     render(
-      <Round game={game} pack={pack} cash={pack.meta.cashOnHand} cashPrev={pack.meta.cashOnHand} debug={debug} onCommit={onCommit} />,
+      <Round game={game} pack={pack} cash={pack.meta.cashOnHand} debug={debug} onCommit={onCommit} />,
       root,
     );
   });
@@ -64,6 +65,16 @@ afterEach(() => {
 });
 
 describe('Round', () => {
+  it('the cash pile opens on what is left, without replaying the last loss (B9)', () => {
+    // Motion allowed, so any entry tween would show a different first figure.
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }) as never;
+    const cash = pack.meta.cashOnHand - 12_345;
+    act(() => {
+      render(<Round game={createGame(pack, 7)} pack={pack} cash={cash} onCommit={onCommit} />, root);
+    });
+    expect(q('.cash__value')!.textContent).toBe(dollars(cash));
+  });
+
   it('starts with a full budget, no panel and a skip button', () => {
     mount();
     expect(q('.meter__value')!.textContent).toBe(`${copy.round.pointsLabel}: ${copy.round.points(5, 5)}`);

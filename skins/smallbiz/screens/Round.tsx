@@ -15,13 +15,12 @@ interface Props {
   pack: ScenarioPack;
   cash: number;
   /** Cash before last quarter's losses, so the pile settles in on open. */
-  cashPrev: number;
   /** Playtest only: show each card's hidden exploit odds this quarter. */
   debug?: boolean;
   onCommit: (ids: Id[]) => void;
 }
 
-export function Round({ game, pack, cash, cashPrev, debug, onCommit }: Props) {
+export function Round({ game, pack, cash, debug, onCommit }: Props) {
   const { state } = game;
   const [selected, setSelected] = useState<Set<Id>>(new Set());
   const [chip, setChip] = useState<StrategyId | null>(null);
@@ -152,7 +151,7 @@ export function Round({ game, pack, cash, cashPrev, debug, onCommit }: Props) {
           <QuarterPips current={state.round} total={pack.config.rounds} label={pack.meta.roundLabel} />
         </div>
         <div class="round-head__stats">
-          <CashPile value={cash} from={cashPrev} ms={900} />
+          <CashPile value={cash} />
           <div class="meter" role="status" aria-live="polite">
             <span class="meter__value">
               <span class="visually-hidden">{copy.round.pointsLabel}: </span>
