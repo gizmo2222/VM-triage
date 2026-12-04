@@ -620,6 +620,18 @@ ol {
   color: var(--ink-soft);
   padding-bottom: var(--space-3);
 }
+/* B28: on a phone the kicker takes its own line and the title gets the full width,
+   beside the +/− marker, instead of squeezing into the space the kicker leaves. */
+@media (max-width: 559px) {
+  .slip summary {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+  .slip__kicker + .slip__title {
+    flex: 1 1 calc(100% - 3rem);
+    min-width: 0;
+  }
+}
 
 /* ---- Chips --------------------------------------------------------------- */
 .chips {
