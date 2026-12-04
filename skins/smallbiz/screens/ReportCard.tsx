@@ -97,6 +97,13 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
   // Outcome line, rank, and whether the picks were a chip's picks.
   const rank = rows.filter((r) => r.cost < scorecard.player.totalCost).length + 1;
   const rankLabel = copy.report.rankLabel(rank, rows.length);
+  // B8: the same dice, played by each built-in order; ties are counted apart, never as wins.
+  const others = STRATEGY_IDS.map((id) => scorecard.strategies[id].totalCost);
+  const beatLine = copy.report.beatLine(
+    others.filter((c) => c > scorecard.player.totalCost).length,
+    others.length,
+    others.filter((c) => c === scorecard.player.totalCost).length,
+  );
   const matched = STRATEGY_IDS.find((id) => samePicks(scorecard.player.fixedByRound, scorecard.strategies[id].fixedByRound));
   const matchedName = matched ? (matched === 'blended' ? copy.report.flintscopeOrder : names[matched]) : undefined;
   const lostText = dollars(scorecard.player.totalCost);
@@ -184,6 +191,7 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
         <h2 id="outcome-title" class="outcome__lead">
           {outcome}
         </h2>
+        <p class="outcome__beat">{beatLine}</p>
         <p class="outcome__style">
           <span class="outcome__style-kicker">{copy.report.styleKicker}</span>{' '}
           <strong class="outcome__style-title">{style.title}</strong>{' '}

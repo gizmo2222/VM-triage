@@ -177,6 +177,10 @@ describe('smallbiz copy builders', () => {
     expect(p.rankLabel(1, 7)).toBe('1st of 7');
     expect(p.rankLabel(12, 12)).toBe('12th of 12');
     expect(p.sameAs('Scariest first')).toBe('same as Scariest first');
+    expect(p.beatLine(4, 6, 0)).toBe('You beat 4 of the 6 orders this year.');
+    expect(p.beatLine(6, 6, 0)).toBe('You beat all 6 orders this year.');
+    expect(p.beatLine(0, 6, 0)).toBe('You beat none of the 6 orders this year.');
+    expect(p.beatLine(3, 6, 2)).toBe('You beat 3 of the 6 orders this year and tied 2.');
     expect(p.luckLead(200, '$7')).toContain('again 200 times');
     expect(p.luckLucky(90)).toContain('better than 90 in 100');
     expect(p.luckRough(90)).toContain('worse than 90 in 100');
@@ -201,7 +205,7 @@ describe('smallbiz copy builders', () => {
         r.tileOpen(n), r.tilePicked(n), r.tileHit(n), r.panelTitle('Room', n), r.cost(n), r.picksHeading(n),
         r.commit(n), r.commitHint(n), r.cleanupTag(n), copy.reveal.auditFailed(n, 'x'), copy.reveal.emergencyNext(n),
         copy.report.rankLabel(n || 1, 7), copy.report.luckLucky(n), copy.report.luckRough(n), copy.report.luckMiddle(n),
-        copy.report.quarterShort(n),
+        copy.report.quarterShort(n), copy.report.beatLine(n, 6, 0), copy.report.beatLine(n, 6, 1),
       );
     }
     out.push(

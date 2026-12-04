@@ -150,6 +150,15 @@ export const copy = {
     outcomeTie: (lost: string, name: string) => `You lost ${lost}, tied with ${name} for the least.`,
     outcomeBehind: (lost: string, name: string, theirs: string) => `You lost ${lost}. ${name} would have lost ${theirs}.`,
     rankLabel: (rank: number, of: number) => `${ordinal(rank)} of ${of}`,
+    /** Strategy-rank line (B8): how many of the built-in orders the player's year beat outright, and how many it tied. */
+    beatLine: (beat: number, of: number, tied: number) =>
+      tied > 0
+        ? `You beat ${beat} of the ${of} orders this year and tied ${tied}.`
+        : beat === of
+          ? `You beat all ${of} orders this year.`
+          : beat === 0
+            ? `You beat none of the ${of} orders this year.`
+            : `You beat ${beat} of the ${of} orders this year.`,
     /** Shown after the rank when the player's picks matched a chip exactly, quarter for quarter. */
     sameAs: (name: string) => `same as ${name}`,
     /** Player style (B5): the order the player's picks were closest to, as a title and one line. See styleFor. */
