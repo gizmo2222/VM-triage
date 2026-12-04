@@ -35,7 +35,7 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B25 | "How the dice work" page or section, plain words, no jargon | research #15 | M | 2 | done 2026-12-04 |
 | B26 | Insurer framing on the report: which of the player's fixes match common questionnaire controls; never claim an insurer accepts anything | research #11 | M | 2 | done 2026-12-04 |
 | B27 | "Play it as a team" printable host sheet as a print-stylesheet page (one seed, three debrief questions); role prompts (#22) would build on it (Nick approved, 2026-12-04) | research #10, #22; summary 9 | M | 2 | todo |
-| B28 | Event slip summary wraps under 560 px instead of truncating | findings phase 6 deferred | S | 1 | todo |
+| B28 | Event slip summary wraps under 560 px instead of truncating | findings phase 6 deferred | S | 1 | done 2026-12-04 |
 | B29 | Duplicate coach and empty-panel text on desktop when nothing is selected | findings phase 6 deferred | S | 1 | todo |
 | B30 | Small-business clean-ups: `Grade` thresholds out of smallbiz copy, local `capitalise` in ReportCard.tsx, `KIND_ICON` pack ids into `ScenarioMeta` | findings phase 5 risky | S | 1 | todo |
 | B31 | Pro clean-ups: `roundLabel` render or drop, `MISS = 0.2` and the ±0.3 note read from TUNING, copy-link logic shared in skins/shared with its 2 s timer cleared on unmount | findings phase 5 risky | S | 1 | todo |
@@ -126,3 +126,12 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B25, 2026-12-04** (afe3121). "How the dice work", a closed `<details class="fold dice">` (components/DiceExplainer.tsx) on the Intro after "How it works" and on the report after the long run.
   Copy `copy.dice`: every figure is computed from `TUNING` with `oneIn` / `timesAs` (about 1 in 5 quarters, about 4 times when exposed, about twice when already used); "same dice" once; never a card's own odds.
   Not eye-checked in a browser; DiceExplainer.test renders it on both screens.
+- **Build fix, 2026-12-04** (cd041ac). B25's `TUNING` import in content/copy/smallbiz.ts reached vite.config.ts through build/meta.ts and content/copy/meta.ts, where aliases do not resolve, so `npm run build` and `npm run dev` failed on main while the suite passed.
+  `SITE_TITLE` now lives in content/copy/meta.ts, which imports nothing; smallbiz.ts reads it from there. New build/config.test.ts loads the config with Vite's `loadConfigFromFile`, so the suite catches this now.
+  Rule for later rows: nothing reachable from vite.config.ts (build/*.ts and what they import) may use `@engine`, `@content` or `@skins`, except type-only imports.
+- **B26, 2026-12-04** (04ad4a4). The report has a "What an insurer would ask about your year" card between the ledger and the order comparison: a summary line ("…ask about N of the problems you had. You fixed n."), a closed fold with one row per control family and its status in words, and fine print that the game cannot say whether any insurer would accept anything.
+  content/insurer.ts groups the questionnaire findings (`compliance: true`, plus those from events the year drew) into 12 families by tag, first match wins, `other` as the fallback (router, USB, shared PCs); labels in `copy.report.insurer`. insurer.test.ts checks every finding lands in one family and the copy never mentions acceptance, discounts or premiums.
+  Not eye-checked in a browser (pane hidden). Role prompts or the host sheet could reuse the family list.
+- **B28, 2026-12-04** (5a879ac). Under 560 px the event slip summary wraps: the kicker takes its own line and the title gets the full width beside the +/- marker (`flex-wrap` plus `.slip__kicker + .slip__title` basis in app.css). Nothing in the CSS truncated the title; it was squeezed into the width the nowrap kicker left.
+  New skins/smallbiz/layout.test.ts reads app.css and checks the phone rule and that no slip rule clips the title.
+  Not eye-checked in a browser (pane hidden); carried "Still on" slips have no kicker and are unchanged.
