@@ -135,3 +135,6 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B28, 2026-12-04** (5a879ac). Under 560 px the event slip summary wraps: the kicker takes its own line and the title gets the full width beside the +/- marker (`flex-wrap` plus `.slip__kicker + .slip__title` basis in app.css). Nothing in the CSS truncated the title; it was squeezed into the width the nowrap kicker left.
   New skins/smallbiz/layout.test.ts reads app.css and checks the phone rule and that no slip rule clips the title.
   Not eye-checked in a browser (pane hidden); carried "Still on" slips have no kicker and are unchanged.
+- **B27, 2026-12-04** (f60633b). New page /team/ (team/index.html, always built, same CSP): a printable host sheet with a business picker, one year code fixed in the URL, the full game link, five run steps and three debrief questions with ruled answer lines; `@media print` fits one A4 or Letter page. The Intro links to it under the folds (`teamSheetHref`, `b` only).
+  Copy in content/copy/team.ts (jargon-checked by content/__tests__/team.test.ts); skins/smallbiz/team/ holds HostSheet.tsx, team.css, main.tsx and HostSheet.test.tsx; csp.test.ts covers /team/.
+  Print layout eye-checked by the worker with Playwright print emulation; a `BASE_PATH=/game/` build is not checked by hand. Role prompts (#22) would add a section to this sheet.
