@@ -17,9 +17,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B7 | Keep the game on Back and Reload: sessionStorage (try/catch for private windows) or a history entry per screen | research #8; SWEEP 15; summary 7 | M | 3 | done 2026-12-04 |
 | B8 | Strategy-rank line on the report: "You beat 4 of 6 playbooks this year" | research #14 | S | 2 | done 2026-12-04 |
 | B9 | Round cash pile starts where the reveal ended instead of replaying last quarter's loss (`cashPrev`) | SWEEP 8 | S | 2 | done 2026-12-04 |
-| B10 | Result map marks the tiles hit this quarter, not just ever | findings phase 6 deferred | S | 2 | todo |
-| B11 | Run the long-run simulation after first paint (first report blocks 100-200 ms on slow phones) | findings phase 6 deferred | S | 2 | todo |
-| B12 | Report on a phone: collapse "How the other orders did" (report is about 4,000 px long) | SWEEP 7 | S | 2 | todo |
+| B10 | Result map marks the tiles hit this quarter, not just ever | findings phase 6 deferred | S | 2 | done 2026-12-04 |
+| B11 | Run the long-run simulation after first paint (first report blocks 100-200 ms on slow phones) | findings phase 6 deferred | S | 2 | done 2026-12-04 |
+| B12 | Report on a phone: collapse "How the other orders did" (report is about 4,000 px long) | SWEEP 7 | S | 2 | done 2026-12-04 |
 | B13 | `RoundResult.test` fakes an audit pass; pin a seed that really passes now that `auditAllowance` exists | state Deferred, balance and tests | S | 2 | todo |
 | B14 | One jargon regex shared by packs.test.ts L7, smallbiz screens.test.tsx L17 and copy.test.ts L210; fix any copy the tighter regex catches | findings phase 5 risky | S | 2 | todo |
 | B15 | Move the FlintScope CTA above the replay buttons on the report | findings phase 6 deferred; state Deferred | S | 2 | folded into B6 (Nick, 2026-12-04): CTA first only after a bad year |
@@ -93,3 +93,12 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
   For B38: `playerRank`, `bestStrategy` and `worstStrategy` are still unread by the small-business skin.
 - **B9, 2026-12-04** (aa850ee). Round no longer takes `cashPrev`; the round cash pile opens on the cash left, since the reveal already showed the loss. App's `cashBeforeLastRound` is gone.
   Round.test checks the first figure with motion allowed.
+- **B10, 2026-12-04** (6870e79). The reveal's map marks tiles hit in the quarter being revealed: `tile--recent` (tinted fill, heavier ring, dashed outline in forced colours) and the hit line reads "hit 3 times, 1 this quarter".
+  `TileInfo.recent` in components/BusinessMap.tsx, filled by RoundResult as break-ins reveal; copy `copy.round.tileHitRecent`. Two contrast pairings on `bad-soft` added to theme.test.ts.
+  The Round screen's map is unchanged (it shows totals only).
+- **B11, 2026-12-04** (ed4564a). The report paints first and plays the 200-year long run on the next task (`useLongRun` in screens/ReportCard.tsx); until then the long-run block shows `copy.report.longRunPending` with `aria-busy`.
+  A pack already cached this page load renders at once. `replayLuck` (100 years) and the style title still run in the first render, since the CTA placement needs the luck line.
+  New DOM test file screens/ReportCard.test.tsx (`clearLongRunCache` is exported for it). Server-rendered tests see the placeholder.
+- **B12, 2026-12-04** (4250a58). Under 560 px the order comparison shows only you, the best other order and the FlintScope order; the rest fold behind "Show the other N orders" (`bars__toggle`, aria-expanded, CSS-only hiding so desktop is unchanged).
+  Copy `copy.report.ordersMore` / `ordersFewer`. Checked at 375 px in the browser pane: 3 rows and the toggle, page about 3,200 px.
+  B22 (reveal on a phone) can reuse the same fold-by-class pattern.
