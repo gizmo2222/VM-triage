@@ -17,7 +17,7 @@ Dev server on http://localhost:5173 (`.claude/launch.json` config `dev` pins the
 ```powershell
 npm test
 ```
-Vitest, 39 files and 488 tests, about 6 seconds warm (up to 25 cold). DOM tests (screens, components, App flows) run under happy-dom, chosen per file by a `// @vitest-environment happy-dom` docblock; the rest run in Node. The balance test (500 seeds per scenario, all strategies, both configurations) is the slow part and is the gate on any change to findings, events or `engine/tuning.ts`. One file:
+Vitest, 40 files and 500 tests, about 6 seconds warm (up to 25 cold). DOM tests (screens, components, App flows) run under happy-dom, chosen per file by a `// @vitest-environment happy-dom` docblock; the rest run in Node. The balance test (500 seeds per scenario, all strategies, both configurations) is the slow part and is the gate on any change to findings, events or `engine/tuning.ts`. One file:
 ```powershell
 npx vitest run engine/__tests__/game.test.ts
 ```
@@ -75,6 +75,7 @@ The full map with every symbol is [docs/doc-map.md](docs/doc-map.md). Line numbe
 - `pro.ts` (33): `PRO_CONFIG` L10 (8 rounds, 5 points, event from round 1), `toPro` L12, `proPacks` L21, `getProPack` L24, `baseIdOf` L30, `defaultProPackId` L33.
 - `scenarios/dental.ts`, `manufacturer.ts`, `ecommerce.ts` (389 each, identical shape): `f(...)` builder from `scenarios/builder.ts` (24), `assets` ~L16-27, 30 `findings` ~L28-167, event-added asset ~L168-176, 7 `events` ~L177-280 (the `new-*` event adds 2 findings), `base` with config, `economics.auditAllowance` and `meta` L282-352, `headlines` L354-387, export L389.
 - `copy/smallbiz.ts` (392): `SMALLBIZ_STRATEGY_IDS` L11-18, `sortChipsFor` L27-35, `strategyNamesFor` L38, `copy` L55-307 (intro L59, round L86, reveal L130 with break-in `why` L149, report L166, player style L229), `styleFor` L312, `ordinal` L318, `gradeForRatio` L333, B24 `breakInReasons` L355, `breakInWhy` L373, `flaggedByEvents` L384.
+- `insurer.ts` (94): B26, `insurerFamilyOf` and `insurerYear` group questionnaire findings into plain control families for the report (labels in `copy.report.insurer`).
 - `copy/pro.ts` (177): `METHODS` L17-32, `FORMULA` L37-48 (published blended weights, checked by `formula.test.ts`), `pro` L50-174.
 - Tests: `copy.test.ts` (496) copy builders for both skins; `packs.test.ts` (45) validation, jargon regex L7, headline length, icon ids, voice and cash; `formula.test.ts` (53) published formula equals `blendedScore`; `events.test.ts` (27) event copy per pack.
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Game, Scorecard, StrategyId } from '@engine/types';
 import { allFindings, coverage, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
+import { insurerYear } from '@content/insurer';
 import { SMALLBIZ_STRATEGY_IDS as STRATEGY_IDS, copy, strategyNamesFor, styleFor } from '@content/copy/smallbiz';
 import { findingTitle } from '../components/FindingCard';
 import { Icon } from '../components/Icon';
@@ -87,6 +88,10 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     (r) => r.eventId && pack.events.find((e) => e.id === r.eventId)?.effects.some((x) => x.kind === 'audit'),
   );
   const cashLeft = pack.meta.cashOnHand - t.dollars;
+  // B26: the year's fixes against common insurance form questions. No verdict, only counts.
+  const insurer = useMemo(() => insurerYear(pack, game), [pack, game]);
+  const insurerTotal = insurer.reduce((n, r) => n + r.total, 0);
+  const insurerFixed = insurer.reduce((n, r) => n + r.fixed, 0);
 
   type Row = { id: StrategyId | 'you'; name: string; sub?: string; cost: number; incidents: number };
   const rows: Row[] = [
@@ -254,6 +259,25 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
             </div>
           ))}
         </dl>
+      </section>
+
+      <section class="card insurer" aria-labelledby="insurer-title">
+        <h2 id="insurer-title">{copy.report.insurer.heading}</h2>
+        <p class="insurer__summary">{copy.report.insurer.summary(insurerFixed, insurerTotal)}</p>
+        {insurer.length > 0 && (
+          <details class="fold insurer__fold">
+            <summary>{copy.report.insurer.toggle}</summary>
+            <ul class="insurer__list">
+              {insurer.map((r) => (
+                <li key={r.family} class={`insurer__row insurer__row--${r.status}`}>
+                  <span class="insurer__name">{copy.report.insurer.families[r.family]}</span>
+                  <span class="insurer__status">{copy.report.insurer.status(r.fixed, r.total)}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <p class="insurer__fine small muted">{copy.report.insurer.finePrint}</p>
       </section>
 
       <section class="card" aria-labelledby="compare-title">

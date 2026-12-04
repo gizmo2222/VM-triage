@@ -6,6 +6,7 @@ import { autoPick, buildScorecard, commitFixes, coverage, createGame, nextRound 
 import type { Game } from '@engine/types';
 import { dental } from '@content/scenarios/dental';
 import { copy } from '@content/copy/smallbiz';
+import { insurerYear } from '@content/insurer';
 import { ReportCard, clearLongRunCache } from './ReportCard';
 
 function finished(seed: number): Game {
@@ -136,5 +137,32 @@ describe('ReportCard coverage line (B20)', () => {
     }
     mount(g);
     expect(root.querySelector('.outcome__coverage')!.textContent).toContain('You fixed nothing this year.');
+  });
+});
+
+describe('ReportCard insurer questions (B26)', () => {
+  it('lists each family with its status in words, after the ledger, with the fine print', () => {
+    const game = finished(7);
+    mount(game);
+    const section = root.querySelector('section.insurer')!;
+    expect(section).not.toBeNull();
+    expect(section.previousElementSibling!.classList.contains('ledger-card')).toBe(true);
+    expect(section.querySelector('h2')!.textContent).toBe(copy.report.insurer.heading);
+    const rows = insurerYear(dental, game);
+    const fixed = rows.reduce((n, r) => n + r.fixed, 0);
+    const total = rows.reduce((n, r) => n + r.total, 0);
+    expect(fixed).toBeGreaterThan(0);
+    expect(section.querySelector('.insurer__summary')!.textContent).toBe(copy.report.insurer.summary(fixed, total));
+    const fold = section.querySelector('details')!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector('summary')!.textContent).toBe(copy.report.insurer.toggle);
+    const items = [...section.querySelectorAll('.insurer__row')];
+    expect(items.map((li) => li.querySelector('.insurer__name')!.textContent)).toEqual(
+      rows.map((r) => copy.report.insurer.families[r.family]),
+    );
+    expect(items.map((li) => li.querySelector('.insurer__status')!.textContent)).toEqual(
+      rows.map((r) => copy.report.insurer.status(r.fixed, r.total)),
+    );
+    expect(section.querySelector('.insurer__fine')!.textContent).toBe(copy.report.insurer.finePrint);
   });
 });

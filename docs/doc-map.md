@@ -184,6 +184,12 @@ Pack registry.
 - `scenarios` L10: ready packs only.
 - `getPack(id)` L12-14; `defaultPackId` L16 (dental).
 
+### content/insurer.ts (94 lines)
+B26: questionnaire findings (`compliance: true`) grouped into plain control families for the report. Pure; labels in `copy.report.insurer`.
+- `INSURER_FAMILIES` L10-23 (mfa, backup, remote, updates, training, av, segmentation, access, passwords, encryption, payments, other); `FAMILY_TAGS` L28-40, first match wins.
+- `insurerFamilyOf` L43-49; `questionnaireFindings` L66-76 (pack findings plus those added by events the year drew); `insurerYear` L79-94 (one row per family: total, fixed, all/some/none).
+- Tests: `content/__tests__/insurer.test.ts` (124): every questionnaire finding in one family, scripted counts, event-added findings, copy never claims acceptance.
+
 ### content/pro.ts (33 lines)
 Practitioner edition configuration over the same packs.
 - `PRO_CONFIG` L10: rounds 8, capacityPerRound 5, firstEventRound 1.
@@ -191,7 +197,7 @@ Practitioner edition configuration over the same packs.
 - `proPacks` L21: ready packs mapped through `toPro`.
 - `getProPack(baseId)` L24-27; `baseIdOf(pack)` L30: base pack id of a pro variant (inverse of `toPro`'s id); `defaultProPackId` L33.
 
-### content/copy/smallbiz.ts (417 lines)
+### content/copy/smallbiz.ts (460 lines)
 All smallbiz skin strings (no jargon allowed), plus grading helpers.
 - `SMALLBIZ_STRATEGY_IDS` L12-19: strategy order shown in the report.
 - `SortChip`, `sortChipsFor(meta)` L28-36: sort chips for the round screen.
@@ -299,9 +305,9 @@ Timed month-by-month reveal engine for RoundResult (no Preact).
 ### skins/smallbiz/theme.css (55 lines)
 Brand tokens in `:root` L5-55. Tokens: --brass, --brass-deep, --brass-text, --brass-soft, --ink, --ink-soft, --slate, --slate-soft, --paper, --paper-deep, --card, --line, --good, --good-soft, --bad, --bad-soft, --warn, --warn-soft, --font-body, --font-display, --font-mono, --text, --text-sm, --text-lg, --text-xl, --text-2xl, --leading, --space-1..6, --space-8, --radius, --radius-sm, --measure, --shadow, --focus.
 
-### skins/smallbiz/app.css (1768 lines)
+### skins/smallbiz/app.css (1809 lines)
 Imports theme.css (L1). Section comments:
-- L3 Base (includes the shared `summary` rule L52, the forced-colors focus note L71 and the in-flow "Go to Fix" skip link L108); L126 small-caps label; L139 Shell; L184 Cards and bits; L261 Buttons; L323 Intro; L458 Round head; L565 Round grid; L582 Event slip; L624 Chips; L666 Map; L815 Panel (phone bottom sheet L841, B23: fixed, 60vh, own scroll, covers the commit bar, `.round--sheet` pads the page); L1003 Picks strip; L1058 Commit bar; L1094 Reveal; L1222 Report (luck strip note L1289, B25 dice fold under the long run `.longrun + .dice` L1601); L1716 Motion; L1748 Forced colours.
+- L3 Base (includes the shared `summary` rule L52, the forced-colors focus note L71 and the in-flow "Go to Fix" skip link L108); L126 small-caps label; L139 Shell; L184 Cards and bits; L261 Buttons; L323 Intro; L458 Round head; L565 Round grid; L582 Event slip; L624 Chips; L666 Map; L815 Panel (phone bottom sheet L841, B23: fixed, 60vh, own scroll, covers the commit bar, `.round--sheet` pads the page); L1003 Picks strip; L1058 Commit bar; L1094 Reveal; L1222 Report (luck strip note L1289, B25 dice fold under the long run `.longrun + .dice` L1601, B26 insurer questions `.insurer__*` L1607); L1757 Motion; L1789 Forced colours.
 - `@media (min-width: 900px)`: L16, L145, L570, L833, L1083 (desktop two-column layouts).
 - `@media (min-width: 560px)`: L673 (map).
 - `@media (max-width: 899px)`: L841 (asset panel as a bottom sheet), L1136 (reveal order on phones).
@@ -323,10 +329,10 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/screens/RoundResult.tsx (228 lines)
 - `RoundResult` L27-228: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; per-break-in `why` lines L99 (B24, `breakInWhy`, shown as `.hit__why small` L181); renders BusinessMap, CashPile and the one Skip button (header, `.round-head__stats`), hit list, next button; root gets `reveal--done` when over (phones put the side column first).
 
-### skins/smallbiz/screens/ReportCard.tsx (368 lines)
+### skins/smallbiz/screens/ReportCard.tsx (392 lines)
 - `capitalise` L29-31.
 - `samePicks` L34-42: compares two games' picks.
-- `ReportCard` L77-368: player style from `nearestInstinct` L81 (shown under the lead L236), coverage line from `coverage` L137 (B20, under the beat line L232), device record line L234 (B21, `device` prop), final ledger by quarter (break-ins only), cost ties L108-114, LuckStrip, ShareImage data, copy-link state, `DiceExplainer` fold under the long run L325 (B25), CTA mood L156 (panel above the replay buttons L333 after a rough year, else below L365), replay buttons.
+- `ReportCard` L78-392: player style from `nearestInstinct` L82 (shown under the lead L241), coverage line from `coverage` L142 (B20, under the beat line L237), device record line L239 (B21, `device` prop), final ledger by quarter (break-ins only), insurer questions from `insurerYear` L92 (B26, section after the ledger L264: summary, closed fold of families with status in words, fine print), cost ties L113-119, LuckStrip, ShareImage data, copy-link state, `DiceExplainer` fold under the long run L349 (B25), CTA mood L161 (panel above the replay buttons L357 after a rough year, else below L389), replay buttons.
 
 ### skins/smallbiz/components/FindingCard.tsx (65 lines)
 - `findingTitle` L15: shared `headline ?? plainTitle` helper (used by Round, RoundResult, ReportCard).

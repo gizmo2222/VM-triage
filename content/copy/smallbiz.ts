@@ -1,6 +1,7 @@
 import type { ActiveModifier, Asset, Finding, GameEvent, Id, StrategyId } from '@engine/types';
 import { TUNING } from '@engine/tuning';
 import type { ScenarioMeta } from '../types';
+import type { InsurerFamilyId } from '../insurer';
 
 /**
  * Every string the smallbiz skin shows, except scenario narrative (that lives
@@ -271,6 +272,48 @@ export const copy = {
       failed: 'Failed',
       none: 'Not this year',
       breakIns: 'Break-ins',
+    },
+    /**
+     * B26: which of the player's fixes match questions a cyber insurance form commonly asks,
+     * grouped by `insurerYear` (content/insurer.ts). Never claims acceptance, discounts or premiums.
+     */
+    insurer: {
+      heading: 'What an insurer would ask about your year',
+      summary: (fixed: number, total: number) =>
+        total === 0
+          ? "Nothing on this year's list is a common insurance form question."
+          : fixed === total
+            ? `Insurance forms commonly ask about ${total} of the problems you had. You fixed all of them.`
+            : fixed === 0
+              ? `Insurance forms commonly ask about ${total} of the problems you had. You fixed none of them.`
+              : `Insurance forms commonly ask about ${total} of the problems you had. You fixed ${fixed}.`,
+      toggle: 'Show the questions',
+      families: {
+        mfa: 'A second check when logging in',
+        backup: 'Backups kept apart and tested',
+        remote: 'Remote access locked down',
+        updates: 'Software kept up to date',
+        training: 'Staff trained to spot scams',
+        av: 'Virus protection switched on',
+        segmentation: 'Networks kept apart',
+        access: 'Admin rights only for who needs them',
+        passwords: 'Strong passwords, not shared',
+        encryption: 'Laptops and connections encrypted',
+        payments: 'Card payments handled safely',
+        other: 'Other things the form asks about',
+      } satisfies Record<InsurerFamilyId, string>,
+      status: (fixed: number, total: number) =>
+        fixed === total
+          ? total === 1
+            ? 'Fixed'
+            : `Fixed all ${total}`
+          : fixed === 0
+            ? total === 1
+              ? 'Not fixed'
+              : `Fixed none of ${total}`
+            : `Fixed ${fixed} of ${total}`,
+      finePrint:
+        "These are common questions on insurance forms, not any one insurer's. Every insurer asks its own, and this game cannot say whether any insurer would accept your answers.",
     },
     compareHeading: 'Same problems. Same luck. Different order.',
     compareHint: 'How the year would have gone with each order. Shorter bar is better.',
