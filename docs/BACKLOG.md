@@ -13,7 +13,7 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B3 | UTM tags on the CTA, Free Six and footer links (`utm_source=whatfirst`, `utm_content` per button and pack) in skins/smallbiz/config.ts; update the "no tracking parameters" comment and the privacy line to say what the tag does | research #6; summary 4 | S | 3 | todo |
 | B4 | Open Graph and Twitter tags in index.html with one fixed 1200x630 PNG for the game (absolute URL built from `BASE_PATH`); CSP unchanged | research #1; summary 1 | M | 3 | todo |
 | B5 | Player-style title on the report and share picture, from the instinct nearest the player's picks; copy in `content/`, jargon-free | research #4; summary 5 | M | 3 | todo |
-| B6 | Outcome-tied CTA: lead with the Free Six after a lucky year, the Starter after a bad one or a failed audit, and name the worst miss | research #5; summary 6 | M | 3 | todo |
+| B6 | Outcome-tied CTA: lead with the Free Six after a lucky year, the Starter after a bad one or a failed audit, and name the worst miss; after a bad year the CTA sits above the replay buttons (B15) | research #5; summary 6; B15 | M | 3 | todo |
 | B7 | Keep the game on Back and Reload: sessionStorage (try/catch for private windows) or a history entry per screen | research #8; SWEEP 15; summary 7 | M | 3 | todo |
 | B8 | Strategy-rank line on the report: "You beat 4 of 6 playbooks this year" | research #14 | S | 2 | todo |
 | B9 | Round cash pile starts where the reveal ended instead of replaying last quarter's loss (`cashPrev`) | SWEEP 8 | S | 2 | todo |
@@ -22,11 +22,11 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B12 | Report on a phone: collapse "How the other orders did" (report is about 4,000 px long) | SWEEP 7 | S | 2 | todo |
 | B13 | `RoundResult.test` fakes an audit pass; pin a seed that really passes now that `auditAllowance` exists | state Deferred, balance and tests | S | 2 | todo |
 | B14 | One jargon regex shared by packs.test.ts L7, smallbiz screens.test.tsx L17 and copy.test.ts L210; fix any copy the tighter regex catches | findings phase 5 risky | S | 2 | todo |
-| B15 | Move the FlintScope CTA above the replay buttons on the report | findings phase 6 deferred; state Deferred | S | 2 | needs-decision: conversion call. Recommend folding it into B6 (outcome-tied CTA) and putting the CTA first only after a bad year. |
-| B16 | Daily or weekly seed button on the small-business intro (`dailySeed` exists in skins/shared/seed.ts) | research #7; summary 9 | S | 2 | needs-decision: daily, weekly, or none? Recommend "this week's year" (a five-minute game is not a daily habit). |
-| B17 | "Questions about your result?" mailto link prefilled with the seed and year cost | research #13 | S | 2 | needs-decision: which address, and is a mailto wanted? config.ts has none today. |
-| B18 | Outbound email capture for the Free Six (a link to a hosted form or a Gumroad free product, never an embed) | research #12; summary 10 | S | 2 | needs-decision: policy. Changes the "no accounts" pitch, though an outbound link keeps the CSP. Recommend not now; the Free Six PDF link already works. |
-| B19 | Server-log counts and an optional same-origin `done.gif` beacon on the report | research #23; summary 10 | S | 2 | needs-decision: policy. The beacon breaks "nothing leaves your browser" and needs build/csp.ts changed. Recommend server-log counts only (out of repo), no beacon. |
+| B15 | Move the FlintScope CTA above the replay buttons on the report | findings phase 6 deferred; state Deferred | S | 2 | folded into B6 (Nick, 2026-12-04): CTA first only after a bad year |
+| B16 | "This week's year" seed button on the small-business intro: a weekly UTC seed next to `dailySeed` in skins/shared/seed.ts (Nick chose weekly, 2026-12-04) | research #7; summary 9 | S | 2 | todo |
+| B17 | "Questions about your result?" mailto link prefilled with the seed and year cost | research #13 | S | 2 | needs-decision: parked until Nick gives an address (config.ts has none) |
+| B18 | Outbound email capture for the Free Six (a link to a hosted form or a Gumroad free product, never an embed) | research #12; summary 10 | S | 2 | won't do (Nick, 2026-12-04): not now; the Free Six PDF link already works |
+| B19 | Server-log counts and an optional same-origin `done.gif` beacon on the report | research #23; summary 10 | S | 2 | won't do here (Nick, 2026-12-04): server-log counts only, outside this repo; no beacon |
 | B20 | Coverage and efficiency line on the report ("4 of your 20 fixes hit something that got used") | research #16 | M | 2 | todo |
 | B21 | Local "games played" and "best year" in localStorage, no streaks; adjust the footer wording | research #9 | M | 2 | todo |
 | B22 | Reveal on a phone: Skip in the header next to the cash pile, break-in cards and Next above the fold | SWEEP 4 and 12 | M | 2 | todo |
@@ -34,7 +34,7 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B24 | A "why" line per break-in in the reveal (exposed to the internet, attackers already using it) | research #17 | M | 2 | todo |
 | B25 | "How the dice work" page or section, plain words, no jargon | research #15 | M | 2 | todo |
 | B26 | Insurer framing on the report: which of the player's fixes match common questionnaire controls; never claim an insurer accepts anything | research #11 | M | 2 | todo |
-| B27 | "Play it as a team" printable host sheet (one seed, three debrief questions); role prompts (#22) would build on it | research #10, #22; summary 9 | M | 2 | needs-decision: does a staff-meeting format fit the brand? Recommend yes, as a print stylesheet page. |
+| B27 | "Play it as a team" printable host sheet as a print-stylesheet page (one seed, three debrief questions); role prompts (#22) would build on it (Nick approved, 2026-12-04) | research #10, #22; summary 9 | M | 2 | todo |
 | B28 | Event slip summary wraps under 560 px instead of truncating | findings phase 6 deferred | S | 1 | todo |
 | B29 | Duplicate coach and empty-panel text on desktop when nothing is selected | findings phase 6 deferred | S | 1 | todo |
 | B30 | Small-business clean-ups: `Grade` thresholds out of smallbiz copy, local `capitalise` in ReportCard.tsx, `KIND_ICON` pack ids into `ScenarioMeta` | findings phase 5 risky | S | 1 | todo |
@@ -44,24 +44,24 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B34 | CI hardening: `npm ci --ignore-scripts`, a Dependabot config for github-actions, actions v5 to v7 (keep SHA pins and build/ci.test.ts) | state Deferred, balance and tests | S | 1 | todo |
 | B35 | Playtest review of the longest rounds with `?fix=` and `?auto=` links; write what drags into docs | research #24 | S | 1 | todo |
 | B36 | Pro `cheapestFirst` leaves 3-4 points unused a sprint (greedy `pickUnderCapacity` stalls) | state Deferred; findings phase 7 | S | 1 | todo |
-| B37 | `debug=1` works in production builds (skins/shared/playtest.ts) | state Deferred; findings phase 4 | S | 1 | needs-decision: keep or strip from builds? Recommend keep: it shows only the player's own odds and helps playtests of the live site. |
-| B38 | Engine public surface: trim the barrel (engine/index.ts) and drop the unused `playerRank`, `bestStrategy`, `worstStrategy`, `GameState.scenarioId` | findings phase 5 risky | S | 1 | needs-decision: API call. Recommend dropping the unused fields and leaving the barrel (README documents it). B8 may use `playerRank`; decide after B8. |
+| B37 | `debug=1` works in production builds (skins/shared/playtest.ts) | state Deferred; findings phase 4 | S | 1 | won't do (Nick, 2026-12-04): keep `debug=1`; it shows only the player's own odds |
+| B38 | Drop whichever of `playerRank`, `bestStrategy`, `worstStrategy`, `GameState.scenarioId` are still unread after B8; keep the engine barrel as is (Nick, 2026-12-04) | findings phase 5 risky | S | 1 | todo |
 | B39 | Hindsight labels on the report: Fix now / Soon / Watch / Leave, no SSVC names | research #18 | M | 1 | todo |
 | B40 | Before-and-after guess: "Which fix matters most?" before quarter 1 and again on the report | research #19 | M | 1 | todo |
 | B41 | Font weight trim (four Plex files) and metric-matched fallbacks to cut layout shift | findings phase 6 deferred | M | 1 | todo |
 | B42 | Two-column breakpoint 900 to about 760 px (four media blocks in app.css plus the commit bar) | findings phase 6 deferred | M | 1 | todo |
 | B43 | Five rarely-worth-fixing cards (manufacturer `payroll-shared-pc`, `badges-old-pc`; ecommerce `wifi-slack-password`, `newmarketplace-full-access`; dental `web-cert`): retune or accept; balance test after | state Deferred; findings phase 7 | M | 1 | todo |
 | B44 | Printable 30-card deck per pack (static PDF) | research #20 | M | 1 | todo |
-| B45 | preact 10 to 11 (major) with a full UI pass of both skins | findings phase 5 risky | L | 1 | todo |
-| B46 | Attacker-view replay of the year | research #21 | L | 1 | todo |
+| B45 | preact 11, step 1: upgrade on its own branch, fix typecheck and the suite, note every JSX or runtime change (do not merge until B46) | findings phase 5 risky | M | 1 | todo |
+| B46 | preact 11, step 2: screenshot pass of both skins at 375, 768, 1280 px plus axe, forced colours and motion-on; fix what moved; then merge B45 and B46 together | findings phase 5 risky | M | 1 | todo |
+| B47 | Attacker-view replay, step 1: design note in this file and engine data (which break-ins, in what order, from truth the engine holds), with tests | research #21 | M | 1 | todo |
+| B48 | Attacker-view replay, step 2: optional screen after the report behind a button, copy in `content/`, jargon test passing | research #21 | M | 1 | todo |
 
 Not carried over: `frame-ancestors` (flintscope.com already sends `frame-ancestors 'none'` and `X-Frame-Options: DENY`); the pro tie comparator and the unguarded pro `applyPlaytest` (fixed in phase 10); the four surviving mutants and two uncovered paths (equivalent or masked, overhaul-findings.md "Phase 3"); @types/node 26 (waits for CI to move past Node 22); CRLF files (index is LF).
 
 ## How the L items split
 
-**B45, preact 11.** Step 1 (M): upgrade on its own branch, fix typecheck and the suite, note every JSX or runtime change. Step 2 (M): screenshot pass of both skins at 375, 768 and 1280 px plus axe, forced colours and motion-on, against the phase 6 shots; fix what moved. Merge only after step 2.
-
-**B46, attacker-view replay.** Step 1 (M): design note in this file and engine data for it (which break-ins, in what order, from truth the engine already holds), with tests. Step 2 (M): an optional screen after the report, behind a button so the five-minute game stays five minutes, with copy in `content/` and the jargon test passing.
+Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker-view replay is B47-B48.
 
 ## Done
 
