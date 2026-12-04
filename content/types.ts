@@ -33,7 +33,7 @@ export interface ScenarioMeta {
     /** Follows a dollar figure: "premium increase". */
     penalty: string;
   };
-  /** "Quarter" for smallbiz, "Sprint" for pro. Skins may override. */
+  /** "Quarter": the small-business skin's round word. The pro skin says "Sprint" in its own copy and ignores this (B31). */
   roundLabel: string;
   /** Short plain-language notes per asset, keyed by asset id. */
   assetNotes: Record<string, string>;

@@ -25,7 +25,7 @@ import {
 import { TUNING } from '@engine/tuning';
 import type { ActiveModifier, Asset, Finding } from '@engine/types';
 import { allFindings } from '@engine/index';
-import { pro, METHODS, methodById, gradeForRatio } from '@content/copy/pro';
+import { pro, METHODS, methodById, gradeForRatio, FORMULA, TRUTH_MISS } from '@content/copy/pro';
 import { JARGON } from './jargon';
 
 /** True when a generated string leaks a placeholder. */
@@ -309,6 +309,12 @@ describe('pro copy', () => {
     expect(some).not.toContain('Nothing was exploited');
   });
 
+  it('reads the miss threshold and the noise band from one place (B31)', () => {
+    expect(pro.report.truthSummary(4, 30, 0, 0)).toContain(`more than ${TRUTH_MISS} on`);
+    expect(FORMULA.note).toContain(`±${TUNING.likelihoodNoise} of it`);
+    expect(FORMULA.note).toContain('±0.3');
+  });
+
   it('no builder leaks undefined or NaN', () => {
     const out = [
       pro.report.replayBody(200, '$1', '$1', 0, 'X'), pro.report.replayBody(200, '$1', '$1', 5, 'X'),
@@ -326,13 +332,13 @@ describe('pro copy', () => {
 });
 
 describe('content/pro', () => {
-  it('toPro overlays the pro config and Sprint label without touching the source pack', () => {
+  it('toPro overlays the pro config without touching the source pack', () => {
     const before = JSON.stringify(dental.config);
     const p = toPro(dental);
     expect(p.id).toBe(`${dental.id}-pro`);
     expect(p.config).toMatchObject(PRO_CONFIG);
-    expect(p.meta.roundLabel).toBe('Sprint');
-    expect(dental.meta.roundLabel).not.toBe('Sprint');
+    // B31: the pro skin's copy owns the word Sprint; meta passes through unchanged.
+    expect(p.meta).toBe(dental.meta);
     expect(JSON.stringify(dental.config)).toBe(before);
     expect(p.findings).toBe(dental.findings);
   });
