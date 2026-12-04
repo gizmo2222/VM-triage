@@ -389,6 +389,13 @@ ol {
 .premise .btn {
   margin-top: var(--space-4);
 }
+/* B16: the week's shared code sits right under Play, quieter than it. */
+.premise .intro__weekly {
+  margin-top: var(--space-2);
+}
+.intro__weekly-hint {
+  margin: var(--space-1) 0 0;
+}
 /* Opened from a friend's link: the challenge sits above the business name. */
 .challenge {
   background: var(--brass-soft);

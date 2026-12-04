@@ -72,6 +72,25 @@ export function randomSeed(): number {
   return buf[0]!;
 }
 
+/**
+ * ISO 8601 week of a UTC date, as "2026-W49": weeks start on Monday and week 1
+ * holds the year's first Thursday, so the last days of December can be week 1
+ * of the next year.
+ */
+export function isoWeekKey(date: Date = new Date()): string {
+  const day = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const weekday = (new Date(day).getUTCDay() + 6) % 7; // Monday 0 ... Sunday 6
+  const thursday = new Date(day + (3 - weekday) * 86_400_000);
+  const year = thursday.getUTCFullYear();
+  const week = 1 + Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / (7 * 86_400_000));
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+
+/** Same backlog for everyone in the same UTC week (Monday to Sunday). The small-business intro uses this. */
+export function weeklySeed(date: Date = new Date()): number {
+  return seedFromString(isoWeekKey(date));
+}
+
 /** Same backlog for everyone on the same calendar day. Skin 2 uses this. */
 export function dailySeed(date: Date = new Date()): number {
   const key = `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}-${date.getUTCDate()}`;

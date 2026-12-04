@@ -6,6 +6,7 @@ import { copy } from '@content/copy/smallbiz';
 import { allPacks, defaultPackId, getPack } from '@content/index';
 import { App } from './App';
 import { tagLink } from './config';
+import { seedToParam, weeklySeed } from '@skins/shared/seed';
 
 const realMatchMedia = window.matchMedia;
 let root: HTMLDivElement;
@@ -75,6 +76,16 @@ describe('App flow', () => {
     await click(button(copy.report.replayOther));
     expect(onIntro()).toBe(true);
     expect(document.activeElement?.id).toBe('pick-label');
+  });
+
+  it("starts this week's shared code from the intro (B16)", async () => {
+    go('?b=manufacturer&s=7');
+    await mount();
+    await click(button(copy.intro.weekly));
+    expect(onIntro()).toBe(false);
+    const q = new URLSearchParams(window.location.search);
+    expect(q.get('b')).toBe('manufacturer');
+    expect(q.get('s')).toBe(seedToParam(weeklySeed()));
   });
 
   it('plays a whole game through the DOM, writing b and s to the URL', async () => {
