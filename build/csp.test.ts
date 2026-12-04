@@ -13,6 +13,13 @@ describe('cspPlugin', () => {
     expect(cspTag.attrs).toEqual({ 'http-equiv': 'Content-Security-Policy', content: CSP });
   });
 
+  it('covers every page, the team host sheet included (B27)', () => {
+    const hook = cspPlugin().transformIndexHtml as (html: string, ctx: { path: string }) => unknown;
+    for (const path of ['/index.html', '/team/index.html', '/pro/index.html']) {
+      expect(hook('', { path }), path).toEqual([cspTag]);
+    }
+  });
+
   it('blocks network calls and foreign scripts', () => {
     const d = Object.fromEntries(CSP.split('; ').map((p) => [p.split(' ')[0], p]));
     expect(d['default-src']).toBe("default-src 'none'");

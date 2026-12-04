@@ -87,6 +87,8 @@ export const copy = {
       "Cleanup after a break-in eats up to 2 of next quarter's points.",
       'Four quarters, then your year beside six other orders, same luck.',
     ],
+    /** B27: link to the printable team host sheet at /team/ for the chosen business. */
+    teamLink: 'Playing with your team? Print a host sheet',
     storyHeading: 'The story',
     seedHeading: 'Share code',
     seedHint: 'Same code, same luck. Send it to someone to compare.',

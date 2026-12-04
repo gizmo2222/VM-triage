@@ -11,6 +11,7 @@ import { metaPlugin } from './build/meta';
 //
 // The practitioner edition is parked and is not published. It still runs under
 // `npm run dev` at /pro/, but a build only includes it when GAME_PRO=1.
+// The team host sheet (B27, team/index.html) is always built.
 const withPro = process.env.GAME_PRO === '1';
 
 export default defineConfig({
@@ -27,6 +28,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         smallbiz: resolve(import.meta.dirname, 'index.html'),
+        team: resolve(import.meta.dirname, 'team/index.html'),
         ...(withPro ? { pro: resolve(import.meta.dirname, 'pro/index.html') } : {}),
       },
     },
