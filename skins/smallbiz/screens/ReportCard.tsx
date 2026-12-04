@@ -119,7 +119,8 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     dollars(lr[lrOrder[lrOrder.length - 1]!].meanCost),
   );
 
-  const shareUrl = buildUrl(pack.id, game.state.seed);
+  // Carries what this player lost, so the friend who opens it sees the number as a claim (B2).
+  const shareUrl = buildUrl(pack.id, game.state.seed, undefined, t.dollars);
   const shareData: ShareData = {
     siteTitle: copy.siteTitle,
     business: pack.meta.name,

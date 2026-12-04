@@ -173,4 +173,40 @@ describe('App flow', () => {
     await click(button(copy.intro.start));
     expect(new URLSearchParams(window.location.search).get('s')).toBe('abc');
   });
+
+  it("a shared link with a code frames the intro as a challenge, with the sender's loss as their word (B2)", async () => {
+    go('?b=dental&s=7&l=145890');
+    await mount();
+    const box = () => root.querySelector('.challenge');
+    expect(box()?.textContent).toContain(copy.intro.challenge);
+    expect(box()?.textContent).toContain(copy.intro.friendSays('$145,890'));
+    // The claim is not kept in the rewritten URL, so this player's own link never repeats it.
+    expect(new URLSearchParams(window.location.search).get('l')).toBeNull();
+    // Another business or another code ends the challenge.
+    const input = root.querySelector<HTMLInputElement>('input#seed')!;
+    await act(() => {
+      input.value = 'abc';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(box()).toBeNull();
+  });
+
+  it('no challenge without a code, and no claim line without l (B2)', async () => {
+    go('?b=dental');
+    await mount();
+    expect(root.querySelector('.challenge')).toBeNull();
+    render(null, root);
+    root.remove();
+    go('?b=dental&s=7&l=not-a-number');
+    await mount();
+    expect(root.querySelector('.challenge')?.textContent).toBe(copy.intro.challenge);
+  });
+
+  it("the report's share link carries what this player lost (B2)", async () => {
+    go('?b=dental&s=7&auto=blended');
+    await mount();
+    expect(onReport()).toBe(true);
+    const link = root.querySelector<HTMLInputElement>('.share-row input[readonly]')!.value;
+    expect(new URL(link).searchParams.get('l')).toMatch(/^\d+$/);
+  });
 });

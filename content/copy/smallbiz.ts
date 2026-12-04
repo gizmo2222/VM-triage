@@ -73,6 +73,9 @@ export const copy = {
     storyHeading: 'The story',
     seedHeading: 'Share code',
     seedHint: 'Same code, same luck. Send it to someone to compare.',
+    /** Shown when the page was opened from a shared link with a code. The sender's number is their word, not ours. */
+    challenge: 'Same year, same dice. Can you lose less?',
+    friendSays: (lost: string) => `Your friend says they lost ${lost}.`,
   },
 
   round: {
