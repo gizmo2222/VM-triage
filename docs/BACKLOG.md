@@ -27,9 +27,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B17 | "Questions about your result?" mailto link prefilled with the seed and year cost | research #13 | S | 2 | needs-decision: parked until Nick gives an address (config.ts has none) |
 | B18 | Outbound email capture for the Free Six (a link to a hosted form or a Gumroad free product, never an embed) | research #12; summary 10 | S | 2 | won't do (Nick, 2026-12-04): not now; the Free Six PDF link already works |
 | B19 | Server-log counts and an optional same-origin `done.gif` beacon on the report | research #23; summary 10 | S | 2 | won't do here (Nick, 2026-12-04): server-log counts only, outside this repo; no beacon |
-| B20 | Coverage and efficiency line on the report ("4 of your 20 fixes hit something that got used") | research #16 | M | 2 | todo |
-| B21 | Local "games played" and "best year" in localStorage, no streaks; adjust the footer wording | research #9 | M | 2 | todo |
-| B22 | Reveal on a phone: Skip in the header next to the cash pile, break-in cards and Next above the fold | SWEEP 4 and 12 | M | 2 | todo |
+| B20 | Coverage and efficiency line on the report ("4 of your 20 fixes hit something that got used") | research #16 | M | 2 | done 2026-12-04 |
+| B21 | Local "games played" and "best year" in localStorage, no streaks; adjust the footer wording | research #9 | M | 2 | done 2026-12-04 |
+| B22 | Reveal on a phone: Skip in the header next to the cash pile, break-in cards and Next above the fold | SWEEP 4 and 12 | M | 2 | done 2026-12-04 |
 | B23 | Asset panel on a phone: bottom sheet or inline under the tapped row, instead of below the map | SWEEP 2 | M | 2 | todo |
 | B24 | A "why" line per break-in in the reveal (exposed to the internet, attackers already using it) | research #17 | M | 2 | todo |
 | B25 | "How the dice work" page or section, plain words, no jargon | research #15 | M | 2 | todo |
@@ -108,3 +108,12 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
   The tighter rule caught no existing copy. copy.test's style check and meta.test keep their extra plain-word checks (patch, vulnerability, exploitability) locally.
 - **B16, 2026-12-04** (446d541). "Play this week's year" sits under Play on the intro with a one-line hint; it starts the chosen business on `weeklySeed()` (skins/shared/seed.ts, from `isoWeekKey`: ISO week in UTC, Monday to Sunday).
   Copy `copy.intro.weekly` / `weeklyHint`. Checked at 375 px in the browser pane. The URL carries the code as usual, so a shared link keeps the week's dice after the week turns.
+- **B20, 2026-12-04** (35becaf). The report says "4 of your 20 fixes closed a door criminals would have used. You stopped 4 of the 7 break-ins headed your way." under the beat line (`copy.report.coverageLine`).
+  `coverage(scenario, game)` in engine/scorecard.ts replays the year under its own truth: a fix is "used" when its roll in its fix quarter or later falls under the odds it would have had left open; missed counts real break-ins only, not failed audits.
+  `.outcome > :nth-child(n + 4)` now carries the last rise delay, so later lines in the outcome block keep the stagger.
+- **B21, 2026-12-04** (91d6d05). skins/smallbiz/stats.ts keeps `whatfirst:stats` in localStorage (years played, lowest cost per business), every access in try/catch; the report shows `copy.report.deviceLine` and the intro `copy.intro.playedHere`. No streaks.
+  A year counts only on the step into the report, so a Reload or Back on the report does not count it twice; playtest links never count; blocked storage shows no line. The footer now says the record stays on this device.
+  Edge left: a playtest page reloaded mid-year resumes without its `scripted` mark (the URL is already cleaned) and that year would count.
+- **B22, 2026-12-04** (5152bf7). The reveal's one Skip button sits in the header beside the cash pile at every width; under 900 px, once the quarter is over (`reveal--done`) the break-ins and Next come before the map, and the reveal map is 3 columns with smaller tiles and no tile status.
+  At 375x812 after Skip, cards and Next sit above the fold. Mid-reveal only about one card shows above the fold, so that part is only partly fixed. Measured with JS, not screenshotted (the pane was hidden).
+  Desktop layout is unchanged. Visual order differs from DOM order under 900 px after the reveal; focus still goes to Next.
