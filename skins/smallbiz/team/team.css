@@ -323,7 +323,7 @@ p {
   }
 
   .sheet__lines span {
-    height: 8mm;
+    height: 7mm;
     border-bottom: 1px solid #000;
   }
 }
