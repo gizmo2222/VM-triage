@@ -1,6 +1,7 @@
 import type { ActiveModifier, Asset, Finding, GameEvent, Id, StrategyId } from '@engine/types';
 import { TUNING } from '@engine/tuning';
 import type { ScenarioMeta } from '../types';
+import { SITE_TITLE } from './meta';
 
 /**
  * Every string the smallbiz skin shows, except scenario narrative (that lives
@@ -65,7 +66,7 @@ export function timesAs(ratio: number): string {
 }
 
 export const copy = {
-  siteTitle: 'What First',
+  siteTitle: SITE_TITLE,
   siteSubtitle: 'Thirty problems. Five points a quarter.',
 
   intro: {
