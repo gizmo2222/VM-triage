@@ -1539,6 +1539,11 @@ button.tile.tile--active:hover {
 .cta h2 {
   color: var(--paper);
 }
+/* B6: the costliest miss, named above the pitch. */
+.cta__miss {
+  font-weight: 600;
+  color: var(--paper);
+}
 .cta .small {
   color: var(--slate-soft);
 }

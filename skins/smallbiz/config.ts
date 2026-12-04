@@ -38,6 +38,31 @@ export const cta = {
   /** Optional fine print under the button. Empty string hides it. */
   finePrint:
     'Written by Nick Strupp, CISSP, who built and ran vulnerability management for more than 5,000 applications at Accenture. The link tells FlintScope only that you came from this game and which business you played.',
+  /**
+   * Names the break-in that cost the most this year (B6). Shown in every mood
+   * when there was one. It names the miss only: it does not claim which
+   * Starter step covers it.
+   */
+  worstMiss: (title: string, cost: string) => `Your costliest miss this year: ${title}, at ${cost}.`,
+  /**
+   * After a rough year (most replays went better) or a failed audit, the panel
+   * moves above the replay buttons and the Starter leads (B6). Only the heading
+   * changes; the body, button and Free Six line are the ones above.
+   */
+  rough: {
+    heading: 'After a year like that, start with the real list',
+  },
+  /**
+   * After a lucky year (most replays went worse) the Free Six leads and the
+   * Starter becomes the line under the button (B6). Needs `secondary`; with it
+   * set to null the panel stays as above.
+   */
+  lucky: {
+    heading: 'Lucky this time. Make the next year less about luck',
+    body: 'Most replays of this year went worse than yours. The Free Six costs nothing: six steps that stop the scams that actually hit small businesses.',
+    starterText: 'Want the whole list, in order? The Security Starter has all eighteen steps. One-time, $49.',
+    starterLinkLabel: 'See the Security Starter',
+  },
 };
 
 /** Shown in the page footer. */
