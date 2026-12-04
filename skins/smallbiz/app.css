@@ -1598,6 +1598,11 @@ button.tile.tile--active:hover {
   font-size: var(--text-sm);
   color: var(--ink-soft);
 }
+/* B25: the dice fold under the long run; the card's edge closes it, so no bottom rule. */
+.longrun + .dice {
+  margin-top: var(--space-3);
+  border-bottom: 0;
+}
 
 .lesson {
   font-family: var(--font-display);

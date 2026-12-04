@@ -4,6 +4,7 @@ import { copy } from '@content/copy/smallbiz';
 import { parseSeedParam, seedToParam, weeklySeed } from '@skins/shared/seed';
 import { dollars } from '@skins/shared/format';
 import { Icon } from '../components/Icon';
+import { DiceExplainer } from '../components/DiceExplainer';
 
 interface Props {
   packs: ScenarioPack[];
@@ -90,6 +91,8 @@ export function Intro({ packs, packId, seed, unknownPack, challenge, claim, play
           ))}
         </ol>
       </details>
+
+      <DiceExplainer />
 
       <details class="fold">
         <summary>{copy.intro.storyHeading}</summary>

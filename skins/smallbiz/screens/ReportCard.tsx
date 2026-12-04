@@ -11,6 +11,7 @@ import { CtaPanel } from '../components/CtaPanel';
 import { ctaMood, worstMiss } from '../cta';
 import { CashPile } from '../components/CashPile';
 import { LuckStrip } from '../components/LuckStrip';
+import { DiceExplainer } from '../components/DiceExplainer';
 import { ShareImage, type ShareData } from '../components/ShareImage';
 import type { DeviceYear } from '../stats';
 
@@ -321,6 +322,7 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
           <span class="kicker">{copy.report.longRunHeading}</span>
           {longRunLine ? <p>{longRunLine}</p> : <p class="muted">{copy.report.longRunPending(YEARS)}</p>}
         </div>
+        <DiceExplainer />
       </section>
 
       <section class="card card--quiet">
