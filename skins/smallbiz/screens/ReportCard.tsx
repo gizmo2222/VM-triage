@@ -129,14 +129,21 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     rows: rows.map((r) => ({ name: r.name, cost: r.cost, you: r.id === 'you', best: r.cost === bestCost })),
     url: shareUrl,
   };
-  const [copied, setCopied] = useState(false);
-  const copyLink = async () => {
+  const resultText = copy.report.resultLine(
+    pack.meta.name,
+    dollars(t.dollars),
+    rankLabel,
+    game.state.history.map((r) => copy.report.resultQuarter(r.round, r.incidents.filter((i) => i.cause === 'exploited').length)),
+    shareUrl,
+  );
+  const [copied, setCopied] = useState<'link' | 'text' | null>(null);
+  const copyText = async (what: 'link' | 'text') => {
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(what === 'link' ? shareUrl : resultText);
+      setCopied(what);
+      setTimeout(() => setCopied(null), 2000);
     } catch {
-      // Clipboard blocked; the input is selectable.
+      // Clipboard blocked; the link input and the result line are selectable.
     }
   };
 
@@ -256,8 +263,14 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
           <ShareImage data={shareData} />
           <div class="share-row">
             <input type="text" readOnly value={shareUrl} aria-label={copy.report.shareHeading} onFocus={(e) => (e.target as HTMLInputElement).select()} />
-            <button type="button" class="btn" onClick={copyLink} aria-live="polite">
-              {copied ? copy.report.copied : copy.report.copyLink}
+            <button type="button" class="btn" onClick={() => copyText('link')} aria-live="polite">
+              {copied === 'link' ? copy.report.copied : copy.report.copyLink}
+            </button>
+          </div>
+          <div class="share-row share-row--text">
+            <p class="small share-text">{resultText}</p>
+            <button type="button" class="btn" onClick={() => copyText('text')} aria-live="polite">
+              {copied === 'text' ? copy.report.copied : copy.report.copyResult}
             </button>
           </div>
         </div>

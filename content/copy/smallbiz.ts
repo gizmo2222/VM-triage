@@ -199,6 +199,12 @@ export const copy = {
     shareHeading: 'Share this game',
     copyLink: 'Copy link',
     copied: 'Copied',
+    /** The result as one line of plain text, for chats that drop pictures. Spoiler-free: no finding names. */
+    copyResult: 'Copy result as text',
+    resultQuarter: (n: number, breakIns: number) =>
+      `Q${n} ${breakIns === 0 ? 'safe' : breakIns === 1 ? '1 break-in' : `${breakIns} break-ins`}`,
+    resultLine: (business: string, lost: string, rank: string, quarters: string[], url: string) =>
+      `What First, ${business}: I lost ${lost} this year (${rank}). ${quarters.join(' · ')}. Same dice for you: ${url}`,
     replaySame: 'Same code, lose less',
     replayNew: 'New year, new luck',
     replayOther: 'Different business',

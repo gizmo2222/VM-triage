@@ -377,3 +377,16 @@ describe('applyHeadlines', () => {
     }
   });
 });
+
+describe('smallbiz result line (B1)', () => {
+  it('labels each quarter in words, not symbols alone', () => {
+    expect(copy.report.resultQuarter(1, 0)).toBe('Q1 safe');
+    expect(copy.report.resultQuarter(2, 1)).toBe('Q2 1 break-in');
+    expect(copy.report.resultQuarter(3, 4)).toBe('Q3 4 break-ins');
+  });
+  it('builds one spoiler-free line with the seed link last', () => {
+    const line = copy.report.resultLine('Bright Dental', '$12,000', '2nd of 7', ['Q1 safe', 'Q2 1 break-in'], 'https://x/?b=dental&s=7');
+    expect(line).toBe('What First, Bright Dental: I lost $12,000 this year (2nd of 7). Q1 safe · Q2 1 break-in. Same dice for you: https://x/?b=dental&s=7');
+    expect(line).not.toMatch(/\b(CVE|CVSS|EPSS|KEV)\b/);
+  });
+});

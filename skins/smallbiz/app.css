@@ -1546,6 +1546,12 @@ button.tile.tile--active:hover {
 .after__pass .share-row {
   flex: 1 1 18rem;
 }
+.share-text {
+  flex: 1 1 12rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 .after__pass .shareimg:has(.shareimg__preview) {
   flex-basis: 100%;
 }
