@@ -10,6 +10,8 @@ export interface ScenarioMeta {
   name: string;
   /** "a dental office" */
   kind: string;
+  /** Icon id for the business picker on the intro (a key of ICONS in skins/smallbiz/components/Icon.tsx). */
+  kindIcon: string;
   /** One line under the name on the intro screen. */
   tagline: string;
   /** Intro paragraphs, plain language. Shown behind "the story" on the intro. */

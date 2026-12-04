@@ -173,5 +173,19 @@ export const pro = {
   },
 } as const;
 
-/** Practitioner grades use the same thresholds as the small-business skin. */
-export { gradeForRatio } from './smallbiz';
+export type Grade = 'A' | 'B' | 'C' | 'D' | 'F';
+
+/**
+ * Grade by ratio to the best order, where both are averaged over many replays
+ * of the same year (see engine replayGrade). Within 5% is an A. The
+ * small-business report stopped showing a letter on 2026-09-18: a player who
+ * won the year and saw a C read it as the house cheating, so the thresholds
+ * live here with the practitioner edition, which is parked (B30).
+ */
+export function gradeForRatio(ratio: number): Grade {
+  if (ratio <= 1.05) return 'A';
+  if (ratio <= 1.15) return 'B';
+  if (ratio <= 1.3) return 'C';
+  if (ratio <= 1.5) return 'D';
+  return 'F';
+}

@@ -300,6 +300,7 @@ const base: ScenarioPack = {
   meta: {
     name: 'Bright Smile Family Dental',
     kind: 'a dental office',
+    kindIcon: 'tooth',
     tagline: 'Two dentists, three at the front desk, 4,200 patients, and one IT guy on Thursdays.',
     intro: [
       'You own the practice. Marcus, who does your IT on Thursdays, just handed you a list of thirty things that are wrong with your computers.',

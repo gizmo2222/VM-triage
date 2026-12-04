@@ -300,6 +300,7 @@ const base: ScenarioPack = {
   meta: {
     name: 'Hollow Oak Goods',
     kind: 'an online store',
+    kindIcon: 'cart',
     tagline: 'Twelve people, a warehouse, twenty thousand customers, and a store that never closes.',
     intro: [
       'You founded the store. Priya, the freelancer who built the site and still fixes it on retainer, just sent you a list of thirty things that are wrong, with a note: "we should talk about this before peak season."',
