@@ -1,6 +1,7 @@
-import type { Game, Id, OutcomeSummary, Scenario, Scorecard, StrategyId } from './types';
+import type { Finding, Game, Id, OutcomeSummary, Scenario, Scorecard, StrategyId } from './types';
 import { STRATEGY_IDS } from './types';
-import { runScript, runStrategy, summarize } from './game';
+import { commitFixes, createGame, nextRound, runScript, runStrategy, summarize } from './game';
+import { exploitProbability } from './resolve';
 
 /**
  * Player outcome beside a counterfactual replay of every built-in strategy on
@@ -142,4 +143,60 @@ export function replayLuck(scenario: Scenario, game: Game, years = 100): ReplayL
   const mean = Math.round(costs.reduce((s, c) => s + c, 0) / costs.length);
   const betterThan = (costs.filter((c) => c > actual).length + 0.5 * costs.filter((c) => c === actual).length) / costs.length;
   return { costs, median, mean, betterThan, years };
+}
+
+export interface Coverage {
+  /** Findings the player fixed across the year. */
+  fixes: number;
+  /** Of those, how many would have been broken into later in the year had they been left open. */
+  used: number;
+  /** Break-ins that actually hit the player. Failed audits are not counted. */
+  missed: number;
+}
+
+/**
+ * Coverage and efficiency (B20), the Cyentia yardstick: how many fixes hit
+ * something that got used (used / fixes), and how many of the break-ins
+ * headed this way the player stopped (used / (used + missed)).
+ *
+ * "Used" is computed honestly from the dice, not from strategy runs: the
+ * player's year is replayed under its own truth, and a finding fixed in round
+ * k counts as used when its roll in some round r >= k falls under the
+ * probability it would have had in round r, open on that round's assets and
+ * modifiers (and flagged known-exploited if an event flagged it by then).
+ * Events never depend on choices, so those round states are the real ones.
+ * Since a fixed finding was not exploited before its fix, used + missed is
+ * the number of break-ins a year of no fixes would have had. Pure.
+ */
+export function coverage(scenario: Scenario, game: Game): Coverage {
+  if (game.state.phase !== 'finished') throw new Error('coverage needs a finished game');
+  const { truth } = game;
+  let g: Game = { state: createGame(scenario, game.state.seed, { deck: truth.deck }).state, truth };
+  const pending = new Map<Id, Finding>();
+  const flagged = new Set<Id>();
+  let used = 0;
+  for (const rec of game.state.history) {
+    for (const eff of g.state.currentEvent?.effects ?? []) {
+      if (eff.kind === 'markKnownExploited') flagged.add(eff.findingId);
+    }
+    for (const id of rec.fixedIds) {
+      const f = g.state.backlog.find((b) => b.id === id);
+      if (!f) throw new Error(`Replay lost finding ${id} in round ${rec.round}`);
+      pending.set(id, f);
+    }
+    const assetById = new Map(g.state.assets.map((a) => [a.id, a]));
+    for (const [id, f] of pending) {
+      const asset = assetById.get(f.assetId)!;
+      const open = flagged.has(id) ? { ...f, knownExploited: true } : f;
+      const p = exploitProbability(open, asset, truth.trueLikelihood[id]!, g.state.modifiers);
+      if (truth.rolls[id]![rec.round - 1]! < p) {
+        used++;
+        pending.delete(id);
+      }
+    }
+    g = commitFixes(g, scenario, rec.fixedIds);
+    if (g.state.phase === 'resolved') g = nextRound(g, scenario);
+  }
+  const missed = game.state.incidents.filter((i) => i.cause === 'exploited').length;
+  return { fixes: game.state.fixed.length, used, missed };
 }

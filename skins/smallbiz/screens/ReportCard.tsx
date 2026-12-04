@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Game, Scorecard, StrategyId } from '@engine/types';
-import { allFindings, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
+import { allFindings, coverage, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
 import { SMALLBIZ_STRATEGY_IDS as STRATEGY_IDS, copy, strategyNamesFor, styleFor } from '@content/copy/smallbiz';
 import { findingTitle } from '../components/FindingCard';
@@ -129,6 +129,9 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     others.length,
     others.filter((c) => c === scorecard.player.totalCost).length,
   );
+  // B20: coverage and efficiency, from the year's own dice.
+  const cov = useMemo(() => coverage(pack, game), [pack, game]);
+  const coverageLine = copy.report.coverageLine(cov.fixes, cov.used, cov.missed);
   const matched = STRATEGY_IDS.find((id) => samePicks(scorecard.player.fixedByRound, scorecard.strategies[id].fixedByRound));
   const matchedName = matched ? (matched === 'blended' ? copy.report.flintscopeOrder : names[matched]) : undefined;
   const lostText = dollars(scorecard.player.totalCost);
@@ -222,6 +225,7 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
           {outcome}
         </h2>
         <p class="outcome__beat">{beatLine}</p>
+        <p class="outcome__coverage small muted">{coverageLine}</p>
         <p class="outcome__style">
           <span class="outcome__style-kicker">{copy.report.styleKicker}</span>{' '}
           <strong class="outcome__style-title">{style.title}</strong>{' '}

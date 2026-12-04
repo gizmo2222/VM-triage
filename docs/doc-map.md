@@ -6,7 +6,7 @@ Source size at the phase 9 refresh: about 12,300 lines in engine, content, skins
 
 ## Engine (`engine/`)
 
-Pure TypeScript, no DOM. A seed goes into `createGame`, which rolls all ground truth once (true likelihood per finding, one uniform roll per finding per round, event deck order); each round the player (or a strategy ranker) commits fixes under capacity and `resolveRound` exploits findings whose roll is under their probability; a finished game goes to `buildScorecard` / `replayGrade` / `replayLuck` / `longRun`, which compare the player against every strategy on the same dice.
+Pure TypeScript, no DOM. A seed goes into `createGame`, which rolls all ground truth once (true likelihood per finding, one uniform roll per finding per round, event deck order); each round the player (or a strategy ranker) commits fixes under capacity and `resolveRound` exploits findings whose roll is under their probability; a finished game goes to `buildScorecard` / `replayGrade` / `replayLuck` / `longRun` / `coverage`, which compare the player against every strategy on the same dice.
 
 ### engine/types.ts (256 lines)
 All shared types; no logic except `STRATEGY_IDS`.
@@ -81,16 +81,17 @@ Eight pure rankers plus greedy capacity fill.
 - `getStrategy` L133-137: lookup by id.
 - `pickUnderCapacity` L143-154: greedy fill, not a knapsack.
 
-### engine/scorecard.ts (145 lines)
+### engine/scorecard.ts (202 lines)
 Post-game comparison and long-run / replay statistics.
-- `buildScorecard` L9-25: requires a finished game; ranks the player against every strategy on the same seed.
-- `LongRunRow` L27-32: meanCost + winShare.
-- `longRun` L39-57: all strategies over seeds 1..n.
-- `longRunOrder` L60-62: strategy ids sorted by mean cost.
-- `ReplayGrade` L64-72: yourMean, strategyMeans, ratio, years.
-- `replayGrade` L92-115: replays the player's picks as a script through `years` fresh-dice years; ratio vs best strategy mean.
-- `ReplayLuck` L117-125: sorted replay costs + share of replays costlier than the real year.
-- `replayLuck` L132-145: where the actual year sits in the replay distribution (default 100 years); feedback only.
+- `buildScorecard` L10-26: requires a finished game; ranks the player against every strategy on the same seed.
+- `LongRunRow` L28-33: meanCost + winShare.
+- `longRun` L40-58: all strategies over seeds 1..n.
+- `longRunOrder` L61-63: strategy ids sorted by mean cost.
+- `ReplayGrade` L65-73: yourMean, strategyMeans, ratio, years.
+- `replayGrade` L93-116: replays the player's picks as a script through `years` fresh-dice years; ratio vs best strategy mean.
+- `ReplayLuck` L118-126: sorted replay costs + share of replays costlier than the real year.
+- `replayLuck` L133-146: where the actual year sits in the replay distribution (default 100 years); feedback only.
+- `Coverage` L148-155 (fixes, used, missed), `coverage(scenario, game)` L171-202 (B20): replays the player's year under its own truth; a fix is used when its roll in its fix round or later falls under the probability it would have had open then. used + missed = break-ins of a no-fix year.
 
 ### engine/style.ts (51 lines)
 Player style for the report (B5).
@@ -153,6 +154,9 @@ Full-game reproduction from seed + choices, different seeds give different truth
 ### engine/__tests__/scorecard.test.ts (153 lines)
 `buildScorecard` L18, `longRun` L61, `longRunOrder` L101, `replayGrade` L112.
 
+### engine/__tests__/coverage.test.ts (89 lines)
+`coverage` (B20): hand-built dice cases (used vs not used, later-quarter fix), a no-fix year, and a property over fixture and dental seeds that used + missed equals the break-ins of a no-fix year.
+
 ### engine/__tests__/edges.test.ts (264 lines)
 Edge cases added in phase 3: `validateScenario` event effects L20, `commitFixes` validation L59, `state.currentEvent` L82, durational events leave the backlog alone L89, `resolveRound` error branches L104 and audit L149, `exploitProbability` clamp L209, strategy tie-breaks and lookup L217, `pickUnderCapacity` L251.
 
@@ -187,14 +191,14 @@ Practitioner edition configuration over the same packs.
 - `proPacks` L21: ready packs mapped through `toPro`.
 - `getProPack(baseId)` L24-27; `baseIdOf(pack)` L30: base pack id of a pro variant (inverse of `toPro`'s id); `defaultProPackId` L33.
 
-### content/copy/smallbiz.ts (263 lines)
+### content/copy/smallbiz.ts (317 lines)
 All smallbiz skin strings (no jargon allowed), plus grading helpers.
 - `SMALLBIZ_STRATEGY_IDS` L11-18: strategy order shown in the report.
 - `SortChip`, `sortChipsFor(meta)` L27-35: sort chips for the round screen.
 - `strategyNamesFor(meta)` L38-49; private `cap` L51.
-- `copy` object L55-230: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (howItWorks L66), `round` L78 (coach L108), `reveal` L115 (months L135), `report` L146 (player style `styleKicker`/`style` L156, totals L180), `a11y` L227.
-- `StyleCopy` L233, `styleFor(id)` L236: style title and line, blended for ids the report does not show.
-- `ordinal(n)` L242; `Grade` type L248; `gradeForRatio(ratio)` L257.
+- `copy` object L55-285: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (howItWorks L69), `round` L84 (coach L121), `reveal` L128 (months L148), `report` L156 (`beatLine` L164, `coverageLine` L176 (B20), player style `styleKicker`/`style` L207, totals L232), `a11y` L281.
+- `StyleCopy` L287, `styleFor(id)` L290: style title and line, blended for ids the report does not show.
+- `ordinal(n)` L296; `Grade` type L302; `gradeForRatio(ratio)` L311.
 
 ### content/copy/pro.ts (177 lines)
 All pro skin strings, method descriptions and the published scoring formula.
@@ -241,8 +245,8 @@ Checks the published formula against the engine: `blendedScore` is reproduced fr
 No TODO, FIXME or commented-out code found in `content/`.
 
 
-### content/__tests__/copy.test.ts (379 lines)
-`sortChipsFor` L27, `strategyNamesFor` L43, `gradeForRatio` L76, `ordinal` L99, smallbiz copy builders L110, every pack feeds the copy builders L217, pro copy L235, `content/pro` L296, `applyHeadlines` L328.
+### content/__tests__/copy.test.ts (433 lines)
+`sortChipsFor` L29, `strategyNamesFor` L45, `gradeForRatio` L78, `ordinal` L101, smallbiz copy builders L112, every pack feeds the copy builders L237, pro copy L255, `content/pro` L316, `applyHeadlines` L348, result line (B1) L401, player style (B5) L414.
 
 ### content/__tests__/events.test.ts (27 lines)
 Per pack (`describe.each` L4): event copy checks.
@@ -309,10 +313,10 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/screens/RoundResult.tsx (214 lines)
 - `RoundResult` L27-214: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; renders BusinessMap, CashPile, hit list, next button.
 
-### skins/smallbiz/screens/ReportCard.tsx (305 lines)
-- `capitalise` L24-26.
-- `samePicks` L29-37: compares two games' picks.
-- `ReportCard` L51-305: player style from `nearestInstinct` L55 (shown under the lead L177), final ledger by quarter (break-ins only), cost ties L65-67, LuckStrip, ShareImage data, copy-link state, CTA mood L117 (panel above the replay buttons L269 after a rough year, else below L301), replay buttons.
+### skins/smallbiz/screens/ReportCard.tsx (360 lines)
+- `capitalise` L25-27.
+- `samePicks` L30-38: compares two games' picks.
+- `ReportCard` L73-360: player style from `nearestInstinct` L77 (shown under the lead L229), coverage line from `coverage` L133 (B20, under the beat line L228), final ledger by quarter (break-ins only), cost ties L107-113, LuckStrip, ShareImage data, copy-link state, CTA mood L152 (panel above the replay buttons L325 after a rough year, else below L357), replay buttons.
 
 ### skins/smallbiz/components/FindingCard.tsx (65 lines)
 - `findingTitle` L15: shared `headline ?? plainTitle` helper (used by Round, RoundResult, ReportCard).
