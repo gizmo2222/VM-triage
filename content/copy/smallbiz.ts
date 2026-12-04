@@ -205,6 +205,8 @@ export const copy = {
     },
     compareHeading: 'Same problems. Same luck. Different order.',
     compareHint: 'How the year would have gone with each order. Shorter bar is better.',
+    ordersMore: (n: number) => (n === 1 ? 'Show the other order' : `Show the other ${n} orders`),
+    ordersFewer: 'Show fewer orders',
     you: 'You',
     /** The bar for the recommended order carries the brand name; the chip's plain description sits under it. */
     flintscopeBar: 'FlintScope order',

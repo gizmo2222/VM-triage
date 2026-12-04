@@ -81,3 +81,35 @@ describe('ReportCard long run (B11)', () => {
     expect(longRunText()).toBe(copy.report.longRunPending(200));
   });
 });
+
+describe('ReportCard order comparison on a phone (B12)', () => {
+  it('folds all but you, the best other order and the FlintScope order behind a toggle', () => {
+    for (const seed of [7, 8, 9]) {
+      mount(finished(seed));
+      const bars = root.querySelector('#compare-bars')!;
+      const rows = [...bars.querySelectorAll(':scope > li.bar')];
+      const folded = rows.filter((r) => r.classList.contains('bar--fold'));
+      const shown = rows.filter((r) => !r.classList.contains('bar--fold'));
+      // You first or not, the first row that is not you is the best other order, and stays shown.
+      const firstOther = rows.find((r) => !r.classList.contains('bar--you'))!;
+      expect(shown).toContain(firstOther);
+      expect(shown.some((r) => r.classList.contains('bar--you'))).toBe(true);
+      expect(shown.some((r) => r.querySelector('.bar__name')!.textContent!.startsWith(copy.report.flintscopeBar))).toBe(true);
+      expect(shown.length + folded.length).toBe(7);
+      expect([2, 3]).toContain(shown.length);
+
+      const toggle = root.querySelector<HTMLButtonElement>('button.bars__toggle')!;
+      expect(toggle.textContent).toBe(copy.report.ordersMore(folded.length));
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(toggle.getAttribute('aria-controls')).toBe('compare-bars');
+      expect(bars.classList.contains('bars--folded')).toBe(true);
+      act(() => toggle.click());
+      expect(bars.classList.contains('bars--folded')).toBe(false);
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(toggle.textContent).toBe(copy.report.ordersFewer);
+      act(() => toggle.click());
+      expect(bars.classList.contains('bars--folded')).toBe(true);
+      unmount();
+    }
+  });
+});

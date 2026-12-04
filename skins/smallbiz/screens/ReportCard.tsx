@@ -98,6 +98,11 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     a.cost - b.cost ||
     (a.id === 'you' ? -1 : b.id === 'you' ? 1 : STRATEGY_IDS.indexOf(a.id as StrategyId) - STRATEGY_IDS.indexOf(b.id as StrategyId)));
   const maxCost = Math.max(1, ...rows.map((r) => r.cost));
+  // B12: on a phone the comparison shows you, the best other order and the
+  // FlintScope order; the rest fold behind a button (CSS hides them under 560 px).
+  const bestOther = rows.find((r) => r.id !== 'you')!.id;
+  const folded = (r: Row) => r.id !== 'you' && r.id !== bestOther && r.id !== 'blended';
+  const foldedCount = rows.filter(folded).length;
   const bestCost = rows[0]!.cost;
   const costCount = new Map<number, number>();
   rows.forEach((r) => costCount.set(r.cost, (costCount.get(r.cost) ?? 0) + 1));
@@ -182,6 +187,7 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     game.state.history.map((r) => copy.report.resultQuarter(r.round, r.incidents.filter((i) => i.cause === 'exploited').length)),
     shareUrl,
   );
+  const [allOrders, setAllOrders] = useState(false);
   const [copied, setCopied] = useState<'link' | 'text' | null>(null);
   const copyText = async (what: 'link' | 'text') => {
     try {
@@ -242,11 +248,14 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
       <section class="card" aria-labelledby="compare-title">
         <h2 id="compare-title">{copy.report.compareHeading}</h2>
         <p class="small muted">{copy.report.compareHint}</p>
-        <ol class="bars">
+        <ol id="compare-bars" class={`bars${allOrders ? '' : ' bars--folded'}`}>
           {rows.map((r) => {
             const tag = tagFor(r);
             return (
-              <li key={r.id} class={`bar${r.id === 'you' ? ' bar--you' : ''}${r.cost === bestCost ? ' bar--best' : ''}`}>
+              <li
+                key={r.id}
+                class={`bar${r.id === 'you' ? ' bar--you' : ''}${r.cost === bestCost ? ' bar--best' : ''}${folded(r) ? ' bar--fold' : ''}`}
+              >
                 <span class="bar__name">
                   {r.name}
                   {r.sub && <span class="bar__sub">{r.sub}</span>}
@@ -287,6 +296,17 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
             );
           })}
         </ol>
+        {foldedCount > 0 && (
+          <button
+            type="button"
+            class="btn btn--sm bars__toggle"
+            aria-expanded={allOrders}
+            aria-controls="compare-bars"
+            onClick={() => setAllOrders((v) => !v)}
+          >
+            {allOrders ? copy.report.ordersFewer : copy.report.ordersMore(foldedCount)}
+          </button>
+        )}
         <div class="longrun" aria-busy={longRunLine ? undefined : 'true'}>
           <span class="kicker">{copy.report.longRunHeading}</span>
           {longRunLine ? <p>{longRunLine}</p> : <p class="muted">{copy.report.longRunPending(YEARS)}</p>}
