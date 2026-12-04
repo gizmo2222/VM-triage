@@ -1521,6 +1521,20 @@ button.tile.tile--active:hover {
   }
 }
 
+/* B12: on a phone the comparison folds to three rows behind a toggle; wider screens show every row. */
+.bars__toggle {
+  display: none;
+}
+@media (max-width: 559px) {
+  .bars--folded .bar--fold {
+    display: none;
+  }
+  .bars__toggle {
+    display: inline-flex;
+    margin-top: var(--space-3);
+  }
+}
+
 .longrun {
   margin-top: var(--space-4);
   padding-top: var(--space-3);
