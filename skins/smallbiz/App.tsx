@@ -6,7 +6,7 @@ import type { ScenarioPack } from '@content/types';
 import { copy } from '@content/copy/smallbiz';
 import { randomSeed, readUrl, writeUrl } from '@skins/shared/seed';
 import { applyPlaytest, hasPlaytest, readPlaytest } from '@skins/shared/playtest';
-import { footer } from './config';
+import { footer, tagLink } from './config';
 import { Intro } from './screens/Intro';
 import { Round } from './screens/Round';
 import { RoundResult } from './screens/RoundResult';
@@ -175,7 +175,7 @@ export function App() {
             {footer.homeLink && (
               <>
                 {' '}
-                <a href={footer.homeLink.href}>{footer.homeLink.label}</a>
+                <a href={tagLink(footer.homeLink.href, 'footer')}>{footer.homeLink.label}</a>
               </>
             )}
             {footer.proLink && (

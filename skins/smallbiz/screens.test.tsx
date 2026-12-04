@@ -64,6 +64,9 @@ describe.each(allPacks.map((p) => [p.id, p] as const))('screens render for %s', 
       const hits = r.incidents.filter((i) => i.cause === 'exploited').length;
       expect(report).toContain(copy.report.resultQuarter(r.round, hits));
     }
+    // B3: links out carry the button and business, and nothing else.
+    expect(report).toContain(`href="https://flintscope.gumroad.com/l/starter?utm_source=whatfirst&amp;utm_content=starter-${pack.id}"`);
+    expect(report).toContain(`utm_source=whatfirst&amp;utm_content=free-six-${pack.id}"`);
     expect(report).toMatch(/Same dice for you: http:\/\/localhost\/\?b=[a-z]+&amp;s=7&amp;l=\d+</);
   });
 });

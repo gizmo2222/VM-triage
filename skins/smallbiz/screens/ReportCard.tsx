@@ -7,7 +7,7 @@ import { findingTitle } from '../components/FindingCard';
 import { Icon } from '../components/Icon';
 import { count, days, dollars } from '@skins/shared/format';
 import { buildUrl } from '@skins/shared/seed';
-import { cta } from '../config';
+import { cta, tagLink } from '../config';
 import { CashPile } from '../components/CashPile';
 import { LuckStrip } from '../components/LuckStrip';
 import { ShareImage, type ShareData } from '../components/ShareImage';
@@ -281,12 +281,12 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
         <span class="kicker">{cta.kicker}</span>
         <h2 id="cta-title">{cta.heading}</h2>
         <p>{cta.body}</p>
-        <a class="btn btn--brass" href={cta.url}>
+        <a class="btn btn--brass" href={tagLink(cta.url, 'starter', pack.id)}>
           {cta.buttonLabel}
         </a>
         {cta.secondary && (
           <p class="cta__secondary">
-            {cta.secondary.text} <a href={cta.secondary.url}>{cta.secondary.linkLabel}</a>
+            {cta.secondary.text} <a href={tagLink(cta.secondary.url, 'free-six', pack.id)}>{cta.secondary.linkLabel}</a>
           </p>
         )}
         {cta.finePrint && <p class="small cta__fine">{cta.finePrint}</p>}
