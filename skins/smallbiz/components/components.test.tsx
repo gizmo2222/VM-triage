@@ -469,6 +469,7 @@ describe('ShareImage', () => {
     business: 'Smith & Sons Dental',
     kind: 'Dental practice',
     rank: '1st of 7',
+    style: 'The Bargain Hunter',
     lost: 12345,
     url: 'https://flintscope.com/game/?b=dental&s=abc',
     rows: [
@@ -528,6 +529,8 @@ describe('ShareImage', () => {
     expect(t).toContain('OF 7');
     expect(t).toContain(dollars(12345));
     expect(t).toContain('LOST');
+    expect(t).toContain('YOU PLAYED LIKE');
+    expect(t).toContain('The Bargain Hunter');
     expect(t).toContain('Your order');
     expect(t).toContain(dollars(1000));
     expect(t).toContain(dollars(0));
@@ -595,6 +598,7 @@ describe('ShareImage', () => {
     expect(img.getAttribute('src')).toBe('data:image/png;base64,AAAA');
     expect(img.getAttribute('alt')).toContain('Smith & Sons Dental');
     expect(img.getAttribute('alt')).toContain('1st of 7');
+    expect(img.getAttribute('alt')).toContain('The Bargain Hunter');
     const btns = root.querySelectorAll('button');
     expect(btns.length).toBe(1);
     expect(btns[0]!.textContent).toBe('Save or share the picture');

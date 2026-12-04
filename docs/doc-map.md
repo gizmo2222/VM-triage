@@ -92,6 +92,12 @@ Post-game comparison and long-run / replay statistics.
 - `ReplayLuck` L117-125: sorted replay costs + share of replays costlier than the real year.
 - `replayLuck` L132-145: where the actual year sits in the replay distribution (default 100 years); feedback only.
 
+### engine/style.ts (51 lines)
+Player style for the report (B5).
+- `NearestInstinct` L4-9: winning id plus mean overlap per strategy.
+- `overlap` L12-19: Jaccard of two pick lists; two empty lists match.
+- `nearestInstinct(scenario, game, ids)` L28-51: replays the player's year (same seed and deck) and, each quarter, scores every strategy's `autoPick` against the player's fixes; mean over quarters; ties go to the earliest id. Tests: `engine/__tests__/style.test.ts` (65).
+
 ### engine/prng.ts (55 lines)
 Seeded randomness.
 - `Rng` L7-14: interface with `next`, `int`, `shuffle`.
@@ -118,8 +124,8 @@ Every magic number. Balance test gates changes.
 - `SENSITIVITY_WEIGHT` L35: { none: 0.2, internal: 0.5, customer: 0.8, regulated: 1.0 }.
 - `BLENDED_AUDIT_BONUS` (end of file): 0.12, score bonus for items an open audit asks about; moved here from strategies.ts.
 
-### engine/index.ts (37 lines)
-Barrel: re-exports all of types, prng, tuning, strategies, resolve, game and scorecard (public API of the engine). Does not re-export `ResolveInput` / `ResolveResult`.
+### engine/index.ts (39 lines)
+Barrel: re-exports all of types, prng, tuning, strategies, resolve, game, scorecard and style (public API of the engine). Does not re-export `ResolveInput` / `ResolveResult`.
 
 ### engine/__tests__/game.test.ts (322 lines)
 validateScenario, createGame, commitFixes (capacity, exploit rolls, emergency debt, finish), events, impactOf, autoPick/runStrategy, buildScorecard, deck override, script replay, replayGrade, replayLuck, longRun.
@@ -181,13 +187,14 @@ Practitioner edition configuration over the same packs.
 - `proPacks` L21: ready packs mapped through `toPro`.
 - `getProPack(baseId)` L24-27; `baseIdOf(pack)` L30: base pack id of a pro variant (inverse of `toPro`'s id); `defaultProPackId` L33.
 
-### content/copy/smallbiz.ts (235 lines)
+### content/copy/smallbiz.ts (263 lines)
 All smallbiz skin strings (no jargon allowed), plus grading helpers.
 - `SMALLBIZ_STRATEGY_IDS` L11-18: strategy order shown in the report.
 - `SortChip`, `sortChipsFor(meta)` L27-35: sort chips for the round screen.
 - `strategyNamesFor(meta)` L38-49; private `cap` L51.
-- `copy` object L55-211: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (howItWorks L66), `round` L78 (coach L108), `reveal` L115 (months L135), `report` L143 (totals L168).
-- `ordinal(n)` L214; `Grade` type L220; `gradeForRatio(ratio)` L229.
+- `copy` object L55-230: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (howItWorks L66), `round` L78 (coach L108), `reveal` L115 (months L135), `report` L146 (player style `styleKicker`/`style` L156, totals L180), `a11y` L227.
+- `StyleCopy` L233, `styleFor(id)` L236: style title and line, blended for ids the report does not show.
+- `ordinal(n)` L242; `Grade` type L248; `gradeForRatio(ratio)` L257.
 
 ### content/copy/pro.ts (177 lines)
 All pro skin strings, method descriptions and the published scoring formula.
@@ -301,10 +308,10 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/screens/RoundResult.tsx (214 lines)
 - `RoundResult` L27-214: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; renders BusinessMap, CashPile, hit list, next button.
 
-### skins/smallbiz/screens/ReportCard.tsx (282 lines)
+### skins/smallbiz/screens/ReportCard.tsx (305 lines)
 - `capitalise` L24-26.
 - `samePicks` L29-37: compares two games' picks.
-- `ReportCard` L51-282: final ledger by quarter (break-ins only), cost ties L65-67, LuckStrip, ShareImage data, copy-link state L116, CTA, replay buttons.
+- `ReportCard` L51-305: player style from `nearestInstinct` L55 (shown under the lead L177), final ledger by quarter (break-ins only), cost ties L65-67, LuckStrip, ShareImage data, copy-link state L116, CTA, replay buttons.
 
 ### skins/smallbiz/components/FindingCard.tsx (65 lines)
 - `findingTitle` L15: shared `headline ?? plainTitle` helper (used by Round, RoundResult, ReportCard).
@@ -328,14 +335,14 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/components/QuarterPips.tsx (18 lines)
 - `QuarterPips` L8-18: progress pips for the quarters.
 
-### skins/smallbiz/components/ShareImage.tsx (248 lines)
-- `ShareRow` L5, `ShareData` L12 (exported interfaces); `W`/`H` L23-24 (1200x630).
-- `token` L27-34: read a CSS custom property with fallback.
-- `draw` L36-153: async canvas painter for the 1200x630 share card (`async function draw(canvas, d: ShareData)`).
-- `roundRect` L155-163, `truncate` L165-170.
-- `ShareImage` L176-248: renders the canvas to a PNG data URL (state src/busy/failed L178-180, effect L183).
+### skins/smallbiz/components/ShareImage.tsx (258 lines)
+- `ShareRow` L5, `ShareData` L12 (exported interfaces, `style` title L19); `W`/`H` L25-26 (1200x630).
+- `token` L29-36: read a CSS custom property with fallback.
+- `draw` L38-163: async canvas painter for the 1200x630 share card (`async function draw(canvas, d: ShareData)`); player style beside the loss at x 420.
+- `roundRect` L165-173, `truncate` L175-180.
+- `ShareImage` L186-258: renders the canvas to a PNG data URL (state src/busy/failed L178-180, effect L183).
 
-### skins/smallbiz/screens.test.tsx (151 lines)
+### skins/smallbiz/screens.test.tsx (182 lines)
 Render smoke tests over every pack: Intro renders (L28); a whole auto-played game through Round, RoundResult and ReportCard with no jargon terms (L34); ReportCard ledger counts break-ins only, not a failed audit (L65); FindingCard that will not fit stays focusable with aria-disabled (L89).
 
 ### skins/smallbiz/reveal.test.ts (67 lines)

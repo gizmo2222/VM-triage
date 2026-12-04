@@ -9,6 +9,7 @@ import type { ScenarioPack } from '@content/types';
 import { defaultProPackId, getProPack, proPacks, toPro, PRO_CONFIG } from '@content/pro';
 import {
   copy,
+  styleFor,
   gradeForRatio,
   ordinal,
   SMALLBIZ_STRATEGY_IDS,
@@ -185,7 +186,7 @@ describe('smallbiz copy builders', () => {
     expect(p.luckAlt(100, '$1', '$9', '$5', '$6')).toBe(
       '100 replays of this year, from $1 at the luckiest to $9 at the unluckiest. A typical one loses $5. Yours lost $6.',
     );
-    expect(p.imageAlt('Bright Smile', '2nd of 7')).toContain('Bright Smile: 2nd of 7');
+    expect(p.imageAlt('Bright Smile', '2nd of 7', 'The Lookout')).toContain('Bright Smile: 2nd of 7, played like The Lookout');
     const lr = p.longRun(200, 'A', '$1', 'B', '$2', 'C', '$3');
     expect(lr).toContain('Across 200 years');
     expect(lr.indexOf('$1')).toBeLessThan(lr.indexOf('$2'));
@@ -224,7 +225,7 @@ describe('every pack feeds the copy builders cleanly', () => {
       copy.reveal.letters('10', m.people),
       copy.reveal.auditFailed(2, m.audit.name),
       copy.reveal.auditCost('$1,000', m.audit.penalty),
-      copy.report.imageAlt(m.name, copy.report.rankLabel(1, 7)),
+      copy.report.imageAlt(m.name, copy.report.rankLabel(1, 7), styleFor('blended').title),
     ];
     for (const s of strings) expect(bad(s), s).toBe(false);
     expect(copy.reveal.auditFailed(1, m.audit.name)).toContain(m.audit.name);
@@ -385,8 +386,28 @@ describe('smallbiz result line (B1)', () => {
     expect(copy.report.resultQuarter(3, 4)).toBe('Q3 4 break-ins');
   });
   it('builds one spoiler-free line with the seed link last', () => {
-    const line = copy.report.resultLine('Bright Dental', '$12,000', '2nd of 7', ['Q1 safe', 'Q2 1 break-in'], 'https://x/?b=dental&s=7');
-    expect(line).toBe('What First, Bright Dental: I lost $12,000 this year (2nd of 7). Q1 safe · Q2 1 break-in. Same dice for you: https://x/?b=dental&s=7');
+    const line = copy.report.resultLine('Bright Dental', '$12,000', '2nd of 7', 'The Lookout', ['Q1 safe', 'Q2 1 break-in'], 'https://x/?b=dental&s=7');
+    expect(line).toBe('What First, Bright Dental: I lost $12,000 this year (2nd of 7, The Lookout). Q1 safe · Q2 1 break-in. Same dice for you: https://x/?b=dental&s=7');
     expect(line).not.toMatch(/\b(CVE|CVSS|EPSS|KEV)\b/);
+  });
+});
+
+describe('smallbiz player style (B5)', () => {
+  it('has one distinct, short, jargon-free title and line for every order the report compares', () => {
+    const titles = SMALLBIZ_STRATEGY_IDS.map((id) => styleFor(id).title);
+    expect(new Set(titles).size).toBe(SMALLBIZ_STRATEGY_IDS.length);
+    for (const id of SMALLBIZ_STRATEGY_IDS) {
+      const s = styleFor(id);
+      expect(s).toBe(copy.report.style[id as keyof typeof copy.report.style]);
+      expect(s.title).toMatch(/^The [A-Z]/);
+      expect(s.title.length).toBeLessThanOrEqual(20);
+      expect(s.line.length).toBeLessThanOrEqual(80);
+      expect(`${s.title} ${s.line}`).not.toMatch(/\b(CVE|CVSS|EPSS|KEV|SSVC|patch(es)?|vulnerabilit(y|ies))\b/i);
+    }
+    expect(copy.report.styleKicker).toBeTruthy();
+  });
+  it('falls back to the blended style for orders the report does not show', () => {
+    expect(styleFor('ssvc')).toBe(copy.report.style.blended);
+    expect(styleFor('likelihoodFirst')).toBe(copy.report.style.blended);
   });
 });
