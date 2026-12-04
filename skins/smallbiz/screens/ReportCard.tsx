@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Game, Scorecard, StrategyId } from '@engine/types';
-import { allFindings, longRun, longRunOrder, replayLuck } from '@engine/index';
+import { allFindings, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
-import { SMALLBIZ_STRATEGY_IDS as STRATEGY_IDS, copy, strategyNamesFor } from '@content/copy/smallbiz';
+import { SMALLBIZ_STRATEGY_IDS as STRATEGY_IDS, copy, strategyNamesFor, styleFor } from '@content/copy/smallbiz';
 import { findingTitle } from '../components/FindingCard';
 import { Icon } from '../components/Icon';
 import { count, days, dollars } from '@skins/shared/format';
@@ -51,6 +51,8 @@ function cachedLongRun(pack: ScenarioPack, years: number) {
 export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, onReplayOther }: Props) {
   // No grade. The year the player watched comes first; then how lucky its dice were.
   const luck = useMemo(() => replayLuck(pack, game, 100), [pack, game]);
+  // Player style (B5): the order the player's picks were closest to, quarter by quarter.
+  const style = useMemo(() => styleFor(nearestInstinct(pack, game, STRATEGY_IDS).id), [pack, game]);
   const t = scorecard.player.totals;
   const findingById = useMemo(() => new Map(allFindings(pack).map((f) => [f.id, f])), [pack]);
   const fixesFor = (id: StrategyId | 'you') => (id === 'you' ? scorecard.player : scorecard.strategies[id]).fixedByRound;
@@ -126,6 +128,7 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     business: pack.meta.name,
     kind: pack.meta.kind,
     rank: rankLabel,
+    style: style.title,
     lost: t.dollars,
     rows: rows.map((r) => ({ name: r.name, cost: r.cost, you: r.id === 'you', best: r.cost === bestCost })),
     url: shareUrl,
@@ -134,6 +137,7 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     pack.meta.name,
     dollars(t.dollars),
     rankLabel,
+    style.title,
     game.state.history.map((r) => copy.report.resultQuarter(r.round, r.incidents.filter((i) => i.cause === 'exploited').length)),
     shareUrl,
   );
@@ -170,6 +174,11 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
         <h2 id="outcome-title" class="outcome__lead">
           {outcome}
         </h2>
+        <p class="outcome__style">
+          <span class="outcome__style-kicker">{copy.report.styleKicker}</span>{' '}
+          <strong class="outcome__style-title">{style.title}</strong>{' '}
+          <span class="outcome__style-line">{style.line}</span>
+        </p>
         <LuckStrip costs={luck.costs} actual={scorecard.player.totalCost} median={luck.median} label={luckAlt} />
         <p class="outcome__luck">
           {copy.report.luckLead(luck.years, dollars(luck.median))} {luckLine}

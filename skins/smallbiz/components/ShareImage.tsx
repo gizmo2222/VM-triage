@@ -15,6 +15,8 @@ export interface ShareData {
   kind: string;
   /** Rank line, e.g. "1st of 7". Drawn in the stamp. */
   rank: string;
+  /** Player style title, e.g. "The Firefighter" (B5). Drawn beside the loss. */
+  style: string;
   lost: number;
   rows: ShareRow[];
   url: string;
@@ -90,6 +92,14 @@ async function draw(canvas: HTMLCanvasElement, d: ShareData): Promise<void> {
   ctx.fillStyle = ink;
   ctx.font = `600 34px ${mono}`;
   ctx.fillText(dollars(d.lost), 64, 218);
+
+  // Player style, beside the loss and clear of the stamp.
+  ctx.fillStyle = slate;
+  ctx.font = `500 15px ${mono}`;
+  ctx.fillText(copy.report.styleKicker.toUpperCase(), 420, 182);
+  ctx.fillStyle = brassText;
+  ctx.font = `600 34px ${serif}`;
+  ctx.fillText(truncate(ctx, d.style, 540), 420, 218);
 
   // Stamp, rotated.
   ctx.save();
@@ -234,7 +244,7 @@ export function ShareImage({ data }: Props) {
       {failed && <p class="small muted">{copy.report.imageFailed}</p>}
       {src && (
         <>
-          <img class="shareimg__preview" src={src} alt={copy.report.imageAlt(data.business, data.rank)} />
+          <img class="shareimg__preview" src={src} alt={copy.report.imageAlt(data.business, data.rank, data.style)} />
           <div class="btn-row">
             <button ref={saveRef} type="button" class="btn btn--primary" onClick={share}>
               {copy.report.imageSave}

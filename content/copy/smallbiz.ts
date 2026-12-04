@@ -152,6 +152,16 @@ export const copy = {
     rankLabel: (rank: number, of: number) => `${ordinal(rank)} of ${of}`,
     /** Shown after the rank when the player's picks matched a chip exactly, quarter for quarter. */
     sameAs: (name: string) => `same as ${name}`,
+    /** Player style (B5): the order the player's picks were closest to, as a title and one line. See styleFor. */
+    styleKicker: 'You played like',
+    style: {
+      severityFirst: { title: 'The Firefighter', line: 'You ran at whatever sounded worst.' },
+      cheapestFirst: { title: 'The Bargain Hunter', line: 'You fixed as many as the points would stretch to.' },
+      threatFirst: { title: 'The Lookout', line: 'You fixed what criminals were using right now.' },
+      assetFirst: { title: 'The Vault Keeper', line: 'You guarded the crown jewels first.' },
+      complianceFirst: { title: 'The Box Ticker', line: 'You fixed what the form asks about.' },
+      blended: { title: 'The Strategist', line: 'You fixed what was under attack, on the things you cannot run without.' },
+    },
     /** How lucky the dice were, so a good year is not mistaken for a good order, or a bad one for a bad order. */
     luckLead: (years: number, median: string) => `Play your picks again ${years} times with fresh luck and a typical year loses ${median}.`,
     luckLucky: (pct: number) => `Yours was one of the lucky ones, better than ${pct} in 100.`,
@@ -198,7 +208,8 @@ export const copy = {
     imageSave: 'Save or share the picture',
     imageHint: 'On a phone, you can also press and hold the picture to save it.',
     imageFailed: 'The picture could not be drawn in this browser.',
-    imageAlt: (business: string, rank: string) => `Your year at ${business}: ${rank}, with the cost of each order as a bar chart.`,
+    imageAlt: (business: string, rank: string, style: string) =>
+      `Your year at ${business}: ${rank}, played like ${style}, with the cost of each order as a bar chart.`,
     shareHeading: 'Share this game',
     copyLink: 'Copy link',
     copied: 'Copied',
@@ -206,8 +217,8 @@ export const copy = {
     copyResult: 'Copy result as text',
     resultQuarter: (n: number, breakIns: number) =>
       `Q${n} ${breakIns === 0 ? 'safe' : breakIns === 1 ? '1 break-in' : `${breakIns} break-ins`}`,
-    resultLine: (business: string, lost: string, rank: string, quarters: string[], url: string) =>
-      `What First, ${business}: I lost ${lost} this year (${rank}). ${quarters.join(' · ')}. Same dice for you: ${url}`,
+    resultLine: (business: string, lost: string, rank: string, style: string, quarters: string[], url: string) =>
+      `What First, ${business}: I lost ${lost} this year (${rank}, ${style}). ${quarters.join(' · ')}. Same dice for you: ${url}`,
     replaySame: 'Same code, lose less',
     replayNew: 'New year, new luck',
     replayOther: 'Different business',
@@ -218,6 +229,14 @@ export const copy = {
     map: 'Rooms in your business',
   },
 } as const;
+
+export type StyleCopy = { readonly title: string; readonly line: string };
+
+/** The style title and line for an order. Orders the small-business report does not compare fall back to the blended one. */
+export function styleFor(id: StrategyId): StyleCopy {
+  const styles: Partial<Record<StrategyId, StyleCopy>> = copy.report.style;
+  return styles[id] ?? copy.report.style.blended;
+}
 
 /** 1st, 2nd, 3rd, 4th ... for the rank line and the share image. */
 export function ordinal(n: number): string {

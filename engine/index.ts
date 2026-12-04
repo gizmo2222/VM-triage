@@ -34,4 +34,6 @@ export {
 } from './game';
 export { buildScorecard, longRun, longRunOrder, replayGrade, replayLuck } from './scorecard';
 export type { LongRunRow, ReplayGrade, ReplayLuck } from './scorecard';
+export { nearestInstinct } from './style';
+export type { NearestInstinct } from './style';
 export type { CreateOptions } from './game';

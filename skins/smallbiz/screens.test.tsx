@@ -7,7 +7,7 @@ import { Round } from './screens/Round';
 import { RoundResult } from './screens/RoundResult';
 import { ReportCard } from './screens/ReportCard';
 import { FindingCard } from './components/FindingCard';
-import { SMALLBIZ_STRATEGY_IDS, strategyNamesFor, copy } from '@content/copy/smallbiz';
+import { SMALLBIZ_STRATEGY_IDS, strategyNamesFor, copy, styleFor } from '@content/copy/smallbiz';
 import { days } from '@skins/shared/format';
 
 /**
@@ -157,5 +157,27 @@ describe('ReportCard row sort', () => {
     const order = [copy.report.you, ...SMALLBIZ_STRATEGY_IDS.map(label)].map((n) => html.indexOf(`>${n}`));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((x, y) => x - y)).toEqual(order);
+  });
+});
+
+describe('ReportCard player style (B5)', () => {
+  it('names the order the picks matched, on the report and in the result line', () => {
+    for (const pack of allPacks) {
+      let game = createGame(pack, 7);
+      while (game.state.phase !== 'finished') {
+        game = commitFixes(game, pack, autoPick(game, 'cheapestFirst'));
+        if (game.state.phase === 'resolved') game = nextRound(game, pack);
+      }
+      const html = render(
+        <ReportCard game={game} pack={pack} scorecard={buildScorecard(game, pack)} onReplaySame={noop} onReplayNew={noop} onReplayOther={noop} />,
+      );
+      const style = styleFor('cheapestFirst');
+      expect(html, pack.id).toContain(`<span class="outcome__style-kicker">${copy.report.styleKicker}</span>`);
+      expect(html, pack.id).toContain(`<strong class="outcome__style-title">${style.title}</strong>`);
+      expect(html, pack.id).toContain(style.line);
+      expect(html, pack.id).toMatch(new RegExp(`this year \\(\\d+(st|nd|rd|th) of \\d+, ${style.title}\\)`));
+      // The style sits between the lead and the luck strip, near the top.
+      expect(html.indexOf('outcome__style')).toBeLessThan(html.indexOf('class="luck"'));
+    }
   });
 });
