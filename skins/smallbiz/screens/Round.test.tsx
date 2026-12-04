@@ -308,6 +308,69 @@ describe('Round', () => {
     expect(document.activeElement).toBe(q('#panel-title'));
   });
 
+  describe('on a phone the panel is a bottom sheet (B23)', () => {
+    const origWidth = window.innerWidth;
+    const origScroll = Element.prototype.scrollIntoView;
+    let scroll: ReturnType<typeof vi.fn>;
+    let focusSpy: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      Object.defineProperty(window, 'innerWidth', { value: 375, configurable: true });
+      scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll as never;
+      focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
+    });
+    afterEach(() => {
+      Object.defineProperty(window, 'innerWidth', { value: origWidth, configurable: true });
+      focusSpy.mockRestore();
+      Element.prototype.scrollIntoView = origScroll;
+    });
+
+    it('opening and swapping rooms focuses the title without scrolling the page', () => {
+      const game = mount();
+      const [a, b] = game.state.assets as [Asset, Asset];
+      openAsset(a.id);
+      expect(document.activeElement).toBe(q('#panel-title'));
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+      expect(q('.round')!.classList.contains('round--sheet')).toBe(true);
+      q('.panel')!.scrollTop = 120;
+      openAsset(b.id);
+      expect(q('.panel__title')!.textContent).toContain(b.name);
+      expect(document.activeElement).toBe(q('#panel-title'));
+      expect(q('.panel')!.scrollTop).toBe(0);
+      expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it('Close and Escape hand focus back to the tile and drop the sheet padding', () => {
+      const game = mount();
+      const [a, b] = game.state.assets as [Asset, Asset];
+      openAsset(a.id);
+      click(qa('.panel__head .btn').find((x) => x.textContent === copy.round.close));
+      expect(document.activeElement).toBe(q(`.tile[data-asset="${a.id}"]`));
+      expect(q('.round')!.classList.contains('round--sheet')).toBe(false);
+      openAsset(b.id);
+      press(q('.panel__title')!, 'Escape');
+      expect(q('.panel')).toBeNull();
+      expect(document.activeElement).toBe(q(`.tile[data-asset="${b.id}"]`));
+      expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it('Go to Fix folds the sheet away, since it covers the commit bar, and focuses Fix', () => {
+      const game = mount();
+      openAsset(game.state.assets[0]!.id);
+      click(qa('.panel__head a').find((a) => a.textContent === copy.round.goToFix));
+      expect(q('.panel')).toBeNull();
+      expect(document.activeElement).toBe(q('#commit'));
+    });
+  });
+
+  it('on desktop Go to Fix leaves the panel open', () => {
+    const game = mount();
+    openAsset(game.state.assets[0]!.id);
+    click(qa('.panel__head a').find((a) => a.textContent === copy.round.goToFix));
+    expect(q('.panel')).toBeTruthy();
+    expect(document.activeElement).toBe(q('#commit'));
+  });
+
   it('removing a pick from the strip unpicks it and moves focus to the next pick', () => {
     mount();
     click(chipNamed('Cheapest'));
