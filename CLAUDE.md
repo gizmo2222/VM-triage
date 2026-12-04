@@ -93,11 +93,12 @@ The full map with every symbol is [docs/doc-map.md](docs/doc-map.md). Line numbe
 ### Shared helpers, `skins/shared/` (about 150 lines plus 270 of tests)
 - `seed.ts` (68): `parseSeedParam` L19-30 (1-7 base36 chars up to 0xffffffff, else FNV hash of the word), `readUrl` L32-37 (`b`/`business`, `s`/`seed`), `seedToParam` L39, `buildUrl` L43-50, `writeUrl` L52-55, `randomSeed` L58, `dailySeed` L65-68 (UTC date hash; pro only).
 - `format.ts` (19): `dollars` L4, `count` L8, `days` L13.
+- `clipboard.ts`: B31 `useCopy` hook, the "Copied" flag for both reports with its 2 s timer cleared on unmount.
 - `playtest.ts` (60): `readPlaytest` L21-38 (`fix`, `auto`, `debug` grammar), `hasPlaytest` L40, `applyPlaytest` L45-60.
 - Tests: `url.test.ts` (98), `playtest.test.ts` (68), `format.test.ts` (57), `seed.test.ts` (43).
 
 ### Practitioner skin, `skins/pro/` (served at `/pro/`, dev only; about 850 lines of TSX plus 790 of CSS)
-- `App.tsx` (140): `App` L31-140, daily seed default. Screens: `ProIntro` (86), `ProRound` (157, `rowTags` L38, `applyMethod` L60-69), `ProResult` (78), `ProReport` (243, `MISS` L21, replay grade, 200-year long run, ground-truth table). Components: `FindingTable` (114, cards under 700px), `Pips` (18). `pro.css` (791): one breakpoint `max-width: 699px` L631, reduced-motion block L31.
+- `App.tsx` (140): `App` L31-140, daily seed default. Screens: `ProIntro` (86), `ProRound` (157, `rowTags` L38, `applyMethod` L60-69), `ProResult` (78), `ProReport` (243, miss threshold `TRUTH_MISS` from copy/pro.ts, replay grade, 200-year long run, ground-truth table). Components: `FindingTable` (114, cards under 700px), `Pips` (18). `pro.css` (791): one breakpoint `max-width: 699px` L631, reduced-motion block L31.
 - Tests: `flow.test.tsx` (208) App flow; `screens.test.tsx` (44) full 8-sprint game per pack. `README.md` describes the skin.
 
 ### Build, `build/`

@@ -193,7 +193,7 @@ B26: questionnaire findings (`compliance: true`) grouped into plain control fami
 ### content/pro.ts (33 lines)
 Practitioner edition configuration over the same packs.
 - `PRO_CONFIG` L10: rounds 8, capacityPerRound 5, firstEventRound 1.
-- `toPro(pack)` L12-19: copies a pack with PRO_CONFIG applied.
+- `toPro(pack)` L12-18: copies a pack with PRO_CONFIG applied; meta passes through (B31 dropped the unread `roundLabel: 'Sprint'` override; pro copy says Sprint itself).
 - `proPacks` L21: ready packs mapped through `toPro`.
 - `getProPack(baseId)` L24-27; `baseIdOf(pack)` L30: base pack id of a pro variant (inverse of `toPro`'s id); `defaultProPackId` L33.
 
@@ -484,8 +484,8 @@ Root state machine for the pro skin.
 - `ProResult` L14-78: post-sprint view of the last history record: exploited incidents, audit incident, loss this sprint and to date, next or finish button.
 
 ### skins/pro/screens/ProReport.tsx (243 lines)
-- `MISS` L21: 0.2 gap between visible and true likelihood that marks a row as a miss.
-- `ProReport` L25-243: debrief. Player vs every strategy table, `replayGrade` over 100 replays with `gradeForRatio`, `longRun` over 200 years with order, ground-truth table (`truthRows` with shown, true and delta, fixed/exploited sprint), miss counts, share link with copy button (`buildUrl`, clipboard), again/new/other buttons.
+- Miss threshold is `TRUTH_MISS` (0.2) exported by content/copy/pro.ts (B31), also used in `truthSummary`; `FORMULA.note` reads the ±noise from `TUNING.likelihoodNoise`.
+- `ProReport` L25-243: debrief. Player vs every strategy table, `replayGrade` over 100 replays with `gradeForRatio`, `longRun` over 200 years with order, ground-truth table (`truthRows` with shown, true and delta, fixed/exploited sprint), miss counts, share link with copy button (`buildUrl`, `useCopy` from skins/shared/clipboard.ts), again/new/other buttons.
 
 ### skins/pro/components/FindingTable.tsx (114 lines)
 - `FindingTable` L24-114: ten-column findings table with checkbox, asset, tags, boosts, debug odds; becomes cards under 700px using `data-label` chips.

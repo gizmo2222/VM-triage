@@ -8,6 +8,7 @@ import { findingTitle } from '../components/FindingCard';
 import { Icon } from '../components/Icon';
 import { count, days, dollars } from '@skins/shared/format';
 import { buildUrl } from '@skins/shared/seed';
+import { useCopy } from '@skins/shared/clipboard';
 import { CtaPanel } from '../components/CtaPanel';
 import { ctaMood, worstMiss } from '../cta';
 import { CashPile } from '../components/CashPile';
@@ -196,16 +197,8 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
     shareUrl,
   );
   const [allOrders, setAllOrders] = useState(false);
-  const [copied, setCopied] = useState<'link' | 'text' | null>(null);
-  const copyText = async (what: 'link' | 'text') => {
-    try {
-      await navigator.clipboard.writeText(what === 'link' ? shareUrl : resultText);
-      setCopied(what);
-      setTimeout(() => setCopied(null), 2000);
-    } catch {
-      // Clipboard blocked; the link input and the result line are selectable.
-    }
-  };
+  // Clipboard blocked: the link input and the result line stay selectable.
+  const [copied, copyText] = useCopy<'link' | 'text'>();
 
   // The loss is already in the lead sentence, so the ledger does not repeat it.
   // Break-ins only: a failed audit is an incident too, but it has its own row.
@@ -369,13 +362,13 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
           <ShareImage data={shareData} />
           <div class="share-row">
             <input type="text" readOnly value={shareUrl} aria-label={copy.report.shareHeading} onFocus={(e) => (e.target as HTMLInputElement).select()} />
-            <button type="button" class="btn" onClick={() => copyText('link')} aria-live="polite">
+            <button type="button" class="btn" onClick={() => copyText('link', shareUrl)} aria-live="polite">
               {copied === 'link' ? copy.report.copied : copy.report.copyLink}
             </button>
           </div>
           <div class="share-row share-row--text">
             <p class="small share-text">{resultText}</p>
-            <button type="button" class="btn" onClick={() => copyText('text')} aria-live="polite">
+            <button type="button" class="btn" onClick={() => copyText('text', resultText)} aria-live="polite">
               {copied === 'text' ? copy.report.copied : copy.report.copyResult}
             </button>
           </div>

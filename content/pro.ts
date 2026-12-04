@@ -14,7 +14,6 @@ export function toPro(pack: ScenarioPack): ScenarioPack {
     ...pack,
     id: `${pack.id}-pro`,
     config: { ...pack.config, ...PRO_CONFIG },
-    meta: { ...pack.meta, roundLabel: 'Sprint' },
   };
 }
 

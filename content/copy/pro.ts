@@ -1,4 +1,8 @@
 import type { StrategyId } from '@engine/types';
+import { TUNING } from '@engine/tuning';
+
+/** B31: shown EPSS further than this from the true probability counts as a miss on the report. A wording threshold, not a balance constant. */
+export const TRUTH_MISS = 0.2;
 
 /**
  * Strings for the practitioner skin. Real terminology is fine here.
@@ -44,7 +48,7 @@ export const FORMULA = {
     'score = threat × exposure × impact, plus 0.12 on attestation items while a questionnaire is open',
     'Fill: greedy in score order under capacity. Ties break on CVSS.',
   ],
-  note: 'The visible EPSS is an estimate; the dice use a hidden true probability within ±0.3 of it. That is why no method wins every year.',
+  note: `The visible EPSS is an estimate; the dice use a hidden true probability within ±${TUNING.likelihoodNoise} of it. That is why no method wins every year.`,
 };
 
 export const pro = {
@@ -145,8 +149,8 @@ export const pro = {
     truthHint: 'The visible EPSS is an estimate. This is the probability the dice used, sorted by how far off the estimate was.',
     truthSummary: (misses: number, total: number, under: number, exploited: number) =>
       exploited === 0
-        ? `EPSS was off by more than 0.2 on ${misses} of ${total} findings. Nothing was exploited this year.`
-        : `EPSS was off by more than 0.2 on ${misses} of ${total} findings. ${under} of the ${exploited} exploited showed EPSS under 0.5.`,
+        ? `EPSS was off by more than ${TRUTH_MISS} on ${misses} of ${total} findings. Nothing was exploited this year.`
+        : `EPSS was off by more than ${TRUTH_MISS} on ${misses} of ${total} findings. ${under} of the ${exploited} exploited showed EPSS under 0.5.`,
     truthCols: { finding: 'Finding', epss: 'EPSS shown', p: 'True p', delta: 'Δ', outcome: 'Outcome' },
     outcomeFixed: (n: number) => `fixed S${n}`,
     outcomeExploited: (n: number) => `exploited S${n}`,

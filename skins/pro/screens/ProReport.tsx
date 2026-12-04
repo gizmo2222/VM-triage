@@ -3,9 +3,10 @@ import type { Game, Scorecard, StrategyId } from '@engine/types';
 import { STRATEGY_IDS } from '@engine/types';
 import { allFindings, longRun, longRunOrder, replayGrade } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
-import { FORMULA, gradeForRatio, methodById, pro } from '@content/copy/pro';
+import { FORMULA, TRUTH_MISS, gradeForRatio, methodById, pro } from '@content/copy/pro';
 import { dollars } from '@skins/shared/format';
 import { buildUrl, seedToParam } from '@skins/shared/seed';
+import { useCopy } from '@skins/shared/clipboard';
 
 interface Props {
   game: Game;
@@ -18,7 +19,6 @@ interface Props {
   onOther: () => void;
 }
 
-const MISS = 0.2;
 const YEARS = 200;
 const REPLAYS = 100;
 
@@ -76,21 +76,13 @@ export function ProReport({ game, pack, baseId, isDaily, scorecard, onAgain, onN
       return { id, f, tl, shown, delta, ex: exploitedRound.get(id), fx: fixedRound.get(id) };
     })
     .sort((a, b) => Math.abs(b.delta ?? 0) - Math.abs(a.delta ?? 0));
-  const misses = truthRows.filter((r) => Math.abs(r.delta ?? 0) > MISS).length;
+  const misses = truthRows.filter((r) => Math.abs(r.delta ?? 0) > TRUTH_MISS).length;
   const exploitedRows = truthRows.filter((r) => r.ex !== undefined);
   const exploitedUnderHalf = exploitedRows.filter((r) => (r.shown ?? 1) < 0.5).length;
 
   const shareUrl = buildUrl(baseId, game.state.seed);
-  const [copied, setCopied] = useState(false);
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // input remains selectable
-    }
-  };
+  // Clipboard blocked: the link input stays selectable.
+  const [copied, copyText] = useCopy<'link'>();
 
   return (
     <div class="report">
@@ -212,7 +204,7 @@ export function ProReport({ game, pack, baseId, isDaily, scorecard, onAgain, onN
             </thead>
             <tbody>
               {truthRows.map((r) => (
-                <tr key={r.id} class={`${r.ex ? 'is-bad' : ''}${Math.abs(r.delta ?? 0) > MISS ? ' is-miss' : ''}`}>
+                <tr key={r.id} class={`${r.ex ? 'is-bad' : ''}${Math.abs(r.delta ?? 0) > TRUTH_MISS ? ' is-miss' : ''}`}>
                   <th scope="row">{r.f?.techTitle ?? r.id}</th>
                   <td class="num">{r.shown !== undefined ? r.shown.toFixed(2) : '·'}</td>
                   <td class="num">{r.tl !== undefined ? r.tl.toFixed(2) : '·'}</td>
@@ -230,7 +222,7 @@ export function ProReport({ game, pack, baseId, isDaily, scorecard, onAgain, onN
         <p class="muted small">{pro.report.shareHint}</p>
         <div class="share-row">
           <input type="text" readOnly value={shareUrl} aria-label={pro.report.shareHeading} onFocus={(e) => (e.target as HTMLInputElement).select()} />
-          <button type="button" class="btn" onClick={copyLink} aria-live="polite">
+          <button type="button" class="btn" onClick={() => copyText('link', shareUrl)} aria-live="polite">
             {copied ? pro.report.copied : pro.report.copy}
           </button>
         </div>
