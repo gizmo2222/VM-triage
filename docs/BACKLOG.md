@@ -33,7 +33,7 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B23 | Asset panel on a phone: bottom sheet or inline under the tapped row, instead of below the map | SWEEP 2 | M | 2 | done 2026-12-04 |
 | B24 | A "why" line per break-in in the reveal (exposed to the internet, attackers already using it) | research #17 | M | 2 | done 2026-12-04 |
 | B25 | "How the dice work" page or section, plain words, no jargon | research #15 | M | 2 | done 2026-12-04 |
-| B26 | Insurer framing on the report: which of the player's fixes match common questionnaire controls; never claim an insurer accepts anything | research #11 | M | 2 | todo |
+| B26 | Insurer framing on the report: which of the player's fixes match common questionnaire controls; never claim an insurer accepts anything | research #11 | M | 2 | done 2026-12-04 |
 | B27 | "Play it as a team" printable host sheet as a print-stylesheet page (one seed, three debrief questions); role prompts (#22) would build on it (Nick approved, 2026-12-04) | research #10, #22; summary 9 | M | 2 | todo |
 | B28 | Event slip summary wraps under 560 px instead of truncating | findings phase 6 deferred | S | 1 | todo |
 | B29 | Duplicate coach and empty-panel text on desktop when nothing is selected | findings phase 6 deferred | S | 1 | todo |

@@ -1616,6 +1616,47 @@ button.tile.tile--active:hover {
   border-bottom: 0;
 }
 
+/* B26: what an insurer would ask. Status is words; the fold keeps it short on a phone. */
+.insurer__summary {
+  font-size: var(--text-sm);
+}
+.insurer__fold {
+  margin-top: var(--space-3);
+}
+.insurer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.insurer__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.insurer__name {
+  flex: 1;
+  min-width: 0;
+}
+.insurer__status {
+  white-space: nowrap;
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.insurer__row--all .insurer__status {
+  font-weight: 600;
+}
+.insurer__row--none .insurer__status {
+  color: var(--slate);
+}
+.insurer__fine {
+  margin-top: var(--space-3);
+}
+
 .lesson {
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 1.1rem + 1vw, 1.7rem);
