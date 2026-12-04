@@ -36,9 +36,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B26 | Insurer framing on the report: which of the player's fixes match common questionnaire controls; never claim an insurer accepts anything | research #11 | M | 2 | done 2026-12-04 |
 | B27 | "Play it as a team" printable host sheet as a print-stylesheet page (one seed, three debrief questions); role prompts (#22) would build on it (Nick approved, 2026-12-04) | research #10, #22; summary 9 | M | 2 | done 2026-12-04 |
 | B28 | Event slip summary wraps under 560 px instead of truncating | findings phase 6 deferred | S | 1 | done 2026-12-04 |
-| B29 | Duplicate coach and empty-panel text on desktop when nothing is selected | findings phase 6 deferred | S | 1 | todo |
-| B30 | Small-business clean-ups: `Grade` thresholds out of smallbiz copy, local `capitalise` in ReportCard.tsx, `KIND_ICON` pack ids into `ScenarioMeta` | findings phase 5 risky | S | 1 | todo |
-| B31 | Pro clean-ups: `roundLabel` render or drop, `MISS = 0.2` and the ±0.3 note read from TUNING, copy-link logic shared in skins/shared with its 2 s timer cleared on unmount | findings phase 5 risky | S | 1 | todo |
+| B29 | Duplicate coach and empty-panel text on desktop when nothing is selected | findings phase 6 deferred | S | 1 | done 2026-12-04 |
+| B30 | Small-business clean-ups: `Grade` thresholds out of smallbiz copy, local `capitalise` in ReportCard.tsx, `KIND_ICON` pack ids into `ScenarioMeta` | findings phase 5 risky | S | 1 | done 2026-12-04 |
+| B31 | Pro clean-ups: `roundLabel` render or drop, `MISS = 0.2` and the ±0.3 note read from TUNING, copy-link logic shared in skins/shared with its 2 s timer cleared on unmount | findings phase 5 risky | S | 1 | done 2026-12-04 |
 | B32 | Share the alias block between vite.config.ts, vitest.config.ts and tsconfig.json without pulling the CSP plugin into tests | findings phase 5 risky | S | 1 | todo |
 | B33 | vite.config.ts imports `./build/csp` without an extension; add it and confirm the FlintScope build still works | findings phase 6 config | S | 1 | todo |
 | B34 | CI hardening: `npm ci --ignore-scripts`, a Dependabot config for github-actions, actions v5 to v7 (keep SHA pins and build/ci.test.ts) | state Deferred, balance and tests | S | 1 | todo |
@@ -138,3 +138,12 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B27, 2026-12-04** (f60633b). New page /team/ (team/index.html, always built, same CSP): a printable host sheet with a business picker, one year code fixed in the URL, the full game link, five run steps and three debrief questions with ruled answer lines; `@media print` fits one A4 or Letter page. The Intro links to it under the folds (`teamSheetHref`, `b` only).
   Copy in content/copy/team.ts (jargon-checked by content/__tests__/team.test.ts); skins/smallbiz/team/ holds HostSheet.tsx, team.css, main.tsx and HostSheet.test.tsx; csp.test.ts covers /team/.
   Print layout eye-checked by the worker with Playwright print emulation; a `BASE_PATH=/game/` build is not checked by hand. Role prompts (#22) would add a section to this sheet.
+- **B29, 2026-12-04** (c3fb7e7). In quarter 1, with nothing picked and no room open, the coach line "Tap a room…" and the desktop empty-panel hint said the same thing side by side. Round.tsx now shows the coach alone (`coachRoom`); the empty-panel hint appears once a pick is made or from quarter 2.
+  Round.test.tsx checks both states. Phones were unaffected (the hint is hidden under 900 px).
+  Not eye-checked in a browser.
+- **B30, 2026-12-04** (d8aa79c). `Grade` and `gradeForRatio` moved from content/copy/smallbiz.ts to content/copy/pro.ts (only the pro report grades). smallbiz copy exports `capitalise`, and ReportCard uses it instead of its own copy.
+  New `ScenarioMeta.kindIcon` (tooth, gear, cart in the three packs) replaces the Intro's `KIND_ICON` map of pack ids; packs.test.ts checks the icon exists in Icon.tsx. A new pack needs a `kindIcon`.
+  Doc map entries updated.
+- **B31, 2026-12-04** (6ee3581). Dropped the pro `roundLabel: 'Sprint'` override in `toPro` (the pro skin never read it; its copy says Sprint itself). `TRUTH_MISS` (0.2) lives in content/copy/pro.ts and feeds both ProReport and `truthSummary`; `FORMULA.note` reads ±`TUNING.likelihoodNoise`.
+  New skins/shared/clipboard.ts `useCopy` hook backs the copy buttons on both reports, clears its 2 s timer on unmount and sets nothing after unmount; clipboard.test.tsx covers it.
+  Suite 45 files, 521 tests; both builds (default and `GAME_PRO=1`) pass.
