@@ -17,6 +17,7 @@ import {
   strategyNamesFor,
 } from '@content/copy/smallbiz';
 import { pro, METHODS, methodById, gradeForRatio as proGrade } from '@content/copy/pro';
+import { JARGON } from './jargon';
 
 /** True when a generated string leaks a placeholder. */
 function bad(s: string): boolean {
@@ -198,7 +199,6 @@ describe('smallbiz copy builders', () => {
   });
 
   it('no generated or static string leaks undefined or NaN, or jargon', () => {
-    const jargon = /\b(CVE|CVSS|EPSS|KEV)\b/;
     const out: string[] = [];
     for (const n of [0, 1, 2, 5]) {
       out.push(
@@ -214,7 +214,7 @@ describe('smallbiz copy builders', () => {
     );
     for (const s of out) {
       expect(bad(s), s).toBe(false);
-      expect(s, s).not.toMatch(jargon);
+      expect(s, s).not.toMatch(JARGON);
     }
   });
 });
@@ -392,7 +392,7 @@ describe('smallbiz result line (B1)', () => {
   it('builds one spoiler-free line with the seed link last', () => {
     const line = copy.report.resultLine('Bright Dental', '$12,000', '2nd of 7', 'The Lookout', ['Q1 safe', 'Q2 1 break-in'], 'https://x/?b=dental&s=7');
     expect(line).toBe('What First, Bright Dental: I lost $12,000 this year (2nd of 7, The Lookout). Q1 safe · Q2 1 break-in. Same dice for you: https://x/?b=dental&s=7');
-    expect(line).not.toMatch(/\b(CVE|CVSS|EPSS|KEV)\b/);
+    expect(line).not.toMatch(JARGON);
   });
 });
 
@@ -406,7 +406,8 @@ describe('smallbiz player style (B5)', () => {
       expect(s.title).toMatch(/^The [A-Z]/);
       expect(s.title.length).toBeLessThanOrEqual(20);
       expect(s.line.length).toBeLessThanOrEqual(80);
-      expect(`${s.title} ${s.line}`).not.toMatch(/\b(CVE|CVSS|EPSS|KEV|SSVC|patch(es)?|vulnerabilit(y|ies))\b/i);
+      expect(`${s.title} ${s.line}`).not.toMatch(JARGON);
+      expect(`${s.title} ${s.line}`).not.toMatch(/\b(patch(es)?|vulnerabilit(y|ies))\b/i);
     }
     expect(copy.report.styleKicker).toBeTruthy();
   });

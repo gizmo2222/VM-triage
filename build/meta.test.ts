@@ -5,7 +5,7 @@ import { pageMeta } from '../content/copy/meta';
 import { CSP } from './csp';
 import { DEFAULT_ORIGIN, OG_IMAGE, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, metaPlugin, metaTags, pageUrl } from './meta';
 
-const JARGON = /\b(CVE|CVSS|EPSS|KEV|SSVC|NVD|exploitability)\b/i;
+import { JARGON } from '../content/__tests__/jargon';
 
 function tag(tags: ReturnType<typeof metaTags>, key: string): string | undefined {
   const t = tags.find((d) => d.attrs?.property === key || d.attrs?.name === key);
@@ -40,7 +40,10 @@ describe('metaTags', () => {
 
   it('uses only copy from content/, with no jargon', () => {
     expect(tag(tags, 'og:title')).toBe(pageMeta.title);
-    for (const text of Object.values(pageMeta)) expect(text).not.toMatch(JARGON);
+    for (const text of Object.values(pageMeta)) {
+      expect(text).not.toMatch(JARGON);
+      expect(text).not.toMatch(/\bexploitability\b/i);
+    }
   });
 
   it('adds tags to the small-business page only', () => {

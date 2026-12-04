@@ -10,12 +10,12 @@ import { ReportCard } from './screens/ReportCard';
 import { FindingCard } from './components/FindingCard';
 import { SMALLBIZ_STRATEGY_IDS, strategyNamesFor, copy, styleFor } from '@content/copy/smallbiz';
 import { days } from '@skins/shared/format';
+import { JARGON } from '@content/__tests__/jargon';
 
 /**
  * Smoke tests: every screen renders for every pack without throwing, and the
  * jargon rule holds on what a player actually sees.
  */
-const JARGON = /\b(CVE|CVSS|EPSS|KEV|RCE|SQL|SMB|TLS|MFA|VLAN|RDP|VPN|PSK|EOL|PII|PHI|PCI)\b/;
 const noop = () => {};
 
 // Just enough window for the screens: reduced motion (so the reveal renders
