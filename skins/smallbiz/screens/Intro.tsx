@@ -20,6 +20,11 @@ interface Props {
   onStart: (packId: string, seed: number) => void;
 }
 
+/** B27: the team host sheet for a business, under the deploy base. */
+export function teamSheetHref(packId: string): string {
+  return `${import.meta.env.BASE_URL}team/?b=${encodeURIComponent(packId)}`;
+}
+
 const KIND_ICON: Record<string, string> = { dental: 'tooth', manufacturer: 'gear', ecommerce: 'cart' };
 
 export function Intro({ packs, packId, seed, unknownPack, challenge, claim, played = 0, onStart }: Props) {
@@ -119,6 +124,9 @@ export function Intro({ packs, packId, seed, unknownPack, challenge, claim, play
           />
         </div>
       </details>
+      <p class="small intro__team">
+        <a href={teamSheetHref(pack.id)}>{copy.intro.teamLink}</a>
+      </p>
       {played > 0 && <p class="small muted intro__played">{copy.intro.playedHere(played)}</p>}
     </div>
   );

@@ -1,0 +1,329 @@
+@import '../theme.css';
+
+/*
+ * B27: the team host sheet at /team/. On screen it is a paper sheet on the
+ * brand background; in print it is one page, black on white, with the picker,
+ * the button and the site chrome hidden.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text);
+  line-height: var(--leading);
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: var(--brass-deep);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: var(--radius-sm);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-3);
+}
+
+p {
+  margin: 0;
+}
+
+.sheet {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.sheet__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.sheet__eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brass-text);
+}
+
+.sheet__back {
+  font-size: var(--text-sm);
+  padding: var(--space-2) 0;
+}
+
+.sheet__body {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5) var(--space-4);
+}
+
+.sheet__lead {
+  margin-top: var(--space-2);
+  color: var(--slate);
+}
+
+.sheet__controls {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-5) 0;
+  padding: var(--space-4);
+  background: var(--paper-deep);
+  border-radius: var(--radius-sm);
+}
+
+.sheet__label {
+  font-weight: 600;
+}
+
+.sheet__controls select {
+  font: inherit;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.sheet__print {
+  appearance: none;
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--brass);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sheet__print:hover {
+  background: var(--brass-deep);
+}
+
+.sheet__hint {
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+
+.sheet__game {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-2);
+}
+
+.sheet__game dt {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.sheet__game dd {
+  margin: 0;
+}
+
+.sheet__business {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+
+.sheet__code {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--text-lg);
+  letter-spacing: 0.04em;
+}
+
+.sheet__link a {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.sheet__section {
+  margin-top: var(--space-6);
+}
+
+.sheet__steps,
+.sheet__questions {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.sheet__steps li + li {
+  margin-top: var(--space-2);
+}
+
+.sheet__questions li + li {
+  margin-top: var(--space-4);
+}
+
+.sheet__question {
+  font-weight: 600;
+}
+
+/* Ruled lines to write answers on: borders, which print where backgrounds do not. */
+.sheet__lines span {
+  display: block;
+  height: 2rem;
+  border-bottom: 1px solid var(--slate-soft);
+}
+
+.sheet__footer {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+
+@media (min-width: 560px) {
+  .sheet {
+    padding: var(--space-6) var(--space-4);
+  }
+  .sheet__body {
+    padding: var(--space-6);
+  }
+  .sheet__game {
+    grid-template-columns: 1fr auto;
+  }
+  .sheet__link {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (forced-colors: active) {
+  .sheet__print {
+    border-color: ButtonText;
+  }
+  .sheet__lines span {
+    border-bottom-color: CanvasText;
+  }
+}
+
+/* ---- Print: one A4 or Letter page, black on white ------------------------ */
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    color: #000 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  html,
+  body {
+    font-size: 10.5pt;
+    line-height: 1.4;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .sheet,
+  .sheet__body {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sheet__top {
+    margin-bottom: 4mm;
+  }
+
+  h1 {
+    font-size: 20pt;
+  }
+
+  h2 {
+    font-size: 13pt;
+    margin-bottom: 2mm;
+  }
+
+  .sheet__lead {
+    margin-top: 1mm;
+  }
+
+  .sheet__game {
+    grid-template-columns: 1fr auto;
+    gap: 2mm 8mm;
+    margin: 5mm 0 1mm;
+    padding: 3mm 4mm;
+    border: 1px solid #000;
+  }
+
+  .sheet__link {
+    grid-column: 1 / -1;
+  }
+
+  .sheet__link a {
+    text-decoration: none;
+    font-size: 10pt;
+  }
+
+  .sheet__section {
+    margin-top: 6mm;
+    break-inside: avoid;
+  }
+
+  .sheet__steps li + li {
+    margin-top: 1mm;
+  }
+
+  .sheet__questions li {
+    break-inside: avoid;
+  }
+
+  .sheet__questions li + li {
+    margin-top: 3mm;
+  }
+
+  .sheet__lines span {
+    height: 7mm;
+    border-bottom: 1px solid #000;
+  }
+}

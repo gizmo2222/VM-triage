@@ -318,9 +318,10 @@ Imports theme.css (L1). Section comments:
 - `@media (forced-colors: active)`: L1750, L1764 (sheet top edge).
 - No `prefers-reduced-motion: reduce` block (motion is opt-in via no-preference).
 
-### skins/smallbiz/screens/Intro.tsx (125 lines)
-- `KIND_ICON` L23: pack kind -> icon name.
-- `Intro` L25-125: pick a business and seed text, start button; `DiceExplainer` fold L95 (B25, after How it works); years played on this device L122 (B21, when over 0).
+### skins/smallbiz/screens/Intro.tsx (133 lines)
+- `teamSheetHref` L24: B27, `<BASE_URL>team/?b=<pack>`, the team host sheet for a business.
+- `KIND_ICON` L28: pack kind -> icon name.
+- `Intro` L30-133: pick a business and seed text, start button; `DiceExplainer` fold L100 (B25, after How it works); team host sheet link L127 (B27, `copy.intro.teamLink`); years played on this device L130 (B21, when over 0).
 
 ### skins/smallbiz/screens/Round.tsx (346 lines)
 - `narrowScreen` L13: under 900 px, where the asset panel is a bottom sheet (B23).
@@ -402,6 +403,12 @@ RoundResult screen tests; each revealed break-in shows its why line (B24) L317.
 
 ### skins/smallbiz/theme.test.ts (55 lines)
 Reads theme.css and checks every listed text/background token pairing clears WCAG AA 4.5:1 (L51).
+
+### Team host sheet (B27, `team/index.html`, served at `/team/`, always built)
+- `team/index.html` (18 lines): loads `skins/smallbiz/team/main.tsx` (13), which sets `document.title` and mounts `HostSheet`.
+- `skins/smallbiz/team/HostSheet.tsx` (120): `gameBase` L15 (the deploy base), `initial` L20 (URL pack and code; unknown pack -> default, no code -> `randomSeed`), `HostSheet` L32 (picker, print button, business, code, full `buildUrl` link, run steps, three questions with ruled answer lines; `writeUrl` keeps the code on reload).
+- `skins/smallbiz/team/team.css`: imports `../theme.css`; screen styles, one 560px breakpoint, forced colours, then `@media print` (one A4/Letter page, black on white, `.no-print` hidden).
+- Copy: `content/copy/team.ts` (`team`). Tests: `skins/smallbiz/team/HostSheet.test.tsx` (sheet and Intro link, happy-dom), `content/__tests__/team.test.ts` (jargon, three questions).
 
 ### Flags
 - No TODO, FIXME or commented-out code in the skin.
@@ -511,8 +518,8 @@ Describes the skin: terminology, methodology picker, daily seed, debrief, added 
 ## Build and config files
 
 - `package.json`: scripts `dev`, `build` (tsc --noEmit then vite build), `preview`, `test` (vitest run), `test:watch`, `typecheck`. Runtime deps: preact and three fontsource packages. Dev deps: vite, vitest, typescript, preact preset, preact-render-to-string, @types/node.
-- `vite.config.ts`: `base` from `BASE_PATH` (default `/`); aliases `@engine`, `@content`, `@skins`; plugins `preact()` and `cspPlugin()`; the `pro/index.html` entry is included only when `GAME_PRO=1`.
-- `build/csp.ts` (40): `CSP` policy string, `cspTag`, `cspPlugin` (apply: 'build', prepends the CSP meta to every built page). Test `build/csp.test.ts` (30 lines, `describe('cspPlugin')` L4).
+- `vite.config.ts`: `base` from `BASE_PATH` (default `/`); aliases `@engine`, `@content`, `@skins`; plugins `preact()` and `cspPlugin()`; `team/index.html` (B27 host sheet) is always an entry; the `pro/index.html` entry is included only when `GAME_PRO=1`.
+- `build/csp.ts` (40): `CSP` policy string, `cspTag`, `cspPlugin` (apply: 'build', prepends the CSP meta to every built page). Test `build/csp.test.ts` (37 lines, `describe('cspPlugin')` L4; every page including `/team/` L16).
 - `build/meta.ts` (63): `DEFAULT_ORIGIN`, `OG_IMAGE`, `pageUrl`, `metaTags`, `metaPlugin` (small-business `index.html` only; reads `SITE_ORIGIN` and the Vite base). Copy in `content/copy/meta.ts` (`pageMeta`). Picture `public/og.png`, source `build/og-card.html`. Test `build/meta.test.ts`.
 - `vitest.config.ts`: same aliases; includes `engine/**/*.test.ts`, `content/**/*.test.ts`, `skins/**/*.test.{ts,tsx}`; and `build/**/*.test.ts`; default environment `node`, with DOM tests opting into happy-dom by a `// @vitest-environment happy-dom` docblock.
 - `tsconfig.json`: strict, `noUncheckedIndexedAccess`, Preact JSX, bundler resolution; includes engine, content, skins and the two config files.
