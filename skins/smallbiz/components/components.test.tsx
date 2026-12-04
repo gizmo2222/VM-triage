@@ -387,6 +387,23 @@ describe('BusinessMap', () => {
     expect(lis[2]!.querySelector('.tile')!.classList.contains('tile--hit')).toBe(false);
   });
 
+  it('calls out hits from this quarter on the result map', () => {
+    mount(
+      <BusinessMap
+        tiles={[tile('a', { hits: 1, recent: 1 }), tile('b', { hits: 3, recent: 1 }), tile('c', { hits: 2, recent: 2 }), tile('d', { hits: 2, recent: 0 })]}
+        icons={icons}
+      />,
+    );
+    const lis = [...root.querySelectorAll('li')];
+    expect(lis.map((li) => li.querySelector('.tile__hits')!.textContent)).toEqual([
+      'hit this quarter',
+      'hit 3 times, 1 this quarter',
+      'hit 2 times this quarter',
+      'hit 2 times',
+    ]);
+    expect(lis.map((li) => li.querySelector('.tile')!.classList.contains('tile--recent'))).toEqual([true, true, true, false]);
+  });
+
   it('applies shake and break classes only to the named assets', () => {
     mount(
       <BusinessMap

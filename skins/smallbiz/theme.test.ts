@@ -44,6 +44,8 @@ const textPairs: [string, string, string][] = [
   ['slate', 'paper-deep', 'report totals labels'],
   ['bad', 'card', 'break-in kicker'],
   ['bad', 'bad-soft', 'cleanup strip, negative cash'],
+  ['ink', 'bad-soft', 'result tile hit this quarter'],
+  ['slate', 'bad-soft', 'result tile status, hit this quarter'],
   ['warn', 'card', 'event kicker'],
   ['good', 'good-soft', 'quiet quarter'],
 ];

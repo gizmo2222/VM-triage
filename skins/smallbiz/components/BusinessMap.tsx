@@ -19,6 +19,8 @@ export interface TileInfo {
   picked: number;
   /** Incidents on this asset so far this game. */
   hits: number;
+  /** Of those, the ones from the quarter being revealed (result map only). */
+  recent?: number;
 }
 
 interface Props {
@@ -41,6 +43,7 @@ export function BusinessMap({ tiles, icons, activeId, onSelect, shaking, breakin
           'tile',
           t.asset.id === activeId ? 'tile--active' : '',
           t.hits > 0 ? 'tile--hit' : '',
+          (t.recent ?? 0) > 0 ? 'tile--recent' : '',
           t.open === 0 ? 'tile--clean' : '',
           shaking?.has(t.asset.id) ? 'tile--shake' : '',
           breaking?.has(t.asset.id) ? 'tile--break' : '',
@@ -56,7 +59,11 @@ export function BusinessMap({ tiles, icons, activeId, onSelect, shaking, breakin
             </span>
             <span class="tile__name">{t.asset.name}</span>
             <span class="tile__status">{status}</span>
-            {t.hits > 0 && <span class="tile__hits">{copy.round.tileHit(t.hits)}</span>}
+            {t.hits > 0 && (
+              <span class="tile__hits">
+                {(t.recent ?? 0) > 0 ? copy.round.tileHitRecent(t.hits, t.recent!) : copy.round.tileHit(t.hits)}
+              </span>
+            )}
             {t.open > 0 && (
               <span class="tile__count" aria-hidden="true">
                 {t.picked > 0 ? `${t.picked}/${t.open}` : t.open}

@@ -96,6 +96,29 @@ describe('RoundResult', () => {
     expect(byText(copy.reveal.skip)).toBeUndefined();
   });
 
+  it('marks only the tiles hit this quarter, not those hit in earlier quarters', () => {
+    const { pack, game } = find((g) => {
+      const now = new Set(exploitedOf(g).map((i) => i.assetId));
+      const before = g.state.incidents.filter((i) => i.cause === 'exploited' && i.round < g.state.round);
+      return g.state.round >= 2 && before.some((i) => !now.has(i.assetId));
+    }, 1, 3);
+    mockMotion(true);
+    mount(pack, game);
+    const now = new Set(exploitedOf(game).map((i) => i.assetId));
+    const recent = [...root.querySelectorAll('.tile--recent .tile__name')].map((n) => n.textContent);
+    const want = game.state.assets.filter((a) => now.has(a.id)).map((a) => a.name);
+    expect(recent).toEqual(want);
+    // An asset hit only in an earlier quarter keeps the plain hit mark.
+    expect(root.querySelectorAll('.tile--hit:not(.tile--recent)').length).toBeGreaterThan(0);
+  });
+
+  it('with motion on marks no tile as hit this quarter before the first break-in', () => {
+    const { pack, game } = find((g) => exploitedOf(g).length >= 1, 1);
+    mockMotion(false);
+    mount(pack, game);
+    expect(root.querySelectorAll('.tile--recent').length).toBe(0);
+  });
+
   it('with motion on lists nothing at first, then reveals hits one by one, then Next', () => {
     const { pack, game } = find((g) => exploitedOf(g).length >= 2, 2);
     const total = exploitedOf(game).length;
