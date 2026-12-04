@@ -1,4 +1,4 @@
-import type { StrategyId } from '@engine/types';
+import type { ActiveModifier, Asset, Finding, GameEvent, Id, StrategyId } from '@engine/types';
 import type { ScenarioMeta } from '../types';
 
 /**
@@ -145,6 +145,14 @@ export const copy = {
       `You failed ${auditName}: ${n} open ${n === 1 ? 'item' : 'items'} they asked about${allowed > 0 ? `, and they allow ${allowed}` : ''}.`,
     auditCost: (dollars: string, penalty: string) => `${dollars} ${penalty}`,
     emergencyNext: (points: number) => `Cleanup will eat ${points} of next quarter's points.`,
+    /** B24: why a door was likely to be tried, strongest first. Picked by `breakInReasons`; no odds, only what the cards already show. */
+    why: {
+      exposed: 'open to the internet',
+      warned: "this quarter's news was about it",
+      used: 'criminals already use it',
+      likely: 'an easy one to try',
+    },
+    whyLine: (parts: readonly string[]) => `Why: ${parts.join(', and ')}.`,
     next: 'Next quarter',
     finish: 'See your year',
     months: [
@@ -328,4 +336,57 @@ export function gradeForRatio(ratio: number): Grade {
   if (ratio <= 1.3) return 'C';
   if (ratio <= 1.5) return 'D';
   return 'F';
+}
+
+export type BreakInReason = keyof typeof copy.reveal.why;
+
+/** Visible likelihood at or above this reads as "an easy one to try". A wording threshold, not a balance constant. */
+export const LIKELY_DOOR = 0.5;
+
+/** Strongest first, by how much each one raises the odds in the engine (exposure, event boost, already used), then the card's own likelihood. */
+const REASON_ORDER: readonly BreakInReason[] = ['exposed', 'warned', 'used', 'likely'];
+
+/**
+ * The one or two strongest reasons a broken-into door was likely to be tried,
+ * from what the player could see: the room's exposure, this quarter's event,
+ * whether criminals already use it (on the card or flagged by an event), and
+ * the card's likelihood. Never the hidden dice. Empty when none applies. Pure.
+ */
+export function breakInReasons(
+  finding: Finding,
+  asset: Asset | undefined,
+  modifiers: readonly ActiveModifier[],
+  flagged: ReadonlySet<Id> = new Set(),
+): BreakInReason[] {
+  const has: Record<BreakInReason, boolean> = {
+    exposed: asset?.internetExposed === true,
+    warned: modifiers.some(
+      (m) => m.effect.kind === 'likelihoodBoost' && m.effect.multiplier > 1 && finding.tags.includes(m.effect.tag),
+    ),
+    used: finding.knownExploited || flagged.has(finding.id),
+    likely: finding.likelihood >= LIKELY_DOOR,
+  };
+  return REASON_ORDER.filter((r) => has[r]).slice(0, 2);
+}
+
+/** The "Why: ..." line for a break-in card, or undefined when no reason applies (the card then shows no line). */
+export function breakInWhy(
+  finding: Finding,
+  asset: Asset | undefined,
+  modifiers: readonly ActiveModifier[],
+  flagged?: ReadonlySet<Id>,
+): string | undefined {
+  const reasons = breakInReasons(finding, asset, modifiers, flagged);
+  return reasons.length ? copy.reveal.whyLine(reasons.map((r) => copy.reveal.why[r])) : undefined;
+}
+
+/** Findings that events drawn so far put on the "already used" list (packs flag them mid-year). Pure. */
+export function flaggedByEvents(events: readonly GameEvent[], drawn: readonly (Id | undefined)[]): Set<Id> {
+  const ids = new Set(drawn);
+  const out = new Set<Id>();
+  for (const e of events) {
+    if (!ids.has(e.id)) continue;
+    for (const eff of e.effects) if (eff.kind === 'markKnownExploited') out.add(eff.findingId);
+  }
+  return out;
 }

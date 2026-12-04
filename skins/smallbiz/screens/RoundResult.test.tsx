@@ -2,12 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { autoPick, commitFixes, createGame, nextRound } from '@engine/index';
+import { allFindings, autoPick, commitFixes, createGame, nextRound } from '@engine/index';
 import type { Game } from '@engine/types';
 import { dental } from '@content/scenarios/dental';
 import { manufacturer } from '@content/scenarios/manufacturer';
 import { ecommerce } from '@content/scenarios/ecommerce';
-import { copy } from '@content/copy/smallbiz';
+import { breakInWhy, copy, flaggedByEvents } from '@content/copy/smallbiz';
 import { dollars } from '@skins/shared/format';
 import type { ScenarioPack } from '@content/types';
 import { RoundResult } from './RoundResult';
@@ -313,5 +313,26 @@ describe('RoundResult', () => {
     mount(pack, game);
     expect(root.textContent).toContain(copy.reveal.quiet);
     expect(hits()).toBe(0);
+  });
+  it('gives each revealed break-in its plain why line (B24)', () => {
+    const whyOf = (pack: ScenarioPack, g: Game, id: string) => {
+      const f = allFindings(pack).find((x) => x.id === id)!;
+      const asset = g.state.assets.find((a) => a.id === f.assetId);
+      return breakInWhy(f, asset, g.state.modifiers, flaggedByEvents(pack.events, g.state.history.map((r) => r.eventId)));
+    };
+    const { pack, game } = find((g) => exploitedOf(g).some((i) => g.state.assets.find((a) => a.id === i.assetId)?.internetExposed), 1);
+    mockMotion(false);
+    mount(pack, game);
+    expect(root.querySelector('.hit__why')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(MONTH_MS * 3 + BREAK_MS * 10);
+    });
+    const cards = Array.from(root.querySelectorAll('li.hit:not(.hit--audit)'));
+    expect(cards.length).toBe(exploitedOf(game).length);
+    const lines = cards.map((c) => c.querySelector('.hit__why')?.textContent);
+    const expected = exploitedOf(game).map((i) => whyOf(pack, game, i.findingId));
+    expect(lines.sort()).toEqual(expected.sort());
+    expect(lines.some((l) => l?.includes(copy.reveal.why.exposed))).toBe(true);
+    for (const l of lines) if (l) expect(l).toMatch(/^Why: /);
   });
 });

@@ -191,14 +191,15 @@ Practitioner edition configuration over the same packs.
 - `proPacks` L21: ready packs mapped through `toPro`.
 - `getProPack(baseId)` L24-27; `baseIdOf(pack)` L30: base pack id of a pro variant (inverse of `toPro`'s id); `defaultProPackId` L33.
 
-### content/copy/smallbiz.ts (331 lines)
+### content/copy/smallbiz.ts (392 lines)
 All smallbiz skin strings (no jargon allowed), plus grading helpers.
 - `SMALLBIZ_STRATEGY_IDS` L11-18: strategy order shown in the report.
 - `SortChip`, `sortChipsFor(meta)` L27-35: sort chips for the round screen.
 - `strategyNamesFor(meta)` L38-49; private `cap` L51.
-- `copy` object L55-299: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (`playedHere` L69 (B21), howItWorks L71), `round` L86 (coach L123), `reveal` L130 (months L150), `report` L158 (`beatLine` L166, `coverageLine` L178 (B20), `deviceLine` L210 (B21), player style `styleKicker`/`style` L221, totals L246), `a11y` L295.
-- `StyleCopy` L301, `styleFor(id)` L304: style title and line, blended for ids the report does not show.
-- `ordinal(n)` L296; `Grade` type L302; `gradeForRatio(ratio)` L311.
+- `copy` object L55-307: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (`playedHere` L69 (B21), howItWorks L71), `round` L86 (coach L123), `reveal` L130 (`why`/`whyLine` L149 (B24), months L158), `report` L166 (`beatLine` L174, `coverageLine` L186 (B20), `deviceLine` L218 (B21), player style `styleKicker`/`style` L229, totals L254), `a11y` L303.
+- `StyleCopy` L309, `styleFor(id)` L312: style title and line, blended for ids the report does not show.
+- `ordinal(n)` L318; `Grade` type L324; `gradeForRatio(ratio)` L333.
+- B24 break-in "why" line: `BreakInReason` L341, `LIKELY_DOOR` L344 (0.5, a wording threshold), `breakInReasons(finding, asset, modifiers, flagged)` L355 (at most two of exposed, warned, used, likely, in that order; empty when none), `breakInWhy` L373 (the "Why: ..." line or undefined), `flaggedByEvents(events, drawnIds)` L384 (findings events marked as already used).
 
 ### content/copy/pro.ts (177 lines)
 All pro skin strings, method descriptions and the published scoring formula.
@@ -245,8 +246,8 @@ Checks the published formula against the engine: `blendedScore` is reproduced fr
 No TODO, FIXME or commented-out code found in `content/`.
 
 
-### content/__tests__/copy.test.ts (433 lines)
-`sortChipsFor` L29, `strategyNamesFor` L45, `gradeForRatio` L78, `ordinal` L101, smallbiz copy builders L112, every pack feeds the copy builders L237, pro copy L255, `content/pro` L316, `applyHeadlines` L348, result line (B1) L401, player style (B5) L414.
+### content/__tests__/copy.test.ts (496 lines)
+`sortChipsFor` L35, `strategyNamesFor` L51, `gradeForRatio` L84, `ordinal` L107, smallbiz copy builders L118, every pack feeds the copy builders L243, pro copy L261, `content/pro` L322, `applyHeadlines` L354, result line (B1) L407, player style (B5) L420, break-in why line (B24) L441.
 
 ### content/__tests__/events.test.ts (27 lines)
 Per pack (`describe.each` L4): event copy checks.
@@ -316,8 +317,8 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/screens/Round.tsx (339 lines)
 - `Round` L24-339: choose up to the quarter's fix budget. State selected/chip/order/active L26-29; effect L39 (reset on round), L113; helpers `toggle` L72, `useChip` L82, `clear` L89, `closePanel` L96, `removePick` L102, `odds` L139; renders BusinessMap, FindingCard list, picks strip, commit bar.
 
-### skins/smallbiz/screens/RoundResult.tsx (214 lines)
-- `RoundResult` L27-214: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; renders BusinessMap, CashPile and the one Skip button (header, `.round-head__stats`), hit list, next button; root gets `reveal--done` when over (phones put the side column first).
+### skins/smallbiz/screens/RoundResult.tsx (228 lines)
+- `RoundResult` L27-228: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; per-break-in `why` lines L99 (B24, `breakInWhy`, shown as `.hit__why small` L181); renders BusinessMap, CashPile and the one Skip button (header, `.round-head__stats`), hit list, next button; root gets `reveal--done` when over (phones put the side column first).
 
 ### skins/smallbiz/screens/ReportCard.tsx (366 lines)
 - `capitalise` L28-30.
@@ -381,8 +382,8 @@ Component tests: Icon (including fallback to monitor), FindingCard, BusinessMap,
 ### skins/smallbiz/screens/Round.test.tsx (365 lines)
 Round screen tests.
 
-### skins/smallbiz/screens/RoundResult.test.tsx (317 lines)
-RoundResult screen tests.
+### skins/smallbiz/screens/RoundResult.test.tsx (338 lines)
+RoundResult screen tests; each revealed break-in shows its why line (B24) L317.
 
 ### skins/smallbiz/theme.test.ts (55 lines)
 Reads theme.css and checks every listed text/background token pairing clears WCAG AA 4.5:1 (L51).

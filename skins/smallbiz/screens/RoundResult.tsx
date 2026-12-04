@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Game, Incident } from '@engine/types';
 import { allFindings } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
-import { copy } from '@content/copy/smallbiz';
+import { breakInWhy, copy, flaggedByEvents } from '@content/copy/smallbiz';
 import { count, days, dollars } from '@skins/shared/format';
 import { BusinessMap, exploitsByAsset, openOn, type TileInfo } from '../components/BusinessMap';
 import { CashPile } from '../components/CashPile';
@@ -95,6 +95,19 @@ export function RoundResult({ game, pack, cashBefore, onNext }: Props) {
 
   const titles = useMemo(() => new Map(allFindings(pack).map((f) => [f.id, findingTitle(f)])), [pack]);
   const assetName = new Map(state.assets.map((a) => [a.id, a.name]));
+  /** B24: one plain "why" line per break-in, from the room and card as they stood this quarter. */
+  const why = useMemo(() => {
+    const byId = new Map(allFindings(pack).map((f) => [f.id, f]));
+    const assets = new Map(state.assets.map((a) => [a.id, a]));
+    const flagged = flaggedByEvents(pack.events, state.history.map((r) => r.eventId));
+    const out = new Map<string, string>();
+    for (const i of exploited) {
+      const f = byId.get(i.findingId);
+      const line = f && breakInWhy(f, assets.get(i.assetId), state.modifiers, flagged);
+      if (line) out.set(i.findingId, line);
+    }
+    return out;
+  }, [pack, state.assets, state.history, state.modifiers, exploited]);
 
   const hitsBefore = useMemo(() => exploitsByAsset(state.incidents, state.round), [state.incidents, state.round]);
 
@@ -165,6 +178,7 @@ export function RoundResult({ game, pack, cashBefore, onNext }: Props) {
                   {titles.get(i.findingId) ?? i.findingId}
                 </span>
                 <span class="hit__asset">{assetName.get(i.assetId) ?? i.assetId}</span>
+                {why.has(i.findingId) && <span class="hit__why small">{why.get(i.findingId)}</span>}
                 <span class="hit__impact">
                   <strong>{dollars(i.impact.dollars)}</strong>
                   {i.impact.downtimeDays > 0 && <span>{copy.reveal.closedFor(days(i.impact.downtimeDays))}</span>}
