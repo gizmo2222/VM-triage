@@ -7,6 +7,8 @@ import { allPacks, defaultPackId, getPack } from '@content/index';
 import { App } from './App';
 import { tagLink } from './config';
 import { seedToParam, weeklySeed } from '@skins/shared/seed';
+import { dollars } from '@skins/shared/format';
+import { STATS_KEY, loadStats } from './stats';
 
 const realMatchMedia = window.matchMedia;
 let root: HTMLDivElement;
@@ -284,6 +286,83 @@ describe('App flow', () => {
       go('?b=dental&s=7');
       await reload();
       expect(onIntro()).toBe(true);
+    });
+  });
+
+  describe('the record on this device (B21)', () => {
+    beforeEach(() => localStorage.clear());
+
+    /** From the round screen, skip every quarter through to the report. */
+    async function finishYear() {
+      for (;;) {
+        await click(button(copy.round.commit(0)));
+        await click(button(copy.round.skipConfirm));
+        const finish = button(copy.reveal.finish);
+        if (finish) {
+          await click(finish);
+          return;
+        }
+        await click(button(copy.reveal.next));
+      }
+    }
+    const deviceText = () => root.querySelector('.outcome__device')?.textContent;
+    const name = getPack('dental')!.meta.name;
+
+    it('counts a finished year once, and a reload on the report does not count it again', async () => {
+      go('?b=dental&s=7');
+      await mount();
+      expect(root.querySelector('.intro__played')).toBeNull();
+      await click(button(copy.intro.start));
+      await finishYear();
+      expect(onReport()).toBe(true);
+      expect(deviceText()).toBe(copy.report.deviceLine('first', 1, name, ''));
+      const stats = loadStats();
+      expect(stats.played).toBe(1);
+      const cost = stats.best.dental!;
+
+      await reload();
+      expect(onReport()).toBe(true);
+      expect(loadStats().played).toBe(1);
+      expect(deviceText()).toBe(copy.report.deviceLine('notBest', 1, name, dollars(cost)));
+
+      // The same year again with the same picks: counted, and it ties the best rather than beating it.
+      await click(button(copy.report.replaySame));
+      await finishYear();
+      expect(loadStats().played).toBe(2);
+      expect(deviceText()).toBe(copy.report.deviceLine('notBest', 2, name, dollars(cost)));
+
+      await click(button(copy.report.replayOther));
+      expect(root.querySelector('.intro__played')?.textContent).toBe(copy.intro.playedHere(2));
+    });
+
+    it('a playtest link counts nothing and shows no record line', async () => {
+      go('?b=dental&s=7&auto=blended');
+      await mount();
+      expect(onReport()).toBe(true);
+      expect(deviceText()).toBeUndefined();
+      // A fix script that stops early: the player finishes the year by hand, still not counted.
+      go(`?b=dental&s=7&fix=q1:${getPack('dental')!.findings[0]!.id}`);
+      await reload();
+      await finishYear();
+      expect(onReport()).toBe(true);
+      expect(deviceText()).toBeUndefined();
+      expect(localStorage.getItem(STATS_KEY)).toBeNull();
+    });
+
+    it('plays on with no record line when storage is blocked', async () => {
+      const spy = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+        throw new Error('SecurityError');
+      });
+      try {
+        go('?b=dental&s=7');
+        await mount();
+        await click(button(copy.intro.start));
+        await finishYear();
+        expect(onReport()).toBe(true);
+        expect(deviceText()).toBeUndefined();
+      } finally {
+        spy.mockRestore();
+      }
     });
   });
 });

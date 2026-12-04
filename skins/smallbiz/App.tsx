@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Game, Id } from '@engine/types';
-import { buildScorecard, commitFixes, createGame, nextRound } from '@engine/index';
+import { buildScorecard, commitFixes, createGame, nextRound, summarize } from '@engine/index';
 import { allPacks, defaultPackId, getPack } from '@content/index';
 import type { ScenarioPack } from '@content/types';
 import { copy } from '@content/copy/smallbiz';
@@ -12,6 +12,7 @@ import { Round } from './screens/Round';
 import { RoundResult } from './screens/RoundResult';
 import { ReportCard } from './screens/ReportCard';
 import { clearYear, loadYear, replayYear, saveYear, yearOf } from './resume';
+import { type DeviceYear, loadStats, recordFinishedYear, standingOf } from './stats';
 
 type Screen = 'intro' | 'round' | 'result' | 'report';
 
@@ -19,6 +20,8 @@ interface Session {
   pack: ScenarioPack;
   seed: number;
   game: Game;
+  /** Started from a playtest link (`fix`/`auto`): never counted in the device record. */
+  scripted?: boolean;
 }
 
 export function App() {
@@ -46,9 +49,9 @@ export function App() {
     if (!p || !p.ready) return null;
     const fresh = createGame(p, seed);
     try {
-      return { pack: p, seed, game: applyPlaytest(fresh, p, playtest) };
+      return { pack: p, seed, game: applyPlaytest(fresh, p, playtest), scripted: true };
     } catch {
-      return { pack: p, seed, game: fresh };
+      return { pack: p, seed, game: fresh, scripted: true };
     }
   });
   // Opened from a shared link with a code (and no playtest script): frame the intro as a challenge.
@@ -56,6 +59,13 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(() =>
     resumed ? resumed.screen : session ? (session.game.state.phase === 'finished' ? 'report' : 'round') : 'intro',
   );
+
+  // B21: the record on this device. A year is counted only on the step into the
+  // report (advance), never when a Reload or Back restores the report, so it counts once.
+  const [deviceYear, setDeviceYear] = useState<DeviceYear | undefined>(() =>
+    resumed?.screen === 'report' ? standingOf(loadStats(), resumed.session.pack.id) : undefined,
+  );
+  const playedHere = useMemo(() => (screen === 'intro' ? loadStats().played : 0), [screen]);
 
   // Keep the URL shareable at all times.
   useEffect(() => {
@@ -89,6 +99,7 @@ export function App() {
       setPackId(nextPackId);
       setSeed(nextSeed);
       setSession({ pack, seed: nextSeed, game: createGame(pack, nextSeed) });
+      setDeviceYear(undefined);
       setScreen('round');
     },
     [],
@@ -106,6 +117,7 @@ export function App() {
   const advance = useCallback(() => {
     if (!session) return;
     if (session.game.state.phase === 'finished') {
+      if (!session.scripted) setDeviceYear(recordFinishedYear(session.pack.id, summarize(session.game).totalCost));
       setScreen('report');
       return;
     }
@@ -120,6 +132,7 @@ export function App() {
 
   const backToIntro = useCallback(() => {
     setSession(null);
+    setDeviceYear(undefined);
     setScreen('intro');
   }, []);
 
@@ -150,6 +163,7 @@ export function App() {
               unknownPack={unknownPack}
               challenge={challenge}
               claim={challenge ? initial.claim : undefined}
+              played={playedHere}
               onStart={start}
             />
           )}
@@ -177,6 +191,7 @@ export function App() {
               game={session.game}
               pack={session.pack}
               scorecard={scorecard}
+              device={deviceYear}
               onReplaySame={() => start(session.pack.id, session.seed)}
               onReplayNew={() => start(session.pack.id, randomSeed())}
               onReplayOther={backToIntro}

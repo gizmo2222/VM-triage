@@ -12,6 +12,7 @@ import { ctaMood, worstMiss } from '../cta';
 import { CashPile } from '../components/CashPile';
 import { LuckStrip } from '../components/LuckStrip';
 import { ShareImage, type ShareData } from '../components/ShareImage';
+import type { DeviceYear } from '../stats';
 
 interface Props {
   game: Game;
@@ -20,6 +21,8 @@ interface Props {
   onReplaySame: () => void;
   onReplayNew: () => void;
   onReplayOther: () => void;
+  /** B21: this year against the record on this device. Absent for playtests or when storage is blocked. */
+  device?: DeviceYear;
 }
 
 function capitalise(s: string): string {
@@ -70,7 +73,7 @@ function useLongRun(pack: ScenarioPack, years: number) {
   return done?.key === key ? done.lr : longRunCache.get(key);
 }
 
-export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, onReplayOther }: Props) {
+export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, onReplayOther, device }: Props) {
   // No grade. The year the player watched comes first; then how lucky its dice were.
   const luck = useMemo(() => replayLuck(pack, game, 100), [pack, game]);
   // Player style (B5): the order the player's picks were closest to, quarter by quarter.
@@ -226,6 +229,9 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
         </h2>
         <p class="outcome__beat">{beatLine}</p>
         <p class="outcome__coverage small muted">{coverageLine}</p>
+        {device && (
+          <p class="outcome__device small muted">{copy.report.deviceLine(device.standing, device.played, pack.meta.name, dollars(device.best))}</p>
+        )}
         <p class="outcome__style">
           <span class="outcome__style-kicker">{copy.report.styleKicker}</span>{' '}
           <strong class="outcome__style-title">{style.title}</strong>{' '}
