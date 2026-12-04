@@ -1332,7 +1332,7 @@ button.tile.tile--active:hover {
   .outcome > :nth-child(3) {
     animation-delay: 200ms;
   }
-  .outcome > :nth-child(4) {
+  .outcome > :nth-child(n + 4) {
     animation-delay: 300ms;
   }
   .luck__tick--you {
