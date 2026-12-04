@@ -11,9 +11,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B1 | Copy-as-text result line next to the share picture: year's cost, one labelled symbol per quarter, seed link | research #2; summary 2 | S | 3 | done 2026-12-04 |
 | B2 | Challenge framing when a shared seed link is opened ("Same year, same dice. Can you lose less?"), sender's score shown only as "your friend says" | research #3; summary 3 | S | 3 | done 2026-12-04 |
 | B3 | UTM tags on the CTA, Free Six and footer links (`utm_source=whatfirst`, `utm_content` per button and pack) in skins/smallbiz/config.ts; update the "no tracking parameters" comment and the privacy line to say what the tag does | research #6; summary 4 | S | 3 | done 2026-12-04 |
-| B4 | Open Graph and Twitter tags in index.html with one fixed 1200x630 PNG for the game (absolute URL built from `BASE_PATH`); CSP unchanged | research #1; summary 1 | M | 3 | todo |
+| B4 | Open Graph and Twitter tags in index.html with one fixed 1200x630 PNG for the game (absolute URL built from `BASE_PATH`); CSP unchanged | research #1; summary 1 | M | 3 | done 2026-12-04 |
 | B5 | Player-style title on the report and share picture, from the instinct nearest the player's picks; copy in `content/`, jargon-free | research #4; summary 5 | M | 3 | done 2026-12-04 |
-| B6 | Outcome-tied CTA: lead with the Free Six after a lucky year, the Starter after a bad one or a failed audit, and name the worst miss; after a bad year the CTA sits above the replay buttons (B15) | research #5; summary 6; B15 | M | 3 | todo |
+| B6 | Outcome-tied CTA: lead with the Free Six after a lucky year, the Starter after a bad one or a failed audit, and name the worst miss; after a bad year the CTA sits above the replay buttons (B15) | research #5; summary 6; B15 | M | 3 | done 2026-12-04 |
 | B7 | Keep the game on Back and Reload: sessionStorage (try/catch for private windows) or a history entry per screen | research #8; SWEEP 15; summary 7 | M | 3 | todo |
 | B8 | Strategy-rank line on the report: "You beat 4 of 6 playbooks this year" | research #14 | S | 2 | todo |
 | B9 | Round cash pile starts where the reveal ended instead of replaying last quarter's loss (`cashPrev`) | SWEEP 8 | S | 2 | todo |
@@ -76,3 +76,12 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B3, 2026-12-04** (900f3cb). `tagLink` in skins/smallbiz/config.ts adds `utm_source=whatfirst` and `utm_content` = `starter-<pack>`, `free-six-<pack>` or `footer`.
   Footer line and CTA fine print now say the links tell FlintScope only that the visit came from the game (and which business); the "no tracking parameters" comment is gone.
   Nothing else is added and the CSP is unchanged. B6's outcome-tied CTA should keep using `tagLink`.
+- **B4, 2026-12-04** (796353f). build/meta.ts injects description, Open Graph and Twitter card tags into index.html only, with absolute URLs from `SITE_ORIGIN` (default https://flintscope.com) plus `BASE_PATH`; copy in content/copy/meta.ts.
+  The card picture is public/og.png (1200x630, 43 KB), screenshotted from build/og-card.html; redraw steps are in its header comment. CSP unchanged.
+  Crawlers run no JavaScript, so `?b=`/`?s=` links share the same generic card; a per-result card would need a server.
+- **B5, 2026-12-04** (bd905c5). The report, share picture and result line name a player style ("You played like The Firefighter"), from `nearestInstinct` in engine/style.ts: mean per-quarter overlap with each instinct's picks, ties to the earliest.
+  Six titles in `copy.report.style` (content/copy/smallbiz.ts), `styleFor` falls back to The Strategist.
+  The share picture layout (style at x 420 beside the loss) was not eye-checked in a browser.
+- **B6, 2026-12-04** (e95c8ae). The FlintScope panel (components/CtaPanel.tsx) leans with the year: `ctaMood` in skins/smallbiz/cta.ts is lucky at a luck line of 80+, rough at 20 or under or on a failed audit.
+  Lucky leads with the Free Six and puts the Starter underneath; rough leads with the Starter, takes its own heading and sits above the replay buttons; both name the costliest break-in (`worstMiss`). Copy in config.ts.
+  It names the miss only, without claiming which Starter step covers it, since the Starter's step list is not in this repo. Rough is common (5 of 12 blended dental seeds), mostly from failed audits.
