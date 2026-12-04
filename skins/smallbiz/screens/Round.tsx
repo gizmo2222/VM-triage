@@ -121,6 +121,8 @@ export function Round({ game, pack, cash, debug, onCommit }: Props) {
   }, [active]);
 
   const firstRound = state.round === 1;
+  // B29: the first-round coach and the desktop empty-panel hint say the same thing; show one.
+  const coachRoom = firstRound && !active && selected.size === 0;
   const total = state.capacity;
   const debt = Math.min(state.emergencyDebt, pack.config.capacityPerRound);
   const eventDelta = state.modifiers.reduce((s, m) => (m.effect.kind === 'capacityDelta' ? s + m.effect.delta : s), 0);
@@ -187,7 +189,7 @@ export function Round({ game, pack, cash, debug, onCommit }: Props) {
             </details>
           ))}
 
-          {firstRound && !active && selected.size === 0 && <p class="coach">{copy.round.coach.tapRoom}</p>}
+          {coachRoom && <p class="coach">{copy.round.coach.tapRoom}</p>}
           {debt > 0 && (
             <p class="voice">
               <span class="voice__who">{pack.meta.itPersonName}</span> “{pack.meta.voice.emergency}”
@@ -281,7 +283,7 @@ export function Round({ game, pack, cash, debug, onCommit }: Props) {
               )}
             </section>
           ) : (
-            <p class="panel-empty">{copy.round.panelEmpty}</p>
+            !coachRoom && <p class="panel-empty">{copy.round.panelEmpty}</p>
           )}
 
           {hasPicks && (

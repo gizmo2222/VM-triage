@@ -80,7 +80,8 @@ describe('Round', () => {
     expect(q('.meter__value')!.textContent).toBe(`${copy.round.pointsLabel}: ${copy.round.points(5, 5)}`);
     expect(q('.meter')!.hasAttribute('aria-label')).toBe(false);
     expect(q('.panel')).toBeNull();
-    expect(q('.panel-empty')).toBeTruthy();
+    // B29: the first-round coach stands in for the empty-panel hint, so it is not said twice.
+    expect(q('.panel-empty')).toBeNull();
     expect(q('.commit-bar .btn')!.textContent).toBe(copy.round.commit(0));
     expect(q('.picks')).toBeNull();
   });
@@ -426,6 +427,7 @@ describe('Round', () => {
     expect(q('.coach')!.textContent).toBe(copy.round.coach.tapRoom);
     click(qa('.chips .chip')[0]);
     expect(q('.coach')).toBeNull();
+    expect(q('.panel-empty')!.textContent).toBe(copy.round.panelEmpty);
     expect(q('.commit-bar__hint')!.textContent).toBe(copy.round.coach.pressFix);
   });
 
