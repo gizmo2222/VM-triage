@@ -8,7 +8,9 @@ import { FindingCard, findingTitle } from '../components/FindingCard';
 import { CashPile } from '../components/CashPile';
 import { Icon } from '../components/Icon';
 import { QuarterPips } from '../components/QuarterPips';
-import { usePrefersReducedMotion } from '../hooks';
+
+/** Below the desktop breakpoint (app.css, 900 px) the asset panel is a bottom sheet. */
+const narrowScreen = () => window.innerWidth < 900;
 
 interface Props {
   game: Game;
@@ -29,7 +31,6 @@ export function Round({ game, pack, cash, debug, onCommit }: Props) {
   const [confirmSkip, setConfirmSkip] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
   /**
    * Where focus goes after the next render, when the control that had it is
    * about to disappear (Close, a removed pick, Clear). Without this it falls
@@ -108,12 +109,15 @@ export function Round({ game, pack, cash, debug, onCommit }: Props) {
 
   // Opening an asset moves focus into its panel, which otherwise sits after
   // the rest of the map and the chips in tab order. Esc or Close hands it back.
+  // Under 900 px the panel is a bottom sheet over the page (B23): the page must
+  // not scroll, so the map stays put for the next tap, and a swapped room starts
+  // at the top of the sheet.
   useEffect(() => {
     const panel = panelRef.current;
     if (!active || !panel) return;
-    const narrow = window.innerWidth < 900;
+    const narrow = narrowScreen();
+    if (narrow) panel.scrollTop = 0;
     panel.querySelector<HTMLElement>('#panel-title')?.focus({ preventScroll: narrow });
-    if (narrow) panel.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   }, [active]);
 
   const firstRound = state.round === 1;
@@ -144,7 +148,7 @@ export function Round({ game, pack, cash, debug, onCommit }: Props) {
   };
 
   return (
-    <div class="round" ref={rootRef}>
+    <div class={activeAsset ? 'round round--sheet' : 'round'} ref={rootRef}>
       <header class="round-head">
         <div>
           <h1 tabIndex={-1}>{copy.round.title(state.round, pack.config.rounds, pack.meta.roundLabel)}</h1>
@@ -246,7 +250,11 @@ export function Round({ game, pack, cash, debug, onCommit }: Props) {
                   href="#commit"
                   onClick={(e) => {
                     e.preventDefault();
-                    document.getElementById('commit')?.focus();
+                    // On a phone the sheet covers the commit bar: fold it away first.
+                    if (narrowScreen()) {
+                      setActive(null);
+                      focusNext.current = (root) => root.querySelector<HTMLElement>('#commit');
+                    } else document.getElementById('commit')?.focus();
                   }}
                 >
                   {copy.round.goToFix}

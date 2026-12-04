@@ -835,6 +835,31 @@ button.tile.tile--active:hover {
     display: block;
   }
 }
+/* B23: under 900 px the open panel is a bottom sheet, so the map stays in view
+   and the next tap swaps the room with no page scroll. It covers the commit bar
+   while open (Close, Esc or Go to Fix fold it away). Not a modal: no backdrop. */
+@media (max-width: 899px) {
+  .panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    max-height: 60vh;
+    max-height: 60dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    border-width: 3px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: var(--space-3) max(var(--space-4), calc((100vw - var(--measure)) / 2))
+      calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+  /* Room to scroll the page's last rows (chips, picks) clear of the sheet. */
+  .round--sheet {
+    padding-bottom: 60vh;
+  }
+}
 .panel__head {
   display: flex;
   justify-content: space-between;
@@ -1691,6 +1716,19 @@ button.tile.tile--active:hover {
     animation: rise 220ms var(--ease-out) both;
   }
 }
+@media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+  .panel {
+    animation: sheet-in 200ms var(--ease-out) both;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
 @keyframes rise {
   from {
     opacity: 0;
@@ -1715,5 +1753,11 @@ button.tile.tile--active:hover {
   .tile--recent {
     outline: 3px dashed CanvasText;
     outline-offset: -5px;
+  }
+}
+/* The sheet's top edge is the only line between it and the page behind. */
+@media (forced-colors: active) and (max-width: 899px) {
+  .panel {
+    border-top-color: CanvasText;
   }
 }

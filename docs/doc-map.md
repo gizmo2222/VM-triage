@@ -297,24 +297,26 @@ Timed month-by-month reveal engine for RoundResult (no Preact).
 ### skins/smallbiz/theme.css (55 lines)
 Brand tokens in `:root` L5-55. Tokens: --brass, --brass-deep, --brass-text, --brass-soft, --ink, --ink-soft, --slate, --slate-soft, --paper, --paper-deep, --card, --line, --good, --good-soft, --bad, --bad-soft, --warn, --warn-soft, --font-body, --font-display, --font-mono, --text, --text-sm, --text-lg, --text-xl, --text-2xl, --leading, --space-1..6, --space-8, --radius, --radius-sm, --measure, --shadow, --focus.
 
-### skins/smallbiz/app.css (1611 lines)
+### skins/smallbiz/app.css (1763 lines)
 Imports theme.css (L1). Section comments:
-- L3 Base (includes the shared `summary` rule L52, the forced-colors focus note L71 and the in-flow "Go to Fix" skip link L108); L126 small-caps label; L139 Shell; L184 Cards and bits; L261 Buttons; L323 Intro; L436 Round head; L543 Round grid; L560 Event slip; L602 Chips; L644 Map; L788 Panel; L951 Picks strip; L1006 Commit bar; L1042 Reveal; L1148 Report (luck strip note L1185); L1582 Motion; L1601 Forced colours.
-- `@media (min-width: 900px)`: L16, L145, L548, L806, L1031 (desktop two-column layouts).
-- `@media (min-width: 560px)`: L651 (map).
-- `@media (max-width: 559px)`: L1531 (phone replay buttons).
-- `@media (pointer: coarse)`: L1403 (full-size toggle target).
-- `@media (prefers-reduced-motion: no-preference)`: L743, L1136, L1268, L1459, L1583.
-- `@keyframes`: shake L757, crack L775, drop L1286, grow L1465, rise L1590.
-- `@media (forced-colors: active)`: L1603.
+- L3 Base (includes the shared `summary` rule L52, the forced-colors focus note L71 and the in-flow "Go to Fix" skip link L108); L126 small-caps label; L139 Shell; L184 Cards and bits; L261 Buttons; L323 Intro; L458 Round head; L565 Round grid; L582 Event slip; L624 Chips; L666 Map; L815 Panel (phone bottom sheet L841, B23: fixed, 60vh, own scroll, covers the commit bar, `.round--sheet` pads the page); L1003 Picks strip; L1058 Commit bar; L1094 Reveal; L1222 Report (luck strip note L1289); L1711 Motion; L1743 Forced colours.
+- `@media (min-width: 900px)`: L16, L145, L570, L833, L1083 (desktop two-column layouts).
+- `@media (min-width: 560px)`: L673 (map).
+- `@media (max-width: 899px)`: L841 (asset panel as a bottom sheet), L1136 (reveal order on phones).
+- `@media (max-width: 559px)`: L1582, L1654 (phone comparison fold, replay buttons).
+- `@media (pointer: coarse)`: L1507 (full-size toggle target).
+- `@media (prefers-reduced-motion: no-preference)`: L770, L1210, L1372, L1563, L1712, L1719 (sheet slide-in, phones only).
+- `@keyframes`: shake L784, crack L802, drop L1390, grow L1569, sheet-in L1724, rise L1732.
+- `@media (forced-colors: active)`: L1745, L1759 (sheet top edge).
 - No `prefers-reduced-motion: reduce` block (motion is opt-in via no-preference).
 
 ### skins/smallbiz/screens/Intro.tsx (122 lines)
 - `KIND_ICON` L22: pack kind -> icon name.
 - `Intro` L24-122: pick a business and seed text, start button; years played on this device L119 (B21, when over 0).
 
-### skins/smallbiz/screens/Round.tsx (339 lines)
-- `Round` L24-339: choose up to the quarter's fix budget. State selected/chip/order/active L26-29; effect L39 (reset on round), L113; helpers `toggle` L72, `useChip` L82, `clear` L89, `closePanel` L96, `removePick` L102, `odds` L139; renders BusinessMap, FindingCard list, picks strip, commit bar.
+### skins/smallbiz/screens/Round.tsx (346 lines)
+- `narrowScreen` L13: under 900 px, where the asset panel is a bottom sheet (B23).
+- `Round` L25-346: choose up to the quarter's fix budget. State selected/chip/order/active L27-30; effect L40 (focus after render), L115 (panel open: focus the title; on phones no page scroll, sheet back to top); helpers `toggle` L72, `useChip` L82, `clear` L89, `closePanel` L96, `removePick` L102, `odds` L142; Go to Fix closes the sheet first on phones; renders BusinessMap, FindingCard list, picks strip, commit bar.
 
 ### skins/smallbiz/screens/RoundResult.tsx (214 lines)
 - `RoundResult` L27-214: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; renders BusinessMap, CashPile and the one Skip button (header, `.round-head__stats`), hit list, next button; root gets `reveal--done` when over (phones put the side column first).
@@ -378,7 +380,7 @@ App flow tests (intro to report, URL sync, playtest links); Reload keeps the yea
 ### skins/smallbiz/components/components.test.tsx (702 lines)
 Component tests: Icon (including fallback to monitor), FindingCard, BusinessMap, CashPile, LuckStrip, QuarterPips, ShareImage.
 
-### skins/smallbiz/screens/Round.test.tsx (365 lines)
+### skins/smallbiz/screens/Round.test.tsx (439 lines)
 Round screen tests.
 
 ### skins/smallbiz/screens/RoundResult.test.tsx (317 lines)
@@ -390,7 +392,6 @@ Reads theme.css and checks every listed text/background token pairing clears WCA
 ### Flags
 - No TODO, FIXME or commented-out code in the skin.
 - `MONTH_MS` (reveal.ts:3) and `BREAK_MS` (reveal.ts:4), `ShareRow` (ShareImage.tsx:5) are exported but never imported elsewhere.
-- app.css has no forced-colors media block.
 
 ## Shared skin helpers (`skins/shared/`)
 
