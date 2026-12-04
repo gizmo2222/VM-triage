@@ -11,6 +11,7 @@ import { Intro } from './screens/Intro';
 import { Round } from './screens/Round';
 import { RoundResult } from './screens/RoundResult';
 import { ReportCard } from './screens/ReportCard';
+import { clearYear, loadYear, replayYear, saveYear, yearOf } from './resume';
 
 type Screen = 'intro' | 'round' | 'result' | 'report';
 
@@ -28,7 +29,18 @@ export function App() {
   const [seed, setSeed] = useState<number>(() => initial.seed ?? randomSeed());
   // Playtest hooks from the URL (see skins/shared/playtest.ts). Read once; the URL is rewritten after.
   const playtest = useMemo(() => readPlaytest(window.location.search), []);
+  // Reload or Back-then-Forward in the middle of a year: pick up where the player was (B7).
+  // Only when the URL still names that year; a playtest or a freshly opened challenge link wins.
+  const resumed = useMemo(() => {
+    if (hasPlaytest(playtest) || initial.claim !== undefined) return undefined;
+    const saved = loadYear();
+    if (!saved || saved.packId !== packId || initial.seed === undefined || saved.seed !== initial.seed) return undefined;
+    const p = getPack(packId);
+    const game = p && p.ready ? replayYear(p, saved) : undefined;
+    return p && game ? { session: { pack: p, seed, game }, screen: saved.screen } : undefined;
+  }, []); // read once on load
   const [session, setSession] = useState<Session | null>(() => {
+    if (resumed) return resumed.session;
     if (!hasPlaytest(playtest)) return null;
     const p = getPack(packId);
     if (!p || !p.ready) return null;
@@ -42,13 +54,19 @@ export function App() {
   // Opened from a shared link with a code (and no playtest script): frame the intro as a challenge.
   const challenge = initial.seed !== undefined && !unknownPack && !hasPlaytest(playtest);
   const [screen, setScreen] = useState<Screen>(() =>
-    session ? (session.game.state.phase === 'finished' ? 'report' : 'round') : 'intro',
+    resumed ? resumed.screen : session ? (session.game.state.phase === 'finished' ? 'report' : 'round') : 'intro',
   );
 
   // Keep the URL shareable at all times.
   useEffect(() => {
     writeUrl(packId, seed);
   }, [packId, seed]);
+
+  // Save the year after every step; back on the intro there is nothing to resume.
+  useEffect(() => {
+    if (session && screen !== 'intro') saveYear(yearOf(session.pack.id, session.seed, session.game, screen));
+    else clearYear();
+  }, [session, screen]);
 
   // Move focus to the new screen's heading so keyboard and screen-reader users land somewhere sensible.
   const mainRef = useRef<HTMLElement>(null);

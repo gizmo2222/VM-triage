@@ -14,6 +14,13 @@ function go(search: string) {
   window.history.replaceState(null, '', '/' + search);
 }
 
+/** Unmount and mount again, as a reload does (the URL and sessionStorage stay). */
+async function reload() {
+  render(null, root);
+  root.remove();
+  await mount();
+}
+
 async function mount() {
   root = document.createElement('div');
   document.body.appendChild(root);
@@ -41,6 +48,7 @@ const onReport = () => !!button(copy.report.replaySame);
 beforeEach(() => {
   window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }) as never;
   window.scrollTo = (() => {}) as never;
+  sessionStorage.clear();
 });
 
 afterEach(() => {
@@ -216,5 +224,55 @@ describe('App flow', () => {
     await mount();
     expect(root.querySelector<HTMLAnchorElement>('.site-footer a')!.getAttribute('href')).toBe('https://flintscope.com/?utm_source=whatfirst&utm_content=footer');
     expect(tagLink('https://x.test/p?a=1&utm_content=old', 'starter', 'dental')).toBe('https://x.test/p?a=1&utm_content=starter-dental&utm_source=whatfirst');
+  });
+
+  describe('Reload keeps the year (B7)', () => {
+    it('a reload on a result screen comes back to it, and Next carries on into quarter 2', async () => {
+      go('?b=dental&s=7');
+      await mount();
+      await click(button(copy.intro.start));
+      await click(button(copy.round.commit(0)));
+      await click(button(copy.round.skipConfirm));
+      await reload();
+      expect(onIntro()).toBe(false);
+      expect(button(copy.reveal.next)).toBeTruthy();
+      await click(button(copy.reveal.next));
+      expect(root.textContent).toContain(' 2 of ');
+      await reload();
+      expect(root.textContent).toContain(' 2 of ');
+      expect(onRound()).toBe(true);
+    });
+
+    it('a finished year reloads onto the report', async () => {
+      go('?b=dental&s=7&auto=blended');
+      await mount();
+      expect(onReport()).toBe(true);
+      go('?b=dental&s=7');
+      await reload();
+      expect(onReport()).toBe(true);
+    });
+
+    it('a different code, a challenge link or going back to the intro starts fresh', async () => {
+      go('?b=dental&s=7');
+      await mount();
+      await click(button(copy.intro.start));
+      go('?b=dental&s=8');
+      await reload();
+      expect(onIntro()).toBe(true);
+
+      go('?b=dental&s=7');
+      await mount();
+      await click(button(copy.intro.start));
+      go('?b=dental&s=7&l=1000');
+      await reload();
+      expect(onIntro()).toBe(true);
+
+      go('?b=dental&s=7&auto=blended');
+      await reload();
+      await click(button(copy.report.replayOther));
+      go('?b=dental&s=7');
+      await reload();
+      expect(onIntro()).toBe(true);
+    });
   });
 });
