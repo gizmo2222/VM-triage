@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  Source for public/og.png, the 1200x630 card a pasted link shows.
+  Not part of the build. To redraw it: npm run dev, open
+  http://localhost:5173/build/og-card.html in a 1200x630 viewport and save a
+  screenshot of the page as public/og.png. Text matches content/copy/meta.ts.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>What First card</title>
+    <link rel="stylesheet" href="/skins/smallbiz/theme.css" />
+    <link rel="stylesheet" href="/node_modules/@fontsource/spectral/latin-600.css" />
+    <link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-sans/latin-400.css" />
+    <link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-mono/latin-500.css" />
+    <link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-mono/latin-600.css" />
+    <style>
+      html, body { margin: 0; }
+      .card {
+        box-sizing: border-box;
+        width: 1200px;
+        height: 630px;
+        padding: 64px 72px 56px;
+        background: var(--paper);
+        border-top: 12px solid var(--brass);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        font-family: var(--font-body);
+      }
+      .mast {
+        font: 600 18px/1 var(--font-mono);
+        letter-spacing: 0.35em;
+        color: var(--brass-text);
+      }
+      h1 {
+        margin: 56px 0 0;
+        font: 600 76px/1.05 var(--font-display);
+        letter-spacing: -0.01em;
+        max-width: 22ch;
+      }
+      p {
+        margin: 28px 0 0;
+        font: 400 30px/1.35 var(--font-body);
+        color: var(--slate);
+        max-width: 44ch;
+      }
+      .foot {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-top: 2px solid var(--line);
+        padding-top: 24px;
+        font: 500 20px/1 var(--font-mono);
+        color: var(--slate);
+      }
+      .pips { display: flex; gap: 12px; }
+      .pips span {
+        width: 44px;
+        height: 14px;
+        border-radius: 7px;
+        background: var(--brass);
+      }
+      .pips span + span { background: var(--paper-deep); outline: 2px solid var(--brass-deep); outline-offset: -2px; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="mast">WHAT FIRST</div>
+      <h1>Thirty problems.<br />Five fix points a quarter.</h1>
+      <p>A five-minute game about the order you fix things in.</p>
+      <div class="foot">
+        <div class="pips" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div>flintscope.com/game</div>
+      </div>
+    </main>
+  </body>
+</html>
