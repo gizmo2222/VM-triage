@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Game, Scorecard, StrategyId } from '@engine/types';
 import { allFindings, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
@@ -49,6 +49,27 @@ function cachedLongRun(pack: ScenarioPack, years: number) {
   return lr;
 }
 
+/** Tests only: forget the cached long runs. */
+export function clearLongRunCache() {
+  longRunCache.clear();
+}
+
+/**
+ * B11: the long run takes 100-200 ms on a slow phone, so a report that has
+ * not seen this pack yet paints first and plays the years on the next task.
+ * A cached pack (the second report of a page load) renders it at once.
+ */
+function useLongRun(pack: ScenarioPack, years: number) {
+  const key = `${pack.id}:${years}`;
+  const [done, setDone] = useState<{ key: string; lr: ReturnType<typeof longRun> } | undefined>(undefined);
+  useEffect(() => {
+    if (longRunCache.has(key)) return;
+    const id = setTimeout(() => setDone({ key, lr: cachedLongRun(pack, years) }), 0);
+    return () => clearTimeout(id);
+  }, [key]);
+  return done?.key === key ? done.lr : longRunCache.get(key);
+}
+
 export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, onReplayOther }: Props) {
   // No grade. The year the player watched comes first; then how lucky its dice were.
   const luck = useMemo(() => replayLuck(pack, game, 100), [pack, game]);
@@ -88,8 +109,7 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
 
   // Long run: the same six orders across many years of different luck.
   const YEARS = 200;
-  const lr = useMemo(() => cachedLongRun(pack, YEARS), [pack]);
-  const lrOrder = longRunOrder(lr);
+  const lr = useLongRun(pack, YEARS);
   const longName = (id: StrategyId) => (id === 'blended' ? copy.report.flintscopeOrder : names[id].toLowerCase());
   const youBest = rows[0]!.id === 'you';
   const strategyBest = rows.find((r) => r.id !== 'you' && r.cost === bestCost);
@@ -128,15 +148,19 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
   const worst = worstIncident && worstFinding ? { title: findingTitle(worstFinding), cost: dollars(worstIncident.impact.dollars) } : undefined;
   const panel = <CtaPanel mood={mood} packId={pack.id} worst={worst} />;
 
-  const longRunLine = copy.report.longRun(
-    YEARS,
-    longName(lrOrder[0]!),
-    dollars(lr[lrOrder[0]!].meanCost),
-    longName(lrOrder[1]!),
-    dollars(lr[lrOrder[1]!].meanCost),
-    longName(lrOrder[lrOrder.length - 1]!),
-    dollars(lr[lrOrder[lrOrder.length - 1]!].meanCost),
-  );
+  const lrOrder = lr ? longRunOrder(lr) : undefined;
+  const longRunLine =
+    lr && lrOrder
+      ? copy.report.longRun(
+          YEARS,
+          longName(lrOrder[0]!),
+          dollars(lr[lrOrder[0]!].meanCost),
+          longName(lrOrder[1]!),
+          dollars(lr[lrOrder[1]!].meanCost),
+          longName(lrOrder[lrOrder.length - 1]!),
+          dollars(lr[lrOrder[lrOrder.length - 1]!].meanCost),
+        )
+      : undefined;
 
   // Carries what this player lost, so the friend who opens it sees the number as a claim (B2).
   const shareUrl = buildUrl(pack.id, game.state.seed, undefined, t.dollars);
@@ -263,9 +287,9 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
             );
           })}
         </ol>
-        <div class="longrun">
+        <div class="longrun" aria-busy={longRunLine ? undefined : 'true'}>
           <span class="kicker">{copy.report.longRunHeading}</span>
-          <p>{longRunLine}</p>
+          {longRunLine ? <p>{longRunLine}</p> : <p class="muted">{copy.report.longRunPending(YEARS)}</p>}
         </div>
       </section>
 
