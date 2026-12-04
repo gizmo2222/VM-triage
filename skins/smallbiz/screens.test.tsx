@@ -187,6 +187,28 @@ describe('ReportCard player style (B5)', () => {
     }
   });
 });
+describe('ReportCard strategy-rank line (B8)', () => {
+  it('counts the orders the year beat outright, and ties apart', () => {
+    const pack = allPacks.find((p) => p.ready)!;
+    const card = buildScorecard(finishedGame(pack), pack);
+    const n = SMALLBIZ_STRATEGY_IDS.length;
+    const withCosts = (player: number, costs: number[]) => {
+      const strategies = { ...card.strategies };
+      SMALLBIZ_STRATEGY_IDS.forEach((id, i) => (strategies[id] = { ...strategies[id], totalCost: costs[i]! }));
+      return { ...card, player: { ...card.player, totalCost: player }, strategies };
+    };
+    const beat = (html: string) => /<p class="outcome__beat">([^<]*)<\/p>/.exec(html)?.[1];
+    expect(beat(reportOf(pack, withCosts(500, [100, 500, 900, 900, 900, 900])))).toBe(copy.report.beatLine(4, n, 1));
+    expect(beat(reportOf(pack, withCosts(50, [100, 200, 300, 400, 500, 600])))).toBe(copy.report.beatLine(n, n, 0));
+    expect(beat(reportOf(pack, withCosts(9000, [100, 200, 300, 400, 500, 600])))).toBe(copy.report.beatLine(0, n, 0));
+    // The real year, over the six orders the report shows (not the engine's eight).
+    const html = reportOf(pack, card);
+    const costs = SMALLBIZ_STRATEGY_IDS.map((id) => card.strategies[id].totalCost);
+    const p = card.player.totalCost;
+    expect(beat(html)).toBe(copy.report.beatLine(costs.filter((c) => c > p).length, n, costs.filter((c) => c === p).length));
+    expect(html.indexOf('outcome__beat')).toBeLessThan(html.indexOf('outcome__style'));
+  });
+});
 describe('ReportCard CTA placement (B6)', () => {
   const pack = allPacks[0]!;
   const play = (seed: number) => {
