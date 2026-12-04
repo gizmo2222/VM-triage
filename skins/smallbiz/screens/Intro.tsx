@@ -14,12 +14,14 @@ interface Props {
   challenge?: boolean;
   /** The sender's claimed loss, shown only as their word. */
   claim?: number;
+  /** B21: years finished on this device. */
+  played?: number;
   onStart: (packId: string, seed: number) => void;
 }
 
 const KIND_ICON: Record<string, string> = { dental: 'tooth', manufacturer: 'gear', ecommerce: 'cart' };
 
-export function Intro({ packs, packId, seed, unknownPack, challenge, claim, onStart }: Props) {
+export function Intro({ packs, packId, seed, unknownPack, challenge, claim, played = 0, onStart }: Props) {
   const [chosen, setChosen] = useState(packId);
   const [picked, setPicked] = useState(false);
   const [seedText, setSeedText] = useState(seedToParam(seed));
@@ -114,6 +116,7 @@ export function Intro({ packs, packId, seed, unknownPack, challenge, claim, onSt
           />
         </div>
       </details>
+      {played > 0 && <p class="small muted intro__played">{copy.intro.playedHere(played)}</p>}
     </div>
   );
 }

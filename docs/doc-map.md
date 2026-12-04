@@ -191,13 +191,13 @@ Practitioner edition configuration over the same packs.
 - `proPacks` L21: ready packs mapped through `toPro`.
 - `getProPack(baseId)` L24-27; `baseIdOf(pack)` L30: base pack id of a pro variant (inverse of `toPro`'s id); `defaultProPackId` L33.
 
-### content/copy/smallbiz.ts (317 lines)
+### content/copy/smallbiz.ts (331 lines)
 All smallbiz skin strings (no jargon allowed), plus grading helpers.
 - `SMALLBIZ_STRATEGY_IDS` L11-18: strategy order shown in the report.
 - `SortChip`, `sortChipsFor(meta)` L27-35: sort chips for the round screen.
 - `strategyNamesFor(meta)` L38-49; private `cap` L51.
-- `copy` object L55-285: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (howItWorks L69), `round` L84 (coach L121), `reveal` L128 (months L148), `report` L156 (`beatLine` L164, `coverageLine` L176 (B20), player style `styleKicker`/`style` L207, totals L232), `a11y` L281.
-- `StyleCopy` L287, `styleFor(id)` L290: style title and line, blended for ids the report does not show.
+- `copy` object L55-299: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (`playedHere` L69 (B21), howItWorks L71), `round` L86 (coach L123), `reveal` L130 (months L150), `report` L158 (`beatLine` L166, `coverageLine` L178 (B20), `deviceLine` L210 (B21), player style `styleKicker`/`style` L221, totals L246), `a11y` L295.
+- `StyleCopy` L301, `styleFor(id)` L304: style title and line, blended for ids the report does not show.
 - `ordinal(n)` L296; `Grade` type L302; `gradeForRatio(ratio)` L311.
 
 ### content/copy/pro.ts (177 lines)
@@ -263,11 +263,11 @@ Entry page: title "What First", inline SVG favicon, `<div id="app">`, loads `/sk
 ### skins/smallbiz/main.tsx (15 lines)
 Mounts `App` into `#app` (L15; throws if `#app` is missing, L14).
 
-### skins/smallbiz/App.tsx (182 lines)
+### skins/smallbiz/App.tsx (222 lines)
 Top-level state, URL sync, screen switch and footer.
-- `Screen` type L15: intro | round | result | report.
-- `Session` interface L17-21: pack, seed, game.
-- `App` L23-182: state L25-38 (packId, seed, session, screen); `start` L65, `commit` L77, `advance` L86; render L~110-172 with the four screens and the site footer.
+- `Screen` type L17: intro | round | result | report.
+- `Session` interface L19-25: pack, seed, game, `scripted` (playtest start, never counted in the device record).
+- `App` L27-222: state (packId, seed, session, screen, `deviceYear` L64, `playedHere` L68); `start` L95, `commit` L108, `advance` L117 (records the finished year in `stats.ts` on the step into the report, L120, so a resumed report never counts twice); render L157-200 with the four screens, footer L202.
 - URL params (parsed in `@skins/shared`, called from App):
   - `b` (alias `business`) and `s` (alias `seed`): `readUrl()` at App L24 (impl `skins/shared/seed.ts` L32).
   - `fix` (`q<round>:id,id;...`), `auto` (strategy id), `debug` (`1`/`true`): `readPlaytest(window.location.search)` at App L30 (impl `skins/shared/playtest.ts` L21); `applyPlaytest` L37 builds a pre-played session when `hasPlaytest` (L32). `debug` is passed to `Round` (L137).
@@ -277,10 +277,16 @@ Top-level state, URL sync, screen switch and footer.
 Skin copy config.
 - `tagLink` L15: UTM tags on links out (B3).
 - `cta` L22-67: call-to-action content used by CtaPanel; per-mood copy `worstMiss` L46, `rough` L52, `lucky` L60 (B6).
-- `footer` L69-75: footer line and home/pro links (App; also exported name collides with content/copy/pro.ts, separate symbol).
+- `footer` L69-75: footer line (games and record stay on this device, B21) and home/pro links (App; also exported name collides with content/copy/pro.ts, separate symbol).
 
 ### skins/smallbiz/hooks.ts (22 lines)
 - `usePrefersReducedMotion` L3-22: reads and tracks the media query.
+
+### skins/smallbiz/stats.ts (104 lines)
+The record on this device (B21): years played and best (lowest) year cost per pack, in localStorage key `whatfirst:stats` (`STATS_KEY` L28), every access in try/catch. No streaks.
+- `DeviceStats` L9, `DeviceStanding` L18 (first | firstHere | newBest | notBest), `DeviceYear` L20.
+- Pure: `emptyStats` L30, `parseStats` L37 (malformed reads as empty), `recordYear` L55, `standingOf` L64 (a resumed report).
+- Storage: `loadStats` L77, `saveStats` L86 (false when blocked), `recordFinishedYear` L101 (undefined when it could not save, so the report shows no line).
 
 ### skins/smallbiz/reveal.ts (69 lines)
 Timed month-by-month reveal engine for RoundResult (no Preact).
@@ -303,9 +309,9 @@ Imports theme.css (L1). Section comments:
 - `@media (forced-colors: active)`: L1603.
 - No `prefers-reduced-motion: reduce` block (motion is opt-in via no-preference).
 
-### skins/smallbiz/screens/Intro.tsx (100 lines)
-- `KIND_ICON` L15: pack kind -> icon name.
-- `Intro` L17-100: pick a business and seed text, start button; local state L17-18.
+### skins/smallbiz/screens/Intro.tsx (122 lines)
+- `KIND_ICON` L22: pack kind -> icon name.
+- `Intro` L24-122: pick a business and seed text, start button; years played on this device L119 (B21, when over 0).
 
 ### skins/smallbiz/screens/Round.tsx (339 lines)
 - `Round` L24-339: choose up to the quarter's fix budget. State selected/chip/order/active L26-29; effect L39 (reset on round), L113; helpers `toggle` L72, `useChip` L82, `clear` L89, `closePanel` L96, `removePick` L102, `odds` L139; renders BusinessMap, FindingCard list, picks strip, commit bar.
@@ -313,10 +319,10 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/screens/RoundResult.tsx (214 lines)
 - `RoundResult` L27-214: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; renders BusinessMap, CashPile and the one Skip button (header, `.round-head__stats`), hit list, next button; root gets `reveal--done` when over (phones put the side column first).
 
-### skins/smallbiz/screens/ReportCard.tsx (360 lines)
-- `capitalise` L25-27.
-- `samePicks` L30-38: compares two games' picks.
-- `ReportCard` L73-360: player style from `nearestInstinct` L77 (shown under the lead L229), coverage line from `coverage` L133 (B20, under the beat line L228), final ledger by quarter (break-ins only), cost ties L107-113, LuckStrip, ShareImage data, copy-link state, CTA mood L152 (panel above the replay buttons L325 after a rough year, else below L357), replay buttons.
+### skins/smallbiz/screens/ReportCard.tsx (366 lines)
+- `capitalise` L28-30.
+- `samePicks` L33-41: compares two games' picks.
+- `ReportCard` L76-366: player style from `nearestInstinct` L80 (shown under the lead L235), coverage line from `coverage` L136 (B20, under the beat line L231), device record line L233 (B21, `device` prop), final ledger by quarter (break-ins only), cost ties L107-113, LuckStrip, ShareImage data, copy-link state, CTA mood L155 (panel above the replay buttons L331 after a rough year, else below L363), replay buttons.
 
 ### skins/smallbiz/components/FindingCard.tsx (65 lines)
 - `findingTitle` L15: shared `headline ?? plainTitle` helper (used by Round, RoundResult, ReportCard).
@@ -363,8 +369,11 @@ Render smoke tests over every pack: Intro renders (L28); a whole auto-played gam
 ### skins/smallbiz/App.test.tsx (24 lines)
 App-level render test.
 
-### skins/smallbiz/App.flow.test.tsx (176 lines)
-App flow tests (intro to report, URL sync, playtest links).
+### skins/smallbiz/App.flow.test.tsx (368 lines)
+App flow tests (intro to report, URL sync, playtest links); Reload keeps the year L242 (B7); the record on this device L292 (B21: counted once, not on a reload of the report, not for playtests, no line when storage is blocked).
+
+### skins/smallbiz/stats.test.ts (84 lines)
+`stats.ts` (B21): malformed storage, best per pack, played count, storage that throws.
 
 ### skins/smallbiz/components/components.test.tsx (702 lines)
 Component tests: Icon (including fallback to monitor), FindingCard, BusinessMap, CashPile, LuckStrip, QuarterPips, ShareImage.

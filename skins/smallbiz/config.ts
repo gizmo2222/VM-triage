@@ -67,7 +67,7 @@ export const cta = {
 
 /** Shown in the page footer. */
 export const footer = {
-  line: 'Built by FlintScope. No accounts. Your game never leaves your browser; links to FlintScope say only that you came from here.',
+  line: 'Built by FlintScope. No accounts. Your games and your record stay on this device, and nothing leaves your browser; links to FlintScope say only that you came from here.',
   /** Link back to the main site, tagged `footer` by App. Null hides it. */
   homeLink: { label: 'Back to flintscope.com', href: 'https://flintscope.com/' } as { label: string; href: string } | null,
   /** Set to a { label, href } once the practitioner skin exists. Null hides the link. */

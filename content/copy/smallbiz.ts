@@ -65,6 +65,8 @@ export const copy = {
     /** Starts the week's shared code (weeklySeed): same dice for everyone until the week turns. */
     weekly: "Play this week's year",
     weeklyHint: 'Everyone who presses this gets the same dice this week.',
+    /** B21: shown once the player has finished a year on this device. */
+    playedHere: (n: number) => (n === 1 ? 'One year played on this device so far.' : `${n} years played on this device so far.`),
     howHeading: 'How it works',
     howItWorks: [
       'Tap a room to see what is wrong in it. Each problem costs 1 to 4 points to fix.',
@@ -201,6 +203,18 @@ export const copy = {
                 : `You stopped ${used} of the ${headed} break-ins headed your way.`;
       return `${doors} ${stopped}`;
     },
+    /**
+     * The record on this device (B21, skins/smallbiz/stats.ts): years finished here and the best
+     * year at this business. Kept in this browser only. No streaks.
+     */
+    deviceLine: (standing: 'first' | 'firstHere' | 'newBest' | 'notBest', played: number, business: string, best: string) =>
+      standing === 'first'
+        ? 'Your first year on this device.'
+        : standing === 'firstHere'
+          ? `Year ${played} on this device, and your first at ${business}.`
+          : standing === 'newBest'
+            ? `Year ${played} on this device, and a new best at ${business}.`
+            : `Year ${played} on this device. Your best at ${business} so far: lost ${best}.`,
     /** Shown after the rank when the player's picks matched a chip exactly, quarter for quarter. */
     sameAs: (name: string) => `same as ${name}`,
     /** Player style (B5): the order the player's picks were closest to, as a title and one line. See styleFor. */
