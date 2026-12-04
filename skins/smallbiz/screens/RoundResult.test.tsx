@@ -153,6 +153,21 @@ describe('RoundResult', () => {
     expect(hits()).toBe(1);
   });
 
+  it('has exactly one Skip, in the header beside the cash, and marks the screen done after it', () => {
+    const { pack, game } = find((g) => exploitedOf(g).length >= 1, 1);
+    mockMotion(false);
+    mount(pack, game);
+    const skips = Array.from(document.querySelectorAll('button')).filter((b) => b.textContent === copy.reveal.skip);
+    expect(skips).toHaveLength(1);
+    expect(skips[0]!.closest('.round-head__stats')).toBeTruthy();
+    expect(document.querySelector('.reveal--done')).toBeNull();
+    act(() => {
+      skips[0]!.click();
+    });
+    expect(document.querySelector('.reveal--done')).toBeTruthy();
+    expect(byText(copy.reveal.skip)).toBeUndefined();
+  });
+
   it('Skip finishes at once and moves focus to Next', () => {
     const { pack, game } = find((g) => exploitedOf(g).length >= 1, 1);
     mockMotion(false);

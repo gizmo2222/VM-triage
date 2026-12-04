@@ -1104,6 +1104,28 @@ button.tile.tile--active:hover {
   font-style: italic;
   margin-top: var(--space-3);
 }
+.round-head__stats .btn {
+  align-self: center;
+}
+/* Phones: once the quarter is over, the break-ins and Next come before the map. */
+@media (max-width: 899px) {
+  .reveal--done .round-grid__side {
+    order: -1;
+  }
+  .reveal .map--compact {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .reveal .map--compact .tile {
+    min-height: 4rem;
+    padding: var(--space-2);
+  }
+  .reveal .map--compact .tile__status {
+    display: none;
+  }
+  .reveal .months {
+    margin-bottom: var(--space-2);
+  }
+}
 .reveal__total {
   font-size: 1.1rem;
   font-weight: 600;
