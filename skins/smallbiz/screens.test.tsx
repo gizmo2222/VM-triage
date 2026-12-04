@@ -58,6 +58,13 @@ describe.each(allPacks.map((p) => [p.id, p] as const))('screens render for %s', 
     expect(report.lastIndexOf('class="card cta"')).toBeGreaterThan(report.lastIndexOf('class="after"'));
     expect(report).toContain(pack.meta.audit.label);
     expect(report).not.toMatch(JARGON);
+    // B1: the copy-as-text line names every quarter and ends with the seed link.
+    expect(report).toContain(copy.report.copyResult);
+    for (const r of game.state.history) {
+      const hits = r.incidents.filter((i) => i.cause === 'exploited').length;
+      expect(report).toContain(copy.report.resultQuarter(r.round, hits));
+    }
+    expect(report).toMatch(/Same dice for you: http:\/\/localhost\/\?b=[a-z]+&amp;s=7</);
   });
 });
 
