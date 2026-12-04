@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { ScenarioPack } from '@content/types';
 import { copy } from '@content/copy/smallbiz';
 import { parseSeedParam, seedToParam } from '@skins/shared/seed';
+import { dollars } from '@skins/shared/format';
 import { Icon } from '../components/Icon';
 
 interface Props {
@@ -9,17 +10,23 @@ interface Props {
   packId: string;
   seed: number;
   unknownPack?: boolean;
+  /** Opened from a shared link with a code: invite the player to beat it. */
+  challenge?: boolean;
+  /** The sender's claimed loss, shown only as their word. */
+  claim?: number;
   onStart: (packId: string, seed: number) => void;
 }
 
 const KIND_ICON: Record<string, string> = { dental: 'tooth', manufacturer: 'gear', ecommerce: 'cart' };
 
-export function Intro({ packs, packId, seed, unknownPack, onStart }: Props) {
+export function Intro({ packs, packId, seed, unknownPack, challenge, claim, onStart }: Props) {
   const [chosen, setChosen] = useState(packId);
   const [picked, setPicked] = useState(false);
   const [seedText, setSeedText] = useState(seedToParam(seed));
   const pack = packs.find((p) => p.id === chosen) ?? packs[0]!;
   const resolveSeed = (): number => parseSeedParam(seedText) ?? seed;
+  // The challenge holds only while the player keeps the link's business and code.
+  const challenged = !!challenge && chosen === packId && resolveSeed() === seed;
 
   return (
     <div class="intro">
@@ -49,6 +56,12 @@ export function Intro({ packs, packId, seed, unknownPack, onStart }: Props) {
       </ul>
 
       <section class="premise">
+        {challenged && (
+          <div class="challenge" role="status">
+            <p class="challenge__lead">{copy.intro.challenge}</p>
+            {claim !== undefined && <p class="small">{copy.intro.friendSays(dollars(claim))}</p>}
+          </div>
+        )}
         <span class="kicker">{pack.meta.kind}</span>
         <h1 tabIndex={-1}>{pack.meta.name}</h1>
         {/* Only the text that changes with the business is live; the picker button already says its name. */}

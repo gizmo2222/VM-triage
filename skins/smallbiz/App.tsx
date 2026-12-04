@@ -39,6 +39,8 @@ export function App() {
       return { pack: p, seed, game: fresh };
     }
   });
+  // Opened from a shared link with a code (and no playtest script): frame the intro as a challenge.
+  const challenge = initial.seed !== undefined && !unknownPack && !hasPlaytest(playtest);
   const [screen, setScreen] = useState<Screen>(() =>
     session ? (session.game.state.phase === 'finished' ? 'report' : 'round') : 'intro',
   );
@@ -125,7 +127,15 @@ export function App() {
 
         <main id="main" ref={mainRef}>
           {screen === 'intro' && (
-            <Intro packs={allPacks} packId={packId} seed={seed} unknownPack={unknownPack} onStart={start} />
+            <Intro
+              packs={allPacks}
+              packId={packId}
+              seed={seed}
+              unknownPack={unknownPack}
+              challenge={challenge}
+              claim={challenge ? initial.claim : undefined}
+              onStart={start}
+            />
           )}
           {screen === 'round' && session && (
             <Round

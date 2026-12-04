@@ -14,6 +14,14 @@ import { seedFromString } from '@engine/prng';
 export interface UrlParams {
   packId?: string;
   seed?: number;
+  /** What the sender of a shared link says they lost (`l`, whole dollars). Unverified: show it as a claim. */
+  claim?: number;
+}
+
+/** A sender's claimed loss: whole dollars, at most nine digits. Anything else is ignored. */
+export function parseClaimParam(raw: string | null | undefined): number | undefined {
+  const t = raw?.trim();
+  return t && /^\d{1,9}$/.test(t) ? Number(t) : undefined;
 }
 
 export function parseSeedParam(raw: string | null | undefined): number | undefined {
@@ -33,19 +41,22 @@ export function readUrl(search: string = window.location.search): UrlParams {
   const q = new URLSearchParams(search);
   const seed = parseSeedParam(q.get('s') ?? q.get('seed'));
   const packId = (q.get('b') ?? q.get('business'))?.trim().toLowerCase() || undefined;
-  return { packId, seed };
+  const claim = parseClaimParam(q.get('l'));
+  return claim === undefined ? { packId, seed } : { packId, seed, claim };
 }
 
 export function seedToParam(seed: number): string {
   return (seed >>> 0).toString(36);
 }
 
-export function buildUrl(packId: string, seed: number, base: string = window.location.href): string {
+/** `claim` adds the sender's loss (`l`) for the challenge line on the receiver's intro. */
+export function buildUrl(packId: string, seed: number, base: string = window.location.href, claim?: number): string {
   const u = new URL(base);
   u.search = '';
   u.hash = '';
   u.searchParams.set('b', packId);
   u.searchParams.set('s', seedToParam(seed));
+  if (claim !== undefined) u.searchParams.set('l', String(Math.max(0, Math.round(claim))));
   return u.toString();
 }
 

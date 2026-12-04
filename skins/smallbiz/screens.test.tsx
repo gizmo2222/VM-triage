@@ -64,7 +64,7 @@ describe.each(allPacks.map((p) => [p.id, p] as const))('screens render for %s', 
       const hits = r.incidents.filter((i) => i.cause === 'exploited').length;
       expect(report).toContain(copy.report.resultQuarter(r.round, hits));
     }
-    expect(report).toMatch(/Same dice for you: http:\/\/localhost\/\?b=[a-z]+&amp;s=7</);
+    expect(report).toMatch(/Same dice for you: http:\/\/localhost\/\?b=[a-z]+&amp;s=7&amp;l=\d+</);
   });
 });
 

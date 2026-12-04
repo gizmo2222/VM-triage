@@ -389,6 +389,21 @@ ol {
 .premise .btn {
   margin-top: var(--space-4);
 }
+/* Opened from a friend's link: the challenge sits above the business name. */
+.challenge {
+  background: var(--brass-soft);
+  border-left: 4px solid var(--brass-deep);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.challenge p {
+  margin: 0;
+}
+.challenge__lead {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
 
 .fold {
   border-top: 1px solid var(--line);
