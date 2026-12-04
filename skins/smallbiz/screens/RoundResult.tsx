@@ -119,13 +119,18 @@ export function RoundResult({ game, pack, cashBefore, onNext }: Props) {
       : voice.breach[(state.round - 1) % voice.breach.length];
 
   return (
-    <div class="reveal">
+    <div class={`reveal${done ? ' reveal--done' : ''}`}>
       <header class="round-head">
         <div>
           <h1 tabIndex={-1}>{copy.reveal.kicker(pack.meta.roundLabel, state.round)}</h1>
           <QuarterPips current={state.round} total={pack.config.rounds} label={pack.meta.roundLabel} />
         </div>
         <div class="round-head__stats">
+          {!done && (
+            <button type="button" class="btn btn--sm" onClick={skip}>
+              {copy.reveal.skip}
+            </button>
+          )}
           <CashPile value={cashNow} ms={reduced ? 0 : 600} announce={false} />
         </div>
       </header>
@@ -146,9 +151,6 @@ export function RoundResult({ game, pack, cashBefore, onNext }: Props) {
           {!done && (
             <div class="reveal__status">
               <span>{copy.reveal.probing}</span>
-              <button type="button" class="btn btn--sm" onClick={skip}>
-                {copy.reveal.skip}
-              </button>
             </div>
           )}
         </div>

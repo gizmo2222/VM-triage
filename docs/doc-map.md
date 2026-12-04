@@ -311,7 +311,7 @@ Imports theme.css (L1). Section comments:
 - `Round` L24-339: choose up to the quarter's fix budget. State selected/chip/order/active L26-29; effect L39 (reset on round), L113; helpers `toggle` L72, `useChip` L82, `clear` L89, `closePanel` L96, `removePick` L102, `odds` L139; renders BusinessMap, FindingCard list, picks strip, commit bar.
 
 ### skins/smallbiz/screens/RoundResult.tsx (214 lines)
-- `RoundResult` L27-214: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; renders BusinessMap, CashPile, hit list, next button.
+- `RoundResult` L27-214: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; renders BusinessMap, CashPile and the one Skip button (header, `.round-head__stats`), hit list, next button; root gets `reveal--done` when over (phones put the side column first).
 
 ### skins/smallbiz/screens/ReportCard.tsx (360 lines)
 - `capitalise` L25-27.
@@ -372,7 +372,7 @@ Component tests: Icon (including fallback to monitor), FindingCard, BusinessMap,
 ### skins/smallbiz/screens/Round.test.tsx (365 lines)
 Round screen tests.
 
-### skins/smallbiz/screens/RoundResult.test.tsx (283 lines)
+### skins/smallbiz/screens/RoundResult.test.tsx (317 lines)
 RoundResult screen tests.
 
 ### skins/smallbiz/theme.test.ts (55 lines)
