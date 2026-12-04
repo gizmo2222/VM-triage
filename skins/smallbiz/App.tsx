@@ -128,8 +128,6 @@ export function App() {
     session ? session.game.state.incidents.filter((i) => i.round < roundExclusive).reduce((s, i) => s + i.impact.dollars, 0) : 0;
   const cashNow = session ? session.pack.meta.cashOnHand - lostBefore(Number.POSITIVE_INFINITY) : 0;
   const cashBeforeThisRound = session ? session.pack.meta.cashOnHand - lostBefore(session.game.state.round) : 0;
-  // On a round screen, where the pile settles in from: before last round's losses.
-  const cashBeforeLastRound = session ? session.pack.meta.cashOnHand - lostBefore(session.game.state.round - 1) : 0;
   const wide = screen === 'round' || screen === 'result';
 
   return (
@@ -161,7 +159,6 @@ export function App() {
               game={session.game}
               pack={session.pack}
               cash={cashNow}
-              cashPrev={cashBeforeLastRound}
               debug={playtest.debug}
               onCommit={commit}
             />
