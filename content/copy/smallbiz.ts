@@ -1,4 +1,5 @@
 import type { ActiveModifier, Asset, Finding, GameEvent, Id, StrategyId } from '@engine/types';
+import { TUNING } from '@engine/tuning';
 import type { ScenarioMeta } from '../types';
 
 /**
@@ -50,6 +51,17 @@ export function strategyNamesFor(meta: ScenarioMeta): Record<StrategyId, string>
 
 function cap(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** B25: a chance as "1 in N", rounded to a whole N. */
+export function oneIn(p: number): number {
+  return Math.max(1, Math.round(1 / p));
+}
+
+/** B25: a ratio in plain words, rounded to a whole number: "twice", "4 times". */
+export function timesAs(ratio: number): string {
+  const n = Math.max(1, Math.round(ratio));
+  return n === 2 ? 'twice' : n === 1 ? 'just' : `${n} times`;
 }
 
 export const copy = {
@@ -298,6 +310,19 @@ export const copy = {
     replaySame: 'Same code, lose less',
     replayNew: 'New year, new luck',
     replayOther: 'Different business',
+  },
+
+  /** B25: how the dice work, in plain words. Every figure comes from TUNING, so it stays true when tuning changes. Never a card's own odds. */
+  dice: {
+    heading: 'How the dice work',
+    lines: [
+      `Every door you leave open gets a roll each quarter. An easy one, open to the internet, is tried about 1 in ${oneIn(TUNING.baseRate)} quarters.`,
+      `A door open to the internet is about ${timesAs(TUNING.exposureFactor.exposed / TUNING.exposureFactor.internal)} as likely to be tried as one only reachable from inside.`,
+      `One that criminals already use is about ${timesAs(TUNING.knownExploitedMultiplier)} as likely to be tried.`,
+      'The news at the top of a quarter can make some doors likelier for a while.',
+      'The dice are rolled once, when the year starts, and every order in the comparison faces the same dice.',
+      'So one year is still mostly luck. The report plays your picks again with fresh luck, and every order through many more years, to show the order, not the dice.',
+    ],
   },
 
   a11y: {

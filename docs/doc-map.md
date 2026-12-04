@@ -191,15 +191,16 @@ Practitioner edition configuration over the same packs.
 - `proPacks` L21: ready packs mapped through `toPro`.
 - `getProPack(baseId)` L24-27; `baseIdOf(pack)` L30: base pack id of a pro variant (inverse of `toPro`'s id); `defaultProPackId` L33.
 
-### content/copy/smallbiz.ts (392 lines)
+### content/copy/smallbiz.ts (417 lines)
 All smallbiz skin strings (no jargon allowed), plus grading helpers.
-- `SMALLBIZ_STRATEGY_IDS` L11-18: strategy order shown in the report.
-- `SortChip`, `sortChipsFor(meta)` L27-35: sort chips for the round screen.
-- `strategyNamesFor(meta)` L38-49; private `cap` L51.
-- `copy` object L55-307: top-level keys `siteTitle`/`siteSubtitle` L56-57, `intro` L59 (`playedHere` L69 (B21), howItWorks L71), `round` L86 (coach L123), `reveal` L130 (`why`/`whyLine` L149 (B24), months L158), `report` L166 (`beatLine` L174, `coverageLine` L186 (B20), `deviceLine` L218 (B21), player style `styleKicker`/`style` L229, totals L254), `a11y` L303.
-- `StyleCopy` L309, `styleFor(id)` L312: style title and line, blended for ids the report does not show.
-- `ordinal(n)` L318; `Grade` type L324; `gradeForRatio(ratio)` L333.
-- B24 break-in "why" line: `BreakInReason` L341, `LIKELY_DOOR` L344 (0.5, a wording threshold), `breakInReasons(finding, asset, modifiers, flagged)` L355 (at most two of exposed, warned, used, likely, in that order; empty when none), `breakInWhy` L373 (the "Why: ..." line or undefined), `flaggedByEvents(events, drawnIds)` L384 (findings events marked as already used).
+- `SMALLBIZ_STRATEGY_IDS` L12-19: strategy order shown in the report.
+- `SortChip`, `sortChipsFor(meta)` L28-36: sort chips for the round screen.
+- `strategyNamesFor(meta)` L39-50; private `cap` L52.
+- B25 figure helpers: `oneIn(p)` L57 ("1 in N"), `timesAs(ratio)` L62 ("twice", "4 times").
+- `copy` object L67-332: top-level keys `siteTitle`/`siteSubtitle` L68-69, `intro` L71 (`playedHere` L81 (B21), howItWorks L83), `round` L98 (coach L135), `reveal` L142 (`why`/`whyLine` L161 (B24), months L170), `report` L178 (`beatLine` L186, `coverageLine` L198 (B20), `deviceLine` L230 (B21), player style `styleKicker`/`style` L241, totals L266), `dice` L316 (B25, heading and six lines; figures from `TUNING` baseRate, exposureFactor, knownExploitedMultiplier), `a11y` L328.
+- `StyleCopy` L334, `styleFor(id)` L337: style title and line, blended for ids the report does not show.
+- `ordinal(n)` L343; `Grade` type L349; `gradeForRatio(ratio)` L358.
+- B24 break-in "why" line: `BreakInReason` L366, `LIKELY_DOOR` L369 (0.5, a wording threshold), `breakInReasons(finding, asset, modifiers, flagged)` L380 (at most two of exposed, warned, used, likely, in that order; empty when none), `breakInWhy` L398 (the "Why: ..." line or undefined), `flaggedByEvents(events, drawnIds)` L409 (findings events marked as already used).
 
 ### content/copy/pro.ts (177 lines)
 All pro skin strings, method descriptions and the published scoring formula.
@@ -246,8 +247,8 @@ Checks the published formula against the engine: `blendedScore` is reproduced fr
 No TODO, FIXME or commented-out code found in `content/`.
 
 
-### content/__tests__/copy.test.ts (496 lines)
-`sortChipsFor` L35, `strategyNamesFor` L51, `gradeForRatio` L84, `ordinal` L107, smallbiz copy builders L118, every pack feeds the copy builders L243, pro copy L261, `content/pro` L322, `applyHeadlines` L354, result line (B1) L407, player style (B5) L420, break-in why line (B24) L441.
+### content/__tests__/copy.test.ts (526 lines)
+`sortChipsFor` L38, `strategyNamesFor` L54, `gradeForRatio` L87, `ordinal` L110, smallbiz copy builders L121, every pack feeds the copy builders L246, pro copy L264, `content/pro` L325, `applyHeadlines` L357, result line (B1) L410, player style (B5) L423, break-in why line (B24) L444, dice explainer (B25) L501 (figures computed from `TUNING`, jargon-free, "same dice" once).
 
 ### content/__tests__/events.test.ts (27 lines)
 Per pack (`describe.each` L4): event copy checks.
@@ -298,22 +299,22 @@ Timed month-by-month reveal engine for RoundResult (no Preact).
 ### skins/smallbiz/theme.css (55 lines)
 Brand tokens in `:root` L5-55. Tokens: --brass, --brass-deep, --brass-text, --brass-soft, --ink, --ink-soft, --slate, --slate-soft, --paper, --paper-deep, --card, --line, --good, --good-soft, --bad, --bad-soft, --warn, --warn-soft, --font-body, --font-display, --font-mono, --text, --text-sm, --text-lg, --text-xl, --text-2xl, --leading, --space-1..6, --space-8, --radius, --radius-sm, --measure, --shadow, --focus.
 
-### skins/smallbiz/app.css (1763 lines)
+### skins/smallbiz/app.css (1768 lines)
 Imports theme.css (L1). Section comments:
-- L3 Base (includes the shared `summary` rule L52, the forced-colors focus note L71 and the in-flow "Go to Fix" skip link L108); L126 small-caps label; L139 Shell; L184 Cards and bits; L261 Buttons; L323 Intro; L458 Round head; L565 Round grid; L582 Event slip; L624 Chips; L666 Map; L815 Panel (phone bottom sheet L841, B23: fixed, 60vh, own scroll, covers the commit bar, `.round--sheet` pads the page); L1003 Picks strip; L1058 Commit bar; L1094 Reveal; L1222 Report (luck strip note L1289); L1711 Motion; L1743 Forced colours.
+- L3 Base (includes the shared `summary` rule L52, the forced-colors focus note L71 and the in-flow "Go to Fix" skip link L108); L126 small-caps label; L139 Shell; L184 Cards and bits; L261 Buttons; L323 Intro; L458 Round head; L565 Round grid; L582 Event slip; L624 Chips; L666 Map; L815 Panel (phone bottom sheet L841, B23: fixed, 60vh, own scroll, covers the commit bar, `.round--sheet` pads the page); L1003 Picks strip; L1058 Commit bar; L1094 Reveal; L1222 Report (luck strip note L1289, B25 dice fold under the long run `.longrun + .dice` L1601); L1716 Motion; L1748 Forced colours.
 - `@media (min-width: 900px)`: L16, L145, L570, L833, L1083 (desktop two-column layouts).
 - `@media (min-width: 560px)`: L673 (map).
 - `@media (max-width: 899px)`: L841 (asset panel as a bottom sheet), L1136 (reveal order on phones).
-- `@media (max-width: 559px)`: L1582, L1654 (phone comparison fold, replay buttons).
+- `@media (max-width: 559px)`: L1582, L1659 (phone comparison fold, replay buttons).
 - `@media (pointer: coarse)`: L1507 (full-size toggle target).
-- `@media (prefers-reduced-motion: no-preference)`: L770, L1210, L1372, L1563, L1712, L1719 (sheet slide-in, phones only).
-- `@keyframes`: shake L784, crack L802, drop L1390, grow L1569, sheet-in L1724, rise L1732.
-- `@media (forced-colors: active)`: L1745, L1759 (sheet top edge).
+- `@media (prefers-reduced-motion: no-preference)`: L770, L1210, L1372, L1563, L1717, L1724 (sheet slide-in, phones only).
+- `@keyframes`: shake L784, crack L802, drop L1390, grow L1569, sheet-in L1729, rise L1737.
+- `@media (forced-colors: active)`: L1750, L1764 (sheet top edge).
 - No `prefers-reduced-motion: reduce` block (motion is opt-in via no-preference).
 
-### skins/smallbiz/screens/Intro.tsx (122 lines)
-- `KIND_ICON` L22: pack kind -> icon name.
-- `Intro` L24-122: pick a business and seed text, start button; years played on this device L119 (B21, when over 0).
+### skins/smallbiz/screens/Intro.tsx (125 lines)
+- `KIND_ICON` L23: pack kind -> icon name.
+- `Intro` L25-125: pick a business and seed text, start button; `DiceExplainer` fold L95 (B25, after How it works); years played on this device L122 (B21, when over 0).
 
 ### skins/smallbiz/screens/Round.tsx (346 lines)
 - `narrowScreen` L13: under 900 px, where the asset panel is a bottom sheet (B23).
@@ -322,10 +323,10 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/screens/RoundResult.tsx (228 lines)
 - `RoundResult` L27-228: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; per-break-in `why` lines L99 (B24, `breakInWhy`, shown as `.hit__why small` L181); renders BusinessMap, CashPile and the one Skip button (header, `.round-head__stats`), hit list, next button; root gets `reveal--done` when over (phones put the side column first).
 
-### skins/smallbiz/screens/ReportCard.tsx (366 lines)
-- `capitalise` L28-30.
-- `samePicks` L33-41: compares two games' picks.
-- `ReportCard` L76-366: player style from `nearestInstinct` L80 (shown under the lead L235), coverage line from `coverage` L136 (B20, under the beat line L231), device record line L233 (B21, `device` prop), final ledger by quarter (break-ins only), cost ties L107-113, LuckStrip, ShareImage data, copy-link state, CTA mood L155 (panel above the replay buttons L331 after a rough year, else below L363), replay buttons.
+### skins/smallbiz/screens/ReportCard.tsx (368 lines)
+- `capitalise` L29-31.
+- `samePicks` L34-42: compares two games' picks.
+- `ReportCard` L77-368: player style from `nearestInstinct` L81 (shown under the lead L236), coverage line from `coverage` L137 (B20, under the beat line L232), device record line L234 (B21, `device` prop), final ledger by quarter (break-ins only), cost ties L108-114, LuckStrip, ShareImage data, copy-link state, `DiceExplainer` fold under the long run L325 (B25), CTA mood L156 (panel above the replay buttons L333 after a rough year, else below L365), replay buttons.
 
 ### skins/smallbiz/components/FindingCard.tsx (65 lines)
 - `findingTitle` L15: shared `headline ?? plainTitle` helper (used by Round, RoundResult, ReportCard).
@@ -341,6 +342,9 @@ Imports theme.css (L1). Section comments:
 
 ### skins/smallbiz/components/LuckStrip.tsx (56 lines)
 - `LuckStrip` L20-56: 100-replay cost strip with this year's marker and median.
+
+### skins/smallbiz/components/DiceExplainer.tsx (20 lines)
+- `DiceExplainer` L9-20 (B25): closed native `details.fold.dice` "How the dice work" with `copy.dice.lines`; on the Intro and the report.
 
 ### skins/smallbiz/components/Icon.tsx (56 lines)
 - `ICONS` L6-28: name -> SVG path map (also read by content/__tests__/packs.test.ts).
@@ -380,6 +384,9 @@ App flow tests (intro to report, URL sync, playtest links); Reload keeps the yea
 
 ### skins/smallbiz/components/components.test.tsx (702 lines)
 Component tests: Icon (including fallback to monitor), FindingCard, BusinessMap, CashPile, LuckStrip, QuarterPips, ShareImage.
+
+### skins/smallbiz/components/DiceExplainer.test.tsx (54 lines)
+B25: the dice fold renders closed with every line, on the Intro after How it works and on the report after the long run.
 
 ### skins/smallbiz/screens/Round.test.tsx (439 lines)
 Round screen tests.

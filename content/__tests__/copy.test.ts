@@ -19,7 +19,10 @@ import {
   breakInWhy,
   flaggedByEvents,
   LIKELY_DOOR,
+  oneIn,
+  timesAs,
 } from '@content/copy/smallbiz';
+import { TUNING } from '@engine/tuning';
 import type { ActiveModifier, Asset, Finding } from '@engine/types';
 import { allFindings } from '@engine/index';
 import { pro, METHODS, methodById, gradeForRatio as proGrade } from '@content/copy/pro';
@@ -491,6 +494,33 @@ describe('smallbiz break-in why line (B24)', () => {
           expect(line.length).toBeLessThanOrEqual(80);
         }
       }
+    }
+  });
+});
+
+describe('smallbiz dice explainer (B25)', () => {
+  const text = copy.dice.lines.join(' ');
+
+  it('takes every figure from TUNING', () => {
+    const exposure = Math.round(TUNING.exposureFactor.exposed / TUNING.exposureFactor.internal);
+    const used = Math.round(TUNING.knownExploitedMultiplier);
+    const word = (n: number) => (n === 2 ? 'twice' : `${n} times`);
+    expect(text).toContain(`about 1 in ${Math.round(1 / TUNING.baseRate)} quarters`);
+    expect(text).toContain(`about ${word(exposure)} as likely to be tried as one only reachable from inside`);
+    expect(text).toContain(`already use is about ${word(used)} as likely`);
+    expect(oneIn(TUNING.baseRate)).toBe(Math.round(1 / TUNING.baseRate));
+    expect(timesAs(4.2)).toBe('4 times');
+    expect(timesAs(1.8)).toBe('twice');
+  });
+
+  it('says the comparison shares the dice, once, and stays plain', () => {
+    expect(text.match(/same dice/g)).toHaveLength(1);
+    expect(copy.dice.lines.length).toBeGreaterThanOrEqual(4);
+    expect(copy.dice.lines.length).toBeLessThanOrEqual(6);
+    for (const s of [copy.dice.heading, ...copy.dice.lines]) {
+      expect(s, s).not.toMatch(JARGON);
+      expect(bad(s), s).toBe(false);
+      expect(s, s).not.toMatch(/exploit|%/i);
     }
   });
 });
