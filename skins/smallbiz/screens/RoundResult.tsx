@@ -98,12 +98,10 @@ export function RoundResult({ game, pack, cashBefore, onNext }: Props) {
 
   const hitsBefore = useMemo(() => exploitsByAsset(state.incidents, state.round), [state.incidents, state.round]);
 
-  const tiles: TileInfo[] = state.assets.map((asset) => ({
-    asset,
-    open: openOn(state.backlog, asset.id),
-    picked: 0,
-    hits: (hitsBefore.get(asset.id) ?? 0) + revealed.filter((i) => i.assetId === asset.id).length,
-  }));
+  const tiles: TileInfo[] = state.assets.map((asset) => {
+    const recent = revealed.filter((i) => i.assetId === asset.id).length;
+    return { asset, open: openOn(state.backlog, asset.id), picked: 0, hits: (hitsBefore.get(asset.id) ?? 0) + recent, recent };
+  });
 
   const probed = useMemo(() => {
     if (done || month < 0) return new Set<string>();

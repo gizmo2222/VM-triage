@@ -716,6 +716,11 @@ button.tile.tile--active:hover {
 .tile--hit .tile__icon {
   color: var(--bad);
 }
+/* Hit in the quarter being revealed: a heavier ring and a tinted fill; the text says so too. */
+.tile--recent {
+  background: var(--bad-soft);
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
 .tile__name {
   font-weight: 700;
   font-size: 0.95rem;
@@ -1662,6 +1667,10 @@ button.tile.tile--active:hover {
   .tile--active,
   .fcard--picked {
     outline: 3px solid Highlight;
+    outline-offset: -5px;
+  }
+  .tile--recent {
+    outline: 3px dashed CanvasText;
     outline-offset: -5px;
   }
 }

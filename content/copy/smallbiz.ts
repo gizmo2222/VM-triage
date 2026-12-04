@@ -92,6 +92,13 @@ export const copy = {
     tileOpen: (n: number) => (n === 1 ? '1 problem' : `${n} problems`),
     tilePicked: (n: number) => `${n} picked`,
     tileHit: (n: number) => (n === 1 ? 'hit once' : `hit ${n} times`),
+    /** Result map: total hits, with the ones from this quarter called out. */
+    tileHitRecent: (total: number, now: number) =>
+      total === now
+        ? now === 1
+          ? 'hit this quarter'
+          : `hit ${now} times this quarter`
+        : `hit ${total} times, ${now} this quarter`,
     tileClean: 'all clear',
     panelTitle: (name: string, n: number) => `${name} · ${n === 1 ? '1 problem' : `${n} problems`}`,
     close: 'Close',
