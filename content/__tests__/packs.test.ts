@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { allFindings, validateScenario } from '@engine/game';
 import { allPacks } from '@content/index';
 import { ICONS } from '@skins/smallbiz/components/Icon';
-
-/** Words that must never reach a small-business owner's screen. */
-const JARGON = /\b(CVE|CVSS|EPSS|KEV|RCE|SQL|SMB|TLS|MFA|VLAN|RDP|VPN|PSK|EOL|PII|PHI|PCI|DMARC|SPF|DKIM|CSP|SRI)\b/;
+import { JARGON } from './jargon';
 
 describe.each(allPacks.map((p) => [p.id, p] as const))('pack %s', (_id, pack) => {
   it('validates', () => {
