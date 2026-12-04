@@ -8,9 +8,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 
 | id | item | source | size | value | status |
 |---|---|---|---|---|---|
-| B1 | Copy-as-text result line next to the share picture: year's cost, one labelled symbol per quarter, seed link | research #2; summary 2 | S | 3 | todo |
-| B2 | Challenge framing when a shared seed link is opened ("Same year, same dice. Can you lose less?"), sender's score shown only as "your friend says" | research #3; summary 3 | S | 3 | todo |
-| B3 | UTM tags on the CTA, Free Six and footer links (`utm_source=whatfirst`, `utm_content` per button and pack) in skins/smallbiz/config.ts; update the "no tracking parameters" comment and the privacy line to say what the tag does | research #6; summary 4 | S | 3 | todo |
+| B1 | Copy-as-text result line next to the share picture: year's cost, one labelled symbol per quarter, seed link | research #2; summary 2 | S | 3 | done 2026-12-04 |
+| B2 | Challenge framing when a shared seed link is opened ("Same year, same dice. Can you lose less?"), sender's score shown only as "your friend says" | research #3; summary 3 | S | 3 | done 2026-12-04 |
+| B3 | UTM tags on the CTA, Free Six and footer links (`utm_source=whatfirst`, `utm_content` per button and pack) in skins/smallbiz/config.ts; update the "no tracking parameters" comment and the privacy line to say what the tag does | research #6; summary 4 | S | 3 | done 2026-12-04 |
 | B4 | Open Graph and Twitter tags in index.html with one fixed 1200x630 PNG for the game (absolute URL built from `BASE_PATH`); CSP unchanged | research #1; summary 1 | M | 3 | todo |
 | B5 | Player-style title on the report and share picture, from the instinct nearest the player's picks; copy in `content/`, jargon-free | research #4; summary 5 | M | 3 | todo |
 | B6 | Outcome-tied CTA: lead with the Free Six after a lucky year, the Starter after a bad one or a failed audit, and name the worst miss; after a bad year the CTA sits above the replay buttons (B15) | research #5; summary 6; B15 | M | 3 | todo |
@@ -66,3 +66,13 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 ## Done
 
 (Rows move here with the date and three lines on what changed.)
+
+- **B1, 2026-12-04** (d1fbc70). The report shows a spoiler-free result line (business, cost, rank, break-ins per quarter, seed link) with a "Copy result as text" button next to "Copy link".
+  Copy is `copy.report.resultQuarter` and `resultLine` in content/copy/smallbiz.ts; ReportCard's copy state is now `'link' | 'text' | null`.
+  B5's player-style title can join this line later.
+- **B2, 2026-12-04** (f90af09). A link with a code opens on an intro that says "Same year, same dice. Can you lose less?"; changing the business or the code removes it.
+  The report's share link (picture, copy link, result line) now carries `l=<lost>`, shown on the friend's intro only as "Your friend says they lost $X". `parseClaimParam` and `buildUrl(..., claim)` in skins/shared/seed.ts; `writeUrl` drops `l`, so a claim never travels on.
+  No comparison against the claim on the report yet; B6 or B8 could add one.
+- **B3, 2026-12-04** (900f3cb). `tagLink` in skins/smallbiz/config.ts adds `utm_source=whatfirst` and `utm_content` = `starter-<pack>`, `free-six-<pack>` or `footer`.
+  Footer line and CTA fine print now say the links tell FlintScope only that the visit came from the game (and which business); the "no tracking parameters" comment is gone.
+  Nothing else is added and the CSP is unchanged. B6's outcome-tied CTA should keep using `tagLink`.
