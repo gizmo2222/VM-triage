@@ -30,9 +30,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B20 | Coverage and efficiency line on the report ("4 of your 20 fixes hit something that got used") | research #16 | M | 2 | done 2026-12-04 |
 | B21 | Local "games played" and "best year" in localStorage, no streaks; adjust the footer wording | research #9 | M | 2 | done 2026-12-04 |
 | B22 | Reveal on a phone: Skip in the header next to the cash pile, break-in cards and Next above the fold | SWEEP 4 and 12 | M | 2 | done 2026-12-04 |
-| B23 | Asset panel on a phone: bottom sheet or inline under the tapped row, instead of below the map | SWEEP 2 | M | 2 | todo |
-| B24 | A "why" line per break-in in the reveal (exposed to the internet, attackers already using it) | research #17 | M | 2 | todo |
-| B25 | "How the dice work" page or section, plain words, no jargon | research #15 | M | 2 | todo |
+| B23 | Asset panel on a phone: bottom sheet or inline under the tapped row, instead of below the map | SWEEP 2 | M | 2 | done 2026-12-04 |
+| B24 | A "why" line per break-in in the reveal (exposed to the internet, attackers already using it) | research #17 | M | 2 | done 2026-12-04 |
+| B25 | "How the dice work" page or section, plain words, no jargon | research #15 | M | 2 | done 2026-12-04 |
 | B26 | Insurer framing on the report: which of the player's fixes match common questionnaire controls; never claim an insurer accepts anything | research #11 | M | 2 | todo |
 | B27 | "Play it as a team" printable host sheet as a print-stylesheet page (one seed, three debrief questions); role prompts (#22) would build on it (Nick approved, 2026-12-04) | research #10, #22; summary 9 | M | 2 | todo |
 | B28 | Event slip summary wraps under 560 px instead of truncating | findings phase 6 deferred | S | 1 | todo |
@@ -117,3 +117,12 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B22, 2026-12-04** (5152bf7). The reveal's one Skip button sits in the header beside the cash pile at every width; under 900 px, once the quarter is over (`reveal--done`) the break-ins and Next come before the map, and the reveal map is 3 columns with smaller tiles and no tile status.
   At 375x812 after Skip, cards and Next sit above the fold. Mid-reveal only about one card shows above the fold, so that part is only partly fixed. Measured with JS, not screenshotted (the pane was hidden).
   Desktop layout is unchanged. Visual order differs from DOM order under 900 px after the reveal; focus still goes to Next.
+- **B23, 2026-12-04** (8a13fbb). Under 900 px the open asset panel is a bottom sheet: fixed, full width, max-height 60vh with its own scroll, covering the commit bar while open; desktop is unchanged. The narrow-screen `scrollIntoView` is gone, so a tile tap no longer scrolls the page; focus still moves to the panel title and Esc/Close return it.
+  "Go to Fix" on a phone closes the sheet and focuses the commit bar. `.round--sheet` adds 60vh of bottom padding so the last rows scroll clear. Slide-in only with motion allowed.
+  Checked at 375x812 in the browser pane: the sheet top sits at 325 px, so only the first row of tiles stays visible; a later row may want max-height nearer 45vh.
+- **B24, 2026-12-04** (b70ea03). Each break-in card in the reveal carries a "Why:" line with at most two reasons, strongest first: open to the internet, this quarter's news was about it, criminals already use it (card or an event this year), an easy one to try (visible likelihood 0.5+).
+  `breakInReasons`, `breakInWhy`, `flaggedByEvents` and `LIKELY_DOOR` live in content/copy/smallbiz.ts; copy `copy.reveal.why` / `whyLine`. No reason, no line. Never the hidden dice.
+  Not eye-checked in a browser; RoundResult.test checks each revealed card's line.
+- **B25, 2026-12-04** (afe3121). "How the dice work", a closed `<details class="fold dice">` (components/DiceExplainer.tsx) on the Intro after "How it works" and on the report after the long run.
+  Copy `copy.dice`: every figure is computed from `TUNING` with `oneIn` / `timesAs` (about 1 in 5 quarters, about 4 times when exposed, about twice when already used); "same dice" once; never a card's own odds.
+  Not eye-checked in a browser; DiceExplainer.test renders it on both screens.
