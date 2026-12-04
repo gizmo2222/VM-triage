@@ -20,10 +20,10 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B10 | Result map marks the tiles hit this quarter, not just ever | findings phase 6 deferred | S | 2 | done 2026-12-04 |
 | B11 | Run the long-run simulation after first paint (first report blocks 100-200 ms on slow phones) | findings phase 6 deferred | S | 2 | done 2026-12-04 |
 | B12 | Report on a phone: collapse "How the other orders did" (report is about 4,000 px long) | SWEEP 7 | S | 2 | done 2026-12-04 |
-| B13 | `RoundResult.test` fakes an audit pass; pin a seed that really passes now that `auditAllowance` exists | state Deferred, balance and tests | S | 2 | todo |
-| B14 | One jargon regex shared by packs.test.ts L7, smallbiz screens.test.tsx L17 and copy.test.ts L210; fix any copy the tighter regex catches | findings phase 5 risky | S | 2 | todo |
+| B13 | `RoundResult.test` fakes an audit pass; pin a seed that really passes now that `auditAllowance` exists | state Deferred, balance and tests | S | 2 | done 2026-12-04 |
+| B14 | One jargon regex shared by packs.test.ts L7, smallbiz screens.test.tsx L17 and copy.test.ts L210; fix any copy the tighter regex catches | findings phase 5 risky | S | 2 | done 2026-12-04 |
 | B15 | Move the FlintScope CTA above the replay buttons on the report | findings phase 6 deferred; state Deferred | S | 2 | folded into B6 (Nick, 2026-12-04): CTA first only after a bad year |
-| B16 | "This week's year" seed button on the small-business intro: a weekly UTC seed next to `dailySeed` in skins/shared/seed.ts (Nick chose weekly, 2026-12-04) | research #7; summary 9 | S | 2 | todo |
+| B16 | "This week's year" seed button on the small-business intro: a weekly UTC seed next to `dailySeed` in skins/shared/seed.ts (Nick chose weekly, 2026-12-04) | research #7; summary 9 | S | 2 | done 2026-12-04 |
 | B17 | "Questions about your result?" mailto link prefilled with the seed and year cost | research #13 | S | 2 | needs-decision: parked until Nick gives an address (config.ts has none) |
 | B18 | Outbound email capture for the Free Six (a link to a hosted form or a Gumroad free product, never an embed) | research #12; summary 10 | S | 2 | won't do (Nick, 2026-12-04): not now; the Free Six PDF link already works |
 | B19 | Server-log counts and an optional same-origin `done.gif` beacon on the report | research #23; summary 10 | S | 2 | won't do here (Nick, 2026-12-04): server-log counts only, outside this repo; no beacon |
@@ -102,3 +102,9 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B12, 2026-12-04** (4250a58). Under 560 px the order comparison shows only you, the best other order and the FlintScope order; the rest fold behind "Show the other N orders" (`bars__toggle`, aria-expanded, CSS-only hiding so desktop is unchanged).
   Copy `copy.report.ordersMore` / `ordersFewer`. Checked at 375 px in the browser pane: 3 rows and the toggle, page about 3,200 px.
   B22 (reveal on a phone) can reuse the same fold-by-class pattern.
+- **B13, 2026-12-04** (867a622). RoundResult.test's audit-pass case now searches for a quarter where the audit ran and the engine raised no audit incident, instead of stripping the incident from a failed audit.
+  Test only; the screen is unchanged.
+- **B14, 2026-12-04** (be0d187). One regex, `JARGON` in content/__tests__/jargon.ts, used by packs.test.ts, copy.test.ts, skins/smallbiz/screens.test.tsx and build/meta.test.ts (the union of their lists plus SSVC and NVD).
+  The tighter rule caught no existing copy. copy.test's style check and meta.test keep their extra plain-word checks (patch, vulnerability, exploitability) locally.
+- **B16, 2026-12-04** (446d541). "Play this week's year" sits under Play on the intro with a one-line hint; it starts the chosen business on `weeklySeed()` (skins/shared/seed.ts, from `isoWeekKey`: ISO week in UTC, Monday to Sunday).
+  Copy `copy.intro.weekly` / `weeklyHint`. Checked at 375 px in the browser pane. The URL carries the code as usual, so a shared link keeps the week's dice after the week turns.
