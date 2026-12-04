@@ -14,9 +14,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B4 | Open Graph and Twitter tags in index.html with one fixed 1200x630 PNG for the game (absolute URL built from `BASE_PATH`); CSP unchanged | research #1; summary 1 | M | 3 | done 2026-12-04 |
 | B5 | Player-style title on the report and share picture, from the instinct nearest the player's picks; copy in `content/`, jargon-free | research #4; summary 5 | M | 3 | done 2026-12-04 |
 | B6 | Outcome-tied CTA: lead with the Free Six after a lucky year, the Starter after a bad one or a failed audit, and name the worst miss; after a bad year the CTA sits above the replay buttons (B15) | research #5; summary 6; B15 | M | 3 | done 2026-12-04 |
-| B7 | Keep the game on Back and Reload: sessionStorage (try/catch for private windows) or a history entry per screen | research #8; SWEEP 15; summary 7 | M | 3 | todo |
-| B8 | Strategy-rank line on the report: "You beat 4 of 6 playbooks this year" | research #14 | S | 2 | todo |
-| B9 | Round cash pile starts where the reveal ended instead of replaying last quarter's loss (`cashPrev`) | SWEEP 8 | S | 2 | todo |
+| B7 | Keep the game on Back and Reload: sessionStorage (try/catch for private windows) or a history entry per screen | research #8; SWEEP 15; summary 7 | M | 3 | done 2026-12-04 |
+| B8 | Strategy-rank line on the report: "You beat 4 of 6 playbooks this year" | research #14 | S | 2 | done 2026-12-04 |
+| B9 | Round cash pile starts where the reveal ended instead of replaying last quarter's loss (`cashPrev`) | SWEEP 8 | S | 2 | done 2026-12-04 |
 | B10 | Result map marks the tiles hit this quarter, not just ever | findings phase 6 deferred | S | 2 | todo |
 | B11 | Run the long-run simulation after first paint (first report blocks 100-200 ms on slow phones) | findings phase 6 deferred | S | 2 | todo |
 | B12 | Report on a phone: collapse "How the other orders did" (report is about 4,000 px long) | SWEEP 7 | S | 2 | todo |
@@ -85,3 +85,11 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B6, 2026-12-04** (e95c8ae). The FlintScope panel (components/CtaPanel.tsx) leans with the year: `ctaMood` in skins/smallbiz/cta.ts is lucky at a luck line of 80+, rough at 20 or under or on a failed audit.
   Lucky leads with the Free Six and puts the Starter underneath; rough leads with the Starter, takes its own heading and sits above the replay buttons; both name the costliest break-in (`worstMiss`). Copy in config.ts.
   It names the miss only, without claiming which Starter step covers it, since the Starter's step list is not in this repo. Rough is common (5 of 12 blended dental seeds), mostly from failed audits.
+- **B7, 2026-12-04** (a7ddd0f). skins/smallbiz/resume.ts keeps the year in sessionStorage (`whatfirst:year`: pack, seed, fixes per quarter, screen), every access in try/catch; App replays it with `replayYear` on load.
+  It resumes only when the URL's `b` and `s` match the save and there is no playtest script or `l` claim; the intro clears it. Back still leaves the site, but returning reloads into the same screen.
+  Replay is strict, so a save that no longer fits the content falls back to the intro. Not eye-checked in a browser (the pane was hidden); App.flow tests reload through the DOM.
+- **B8, 2026-12-04** (da26764). The report's outcome block says "You beat 4 of the 6 orders this year" (`copy.report.beatLine`), ties counted apart ("and tied 2"), under the lead sentence.
+  It counts the six orders the report shows, computed in ReportCard from `scorecard.strategies`; it does not read `scorecard.playerRank`, which counts all eight engine strategies.
+  For B38: `playerRank`, `bestStrategy` and `worstStrategy` are still unread by the small-business skin.
+- **B9, 2026-12-04** (aa850ee). Round no longer takes `cashPrev`; the round cash pile opens on the cash left, since the reveal already showed the loss. App's `cashBeforeLastRound` is gone.
+  Round.test checks the first figure with motion allowed.
