@@ -15,7 +15,13 @@ import {
   SMALLBIZ_STRATEGY_IDS,
   sortChipsFor,
   strategyNamesFor,
+  breakInReasons,
+  breakInWhy,
+  flaggedByEvents,
+  LIKELY_DOOR,
 } from '@content/copy/smallbiz';
+import type { ActiveModifier, Asset, Finding } from '@engine/types';
+import { allFindings } from '@engine/index';
 import { pro, METHODS, methodById, gradeForRatio as proGrade } from '@content/copy/pro';
 import { JARGON } from './jargon';
 
@@ -429,5 +435,62 @@ describe('smallbiz player style (B5)', () => {
   it('falls back to the blended style for orders the report does not show', () => {
     expect(styleFor('ssvc')).toBe(copy.report.style.blended);
     expect(styleFor('likelihoodFirst')).toBe(copy.report.style.blended);
+  });
+});
+
+describe('smallbiz break-in why line (B24)', () => {
+  const room = (internetExposed: boolean): Asset => ({ id: 'a', name: 'Front desk', criticality: 3, internetExposed, sensitivity: 'none', records: 0 });
+  const door = (o: Partial<Finding> = {}): Finding => ({
+    id: 'x', plainTitle: 'A door', techTitle: 't', severity: 5, likelihood: 0.1, knownExploited: false,
+    assetId: 'a', fixCost: 1, compliance: false, tags: ['email'], ...o,
+  });
+  const boost = (tag: string, multiplier = 4): ActiveModifier => ({ effect: { kind: 'likelihoodBoost', tag, multiplier }, expiresAfterRound: 2 });
+  const w = copy.reveal.why;
+
+  it('names each reason on its own', () => {
+    expect(breakInReasons(door(), room(true), [])).toEqual(['exposed']);
+    expect(breakInReasons(door(), room(false), [boost('email')])).toEqual(['warned']);
+    expect(breakInReasons(door({ knownExploited: true }), room(false), [])).toEqual(['used']);
+    expect(breakInReasons(door({ likelihood: LIKELY_DOOR }), room(false), [])).toEqual(['likely']);
+    expect(breakInWhy(door(), room(true), [])).toBe(`Why: ${w.exposed}.`);
+    expect(breakInWhy(door({ knownExploited: true }), room(false), [])).toBe('Why: criminals already use it.');
+  });
+
+  it('combines the two strongest, strongest first, and drops the rest', () => {
+    const all = door({ knownExploited: true, likelihood: 0.9 });
+    expect(breakInReasons(all, room(true), [boost('email')])).toEqual(['exposed', 'warned']);
+    expect(breakInReasons(all, room(true), [])).toEqual(['exposed', 'used']);
+    expect(breakInReasons(all, room(false), [])).toEqual(['used', 'likely']);
+    expect(breakInWhy(all, room(true), [])).toBe('Why: open to the internet, and criminals already use it.');
+  });
+
+  it('gives no line when nothing applies (internal room, quiet quarter, unflagged, unlikely)', () => {
+    expect(breakInReasons(door(), room(false), [])).toEqual([]);
+    expect(breakInWhy(door(), room(false), [])).toBeUndefined();
+    expect(breakInWhy(door(), undefined, [])).toBeUndefined();
+    expect(breakInWhy(door(), room(false), [boost('wifi'), boost('email', 0.5), { effect: { kind: 'audit' }, expiresAfterRound: 2 }])).toBeUndefined();
+  });
+
+  it('counts a door an event flagged as already used', () => {
+    expect(breakInReasons(door(), room(false), [], new Set(['x']))).toEqual(['used']);
+    const flagEvent = dental.events.find((e) => e.effects.some((f) => f.kind === 'markKnownExploited'))!;
+    const flagged = flaggedByEvents(dental.events, [undefined, flagEvent.id]);
+    expect(flagged.has('remote-vpn-firmware')).toBe(true);
+    expect(flaggedByEvents(dental.events, [undefined]).size).toBe(0);
+  });
+
+  it('every reason line and every pack finding reads without jargon or numbers', () => {
+    for (const pack of allPacks) {
+      for (const f of allFindings(pack)) {
+        for (const exposed of [true, false]) {
+          const line = breakInWhy(f, room(exposed), f.tags.map((t) => boost(t)));
+          if (!line) continue;
+          expect(line).not.toMatch(JARGON);
+          expect(line).not.toMatch(/\d|exploit/i);
+          expect(bad(line)).toBe(false);
+          expect(line.length).toBeLessThanOrEqual(80);
+        }
+      }
+    }
   });
 });
