@@ -5,6 +5,7 @@ import { act } from 'preact/test-utils';
 import { copy } from '@content/copy/smallbiz';
 import { allPacks, defaultPackId, getPack } from '@content/index';
 import { App } from './App';
+import { tagLink } from './config';
 
 const realMatchMedia = window.matchMedia;
 let root: HTMLDivElement;
@@ -208,5 +209,12 @@ describe('App flow', () => {
     expect(onReport()).toBe(true);
     const link = root.querySelector<HTMLInputElement>('.share-row input[readonly]')!.value;
     expect(new URL(link).searchParams.get('l')).toMatch(/^\d+$/);
+  });
+
+  it('the footer link back to FlintScope is tagged, and tagLink keeps existing parameters (B3)', async () => {
+    go('?b=dental');
+    await mount();
+    expect(root.querySelector<HTMLAnchorElement>('.site-footer a')!.getAttribute('href')).toBe('https://flintscope.com/?utm_source=whatfirst&utm_content=footer');
+    expect(tagLink('https://x.test/p?a=1&utm_content=old', 'starter', 'dental')).toBe('https://x.test/p?a=1&utm_content=starter-dental&utm_source=whatfirst');
   });
 });
