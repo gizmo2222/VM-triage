@@ -264,12 +264,8 @@ describe('RoundResult', () => {
 
   it('says so when the audit ran and passed, and not otherwise', () => {
     const auditRan = (g: Game) => g.state.modifiers.some((m) => m.effect.kind === 'audit' && m.expiresAfterRound >= g.state.round);
-    // Take a failed audit and strip the incident: the questionnaire ran and found nothing.
-    const failed = find((g) => auditRan(g) && hasAudit(g), 0, 8);
-    const { pack } = failed;
-    const history = failed.game.state.history.map((r, i, all) =>
-      i === all.length - 1 ? { ...r, incidents: r.incidents.filter((x) => x.cause !== 'audit') } : r);
-    const game: Game = { ...failed.game, state: { ...failed.game.state, history } };
+    // A real pass: the questionnaire ran this quarter and the engine raised no audit incident.
+    const { pack, game } = find((g) => auditRan(g) && !hasAudit(g), 0, 8);
     mockMotion(true);
     mount(pack, game);
     expect(root.querySelector('.reveal__done')!.textContent).toContain(copy.reveal.auditPassed);
