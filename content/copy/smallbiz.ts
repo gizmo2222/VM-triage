@@ -214,6 +214,7 @@ export const copy = {
     longRunHeading: 'One year is luck',
     longRun: (years: number, best: string, bestAvg: string, second: string, secondAvg: string, worst: string, worstAvg: string) =>
       `Across ${years} years with different luck, ${best} loses the least: ${bestAvg} a year on average, against ${secondAvg} for ${second} and ${worstAvg} for ${worst}.`,
+    longRunPending: (years: number) => `Playing the same orders through ${years} more years…`,
     flintscopeOrder: 'the FlintScope order',
     lesson: "You can't fix everything. The order is the whole game.",
     lessonDetail:
