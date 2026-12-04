@@ -62,6 +62,9 @@ export const copy = {
     comingSoon: 'Coming soon',
     premise: (itPerson: string, count: number) => `${itPerson} just handed you ${count} problems. You have five fix points a quarter.`,
     start: 'Play',
+    /** Starts the week's shared code (weeklySeed): same dice for everyone until the week turns. */
+    weekly: "Play this week's year",
+    weeklyHint: 'Everyone who presses this gets the same dice this week.',
     howHeading: 'How it works',
     howItWorks: [
       'Tap a room to see what is wrong in it. Each problem costs 1 to 4 points to fix.',

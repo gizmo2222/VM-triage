@@ -1,5 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { parseSeedParam, readUrl, seedToParam } from './seed';
+import { dailySeed, isoWeekKey, parseSeedParam, readUrl, seedToParam, weeklySeed } from './seed';
+
+describe('weekly seed (B16)', () => {
+  const utc = (y: number, m: number, d: number, h = 12) => new Date(Date.UTC(y, m - 1, d, h));
+
+  it('names the ISO week, including the year-boundary weeks', () => {
+    expect(isoWeekKey(utc(2026, 12, 4))).toBe('2026-W49'); // a Friday
+    expect(isoWeekKey(utc(2026, 1, 1))).toBe('2026-W01'); // Thursday, so week 1
+    expect(isoWeekKey(utc(2027, 1, 1))).toBe('2026-W53'); // Friday after a 53-week year
+    expect(isoWeekKey(utc(2024, 12, 30))).toBe('2025-W01'); // Monday that starts 2025's week 1
+    expect(isoWeekKey(utc(2021, 1, 3))).toBe('2020-W53'); // Sunday
+  });
+
+  it('holds from Monday 00:00 UTC to Sunday 23:59 UTC, then turns', () => {
+    const monday = weeklySeed(new Date(Date.UTC(2026, 10, 30, 0, 0)));
+    expect(weeklySeed(new Date(Date.UTC(2026, 11, 6, 23, 59)))).toBe(monday);
+    expect(weeklySeed(new Date(Date.UTC(2026, 10, 29, 23, 59)))).not.toBe(monday);
+    expect(weeklySeed(new Date(Date.UTC(2026, 11, 7, 0, 0)))).not.toBe(monday);
+  });
+
+  it('is a valid share code and differs from the daily seed', () => {
+    const s = weeklySeed(utc(2026, 12, 4));
+    expect(parseSeedParam(seedToParam(s))).toBe(s);
+    expect(s).not.toBe(dailySeed(utc(2026, 12, 4)));
+  });
+});
 
 describe('seed params', () => {
   it('round-trips every kind of uint32, including ones whose base36 is all digits', () => {

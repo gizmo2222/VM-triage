@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { ScenarioPack } from '@content/types';
 import { copy } from '@content/copy/smallbiz';
-import { parseSeedParam, seedToParam } from '@skins/shared/seed';
+import { parseSeedParam, seedToParam, weeklySeed } from '@skins/shared/seed';
 import { dollars } from '@skins/shared/format';
 import { Icon } from '../components/Icon';
 
@@ -72,6 +72,12 @@ export function Intro({ packs, packId, seed, unknownPack, challenge, claim, onSt
         <button type="button" class="btn btn--brass btn--big btn--block" onClick={() => onStart(pack.id, resolveSeed())}>
           {copy.intro.start}
         </button>
+        <button type="button" class="btn btn--block intro__weekly" aria-describedby="weekly-hint" onClick={() => onStart(pack.id, weeklySeed())}>
+          {copy.intro.weekly}
+        </button>
+        <p class="small muted intro__weekly-hint" id="weekly-hint">
+          {copy.intro.weeklyHint}
+        </p>
       </section>
 
       <details class="fold">
