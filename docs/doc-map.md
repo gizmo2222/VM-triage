@@ -269,10 +269,11 @@ Top-level state, URL sync, screen switch and footer.
   - `fix` (`q<round>:id,id;...`), `auto` (strategy id), `debug` (`1`/`true`): `readPlaytest(window.location.search)` at App L30 (impl `skins/shared/playtest.ts` L21); `applyPlaytest` L37 builds a pre-played session when `hasPlaytest` (L32). `debug` is passed to `Round` (L137).
 - Effects: `writeUrl(packId, seed)` L47-49; focus the screen heading and scroll to top on screen/round change L54-63 (skips first mount).
 
-### skins/smallbiz/config.ts (35 lines)
+### skins/smallbiz/config.ts (75 lines)
 Skin copy config.
-- `cta` L8-26: call-to-action content used by ReportCard.
-- `footer` L29-35: footer line and home/pro links (App; also exported name collides with content/copy/pro.ts, separate symbol).
+- `tagLink` L15: UTM tags on links out (B3).
+- `cta` L22-67: call-to-action content used by CtaPanel; per-mood copy `worstMiss` L46, `rough` L52, `lucky` L60 (B6).
+- `footer` L69-75: footer line and home/pro links (App; also exported name collides with content/copy/pro.ts, separate symbol).
 
 ### skins/smallbiz/hooks.ts (22 lines)
 - `usePrefersReducedMotion` L3-22: reads and tracks the media query.
@@ -311,7 +312,7 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/screens/ReportCard.tsx (305 lines)
 - `capitalise` L24-26.
 - `samePicks` L29-37: compares two games' picks.
-- `ReportCard` L51-305: player style from `nearestInstinct` L55 (shown under the lead L177), final ledger by quarter (break-ins only), cost ties L65-67, LuckStrip, ShareImage data, copy-link state L116, CTA, replay buttons.
+- `ReportCard` L51-305: player style from `nearestInstinct` L55 (shown under the lead L177), final ledger by quarter (break-ins only), cost ties L65-67, LuckStrip, ShareImage data, copy-link state, CTA mood L117 (panel above the replay buttons L269 after a rough year, else below L301), replay buttons.
 
 ### skins/smallbiz/components/FindingCard.tsx (65 lines)
 - `findingTitle` L15: shared `headline ?? plainTitle` helper (used by Round, RoundResult, ReportCard).
@@ -334,6 +335,13 @@ Imports theme.css (L1). Section comments:
 
 ### skins/smallbiz/components/QuarterPips.tsx (18 lines)
 - `QuarterPips` L8-18: progress pips for the quarters.
+
+### skins/smallbiz/cta.ts (36 lines)
+- `ctaMood` L17: `lucky` (luck line 80+ and no failed audit), `rough` (20 or under, or a failed audit), else `middle`. `LUCKY_AT`/`ROUGH_AT` L14-15.
+- `worstMiss` L29: the costliest break-in, audit failures left out.
+
+### skins/smallbiz/components/CtaPanel.tsx (53 lines)
+- `CtaPanel` L16: lucky leads with the Free Six, Starter underneath; rough and middle lead with the Starter; names the worst miss. Test `CtaPanel.test.tsx`.
 
 ### skins/smallbiz/components/ShareImage.tsx (258 lines)
 - `ShareRow` L5, `ShareData` L12 (exported interfaces, `style` title L19); `W`/`H` L25-26 (1200x630).

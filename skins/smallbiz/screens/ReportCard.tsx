@@ -7,7 +7,8 @@ import { findingTitle } from '../components/FindingCard';
 import { Icon } from '../components/Icon';
 import { count, days, dollars } from '@skins/shared/format';
 import { buildUrl } from '@skins/shared/seed';
-import { cta, tagLink } from '../config';
+import { CtaPanel } from '../components/CtaPanel';
+import { ctaMood, worstMiss } from '../cta';
 import { CashPile } from '../components/CashPile';
 import { LuckStrip } from '../components/LuckStrip';
 import { ShareImage, type ShareData } from '../components/ShareImage';
@@ -110,6 +111,15 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
   const luckLine =
     betterPct >= 80 ? copy.report.luckLucky(betterPct) : betterPct <= 20 ? copy.report.luckRough(100 - betterPct) : copy.report.luckMiddle(betterPct);
   const luckAlt = copy.report.luckAlt(luck.years, dollars(luck.costs[0]!), dollars(luck.costs[luck.costs.length - 1]!), dollars(luck.median), lostText);
+
+  // B6: the FlintScope panel leans with the year. A rough year or a failed
+  // audit puts it above the replay buttons; a lucky one leads with the Free Six.
+  const mood = ctaMood(luck.betterThan, t.auditFailure);
+  const ctaFirst = mood === 'rough';
+  const worstIncident = worstMiss(scorecard.player.incidents);
+  const worstFinding = worstIncident ? findingById.get(worstIncident.findingId) : undefined;
+  const worst = worstIncident && worstFinding ? { title: findingTitle(worstFinding), cost: dollars(worstIncident.impact.dollars) } : undefined;
+  const panel = <CtaPanel mood={mood} packId={pack.id} worst={worst} />;
 
   const longRunLine = copy.report.longRun(
     YEARS,
@@ -256,6 +266,8 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
         <p>{copy.report.lessonDetail}</p>
       </section>
 
+      {ctaFirst && panel}
+
       <section class="after" aria-label={copy.report.afterKicker}>
         <span class="kicker">{copy.report.afterKicker}</span>
         <div class="btn-row">
@@ -286,20 +298,7 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
         </div>
       </section>
 
-      <section class="card cta" aria-labelledby="cta-title">
-        <span class="kicker">{cta.kicker}</span>
-        <h2 id="cta-title">{cta.heading}</h2>
-        <p>{cta.body}</p>
-        <a class="btn btn--brass" href={tagLink(cta.url, 'starter', pack.id)}>
-          {cta.buttonLabel}
-        </a>
-        {cta.secondary && (
-          <p class="cta__secondary">
-            {cta.secondary.text} <a href={tagLink(cta.secondary.url, 'free-six', pack.id)}>{cta.secondary.linkLabel}</a>
-          </p>
-        )}
-        {cta.finePrint && <p class="small cta__fine">{cta.finePrint}</p>}
-      </section>
+      {!ctaFirst && panel}
     </div>
   );
 }

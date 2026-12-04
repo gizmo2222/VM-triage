@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'preact-render-to-string';
-import { autoPick, buildScorecard, commitFixes, createGame, nextRound } from '@engine/index';
+import { autoPick, buildScorecard, commitFixes, createGame, nextRound, replayLuck } from '@engine/index';
+import { ctaMood } from './cta';
 import { allPacks } from '@content/index';
 import { Intro } from './screens/Intro';
 import { Round } from './screens/Round';
@@ -55,7 +56,12 @@ describe.each(allPacks.map((p) => [p.id, p] as const))('screens render for %s', 
     expect(report).not.toContain('Grade');
     expect(report).toContain('class="luck"');
     expect(report.split('$').length).toBeGreaterThan(3);
-    expect(report.lastIndexOf('class="card cta"')).toBeGreaterThan(report.lastIndexOf('class="after"'));
+    // B6: the panel sits above the replay buttons only after a rough year or a failed audit.
+    const mood = ctaMood(replayLuck(pack, game, 100).betterThan, card.player.totals.auditFailure);
+    const ctaAt = report.indexOf('class="card cta');
+    expect(ctaAt).toBeGreaterThan(-1);
+    if (mood === 'rough') expect(ctaAt).toBeLessThan(report.indexOf('class="after"'));
+    else expect(ctaAt).toBeGreaterThan(report.indexOf('class="after"'));
     expect(report).toContain(pack.meta.audit.label);
     expect(report).not.toMatch(JARGON);
     // B1: the copy-as-text line names every quarter and ends with the seed link.
@@ -179,5 +185,33 @@ describe('ReportCard player style (B5)', () => {
       // The style sits between the lead and the luck strip, near the top.
       expect(html.indexOf('outcome__style')).toBeLessThan(html.indexOf('class="luck"'));
     }
+  });
+});
+describe('ReportCard CTA placement (B6)', () => {
+  const pack = allPacks[0]!;
+  const play = (seed: number) => {
+    let game = createGame(pack, seed);
+    while (game.state.phase !== 'finished') {
+      game = commitFixes(game, pack, autoPick(game, 'blended'));
+      if (game.state.phase === 'resolved') game = nextRound(game, pack);
+    }
+    return game;
+  };
+
+  it('puts the panel above the replay buttons after a rough year, below them otherwise', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 60 && seen.size < 3; seed++) {
+      const game = play(seed);
+      const card = buildScorecard(game, pack);
+      const mood = ctaMood(replayLuck(pack, game, 100).betterThan, card.player.totals.auditFailure);
+      if (seen.has(mood)) continue;
+      seen.add(mood);
+      const html = render(<ReportCard game={game} pack={pack} scorecard={card} onReplaySame={noop} onReplayNew={noop} onReplayOther={noop} />);
+      const before = html.indexOf(`class="card cta cta--${mood}"`) < html.indexOf('class="after"');
+      expect(before, `seed ${seed} ${mood}`).toBe(mood === 'rough');
+      // The costliest break-in is named whenever there was one.
+      if (card.player.incidents.some((i) => i.cause === 'exploited')) expect(html, `seed ${seed}`).toContain('class="cta__miss"');
+    }
+    expect([...seen].sort()).toEqual(['lucky', 'middle', 'rough']);
   });
 });
