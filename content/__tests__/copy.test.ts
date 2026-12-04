@@ -182,6 +182,20 @@ describe('smallbiz copy builders', () => {
     expect(p.beatLine(6, 6, 0)).toBe('You beat all 6 orders this year.');
     expect(p.beatLine(0, 6, 0)).toBe('You beat none of the 6 orders this year.');
     expect(p.beatLine(3, 6, 2)).toBe('You beat 3 of the 6 orders this year and tied 2.');
+    expect(p.coverageLine(20, 4, 3)).toBe(
+      '4 of your 20 fixes closed a door criminals would have used. You stopped 4 of the 7 break-ins headed your way.',
+    );
+    expect(p.coverageLine(0, 0, 0)).toBe('You fixed nothing this year. No break-ins were headed your way.');
+    expect(p.coverageLine(0, 0, 1)).toBe('You fixed nothing this year. The one break-in headed your way got in.');
+    expect(p.coverageLine(0, 0, 5)).toBe('You fixed nothing this year. You stopped none of the 5 break-ins headed your way.');
+    expect(p.coverageLine(1, 1, 0)).toBe(
+      'Your one fix closed a door criminals would have used. You stopped the one break-in headed your way.',
+    );
+    expect(p.coverageLine(1, 0, 2)).toContain('Your one fix closed a door nobody tried this year.');
+    expect(p.coverageLine(6, 0, 2)).toContain('None of your 6 fixes');
+    expect(p.coverageLine(3, 3, 0)).toBe(
+      'All 3 of your fixes closed a door criminals would have used. You stopped all 3 break-ins headed your way.',
+    );
     expect(p.luckLead(200, '$7')).toContain('again 200 times');
     expect(p.luckLucky(90)).toContain('better than 90 in 100');
     expect(p.luckRough(90)).toContain('worse than 90 in 100');
@@ -207,6 +221,7 @@ describe('smallbiz copy builders', () => {
         copy.report.rankLabel(n || 1, 7), copy.report.luckLucky(n), copy.report.luckRough(n), copy.report.luckMiddle(n),
         copy.report.quarterShort(n), copy.report.beatLine(n, 6, 0), copy.report.beatLine(n, 6, 1),
       );
+      for (const used of [0, 1, 2]) for (const missed of [0, 1, 2]) out.push(copy.report.coverageLine(Math.max(n, used), used, missed));
     }
     out.push(
       copy.siteTitle, copy.siteSubtitle, ...copy.intro.howItWorks, copy.report.lesson, copy.report.lessonDetail,

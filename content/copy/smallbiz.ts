@@ -169,6 +169,38 @@ export const copy = {
           : beat === 0
             ? `You beat none of the ${of} orders this year.`
             : `You beat ${beat} of the ${of} orders this year.`,
+    /**
+     * Coverage and efficiency (B20), from engine `coverage`: how many fixes closed a door
+     * that would have been used, and how many of the break-ins headed this way were stopped.
+     */
+    coverageLine: (fixes: number, used: number, missed: number) => {
+      const headed = used + missed;
+      const doors =
+        fixes === 0
+          ? 'You fixed nothing this year.'
+          : fixes === 1
+            ? used === 1
+              ? 'Your one fix closed a door criminals would have used.'
+              : 'Your one fix closed a door nobody tried this year.'
+            : used === 0
+              ? `None of your ${fixes} fixes closed a door criminals would have used.`
+              : used === fixes
+                ? `All ${fixes} of your fixes closed a door criminals would have used.`
+                : `${used} of your ${fixes} fixes closed a door criminals would have used.`;
+      const stopped =
+        headed === 0
+          ? 'No break-ins were headed your way.'
+          : headed === 1
+            ? used === 1
+              ? 'You stopped the one break-in headed your way.'
+              : 'The one break-in headed your way got in.'
+            : used === headed
+              ? `You stopped all ${headed} break-ins headed your way.`
+              : used === 0
+                ? `You stopped none of the ${headed} break-ins headed your way.`
+                : `You stopped ${used} of the ${headed} break-ins headed your way.`;
+      return `${doors} ${stopped}`;
+    },
     /** Shown after the rank when the player's picks matched a chip exactly, quarter for quarter. */
     sameAs: (name: string) => `same as ${name}`,
     /** Player style (B5): the order the player's picks were closest to, as a title and one line. See styleFor. */

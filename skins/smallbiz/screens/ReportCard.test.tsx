@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { autoPick, buildScorecard, commitFixes, createGame, nextRound } from '@engine/index';
+import { autoPick, buildScorecard, commitFixes, coverage, createGame, nextRound } from '@engine/index';
 import type { Game } from '@engine/types';
 import { dental } from '@content/scenarios/dental';
 import { copy } from '@content/copy/smallbiz';
@@ -111,5 +111,30 @@ describe('ReportCard order comparison on a phone (B12)', () => {
       expect(bars.classList.contains('bars--folded')).toBe(true);
       unmount();
     }
+  });
+});
+
+describe('ReportCard coverage line (B20)', () => {
+  it('shows how many fixes were used and how many break-ins were stopped, under the beat line', () => {
+    for (const seed of [7, 8]) {
+      const game = finished(seed);
+      mount(game);
+      const c = coverage(dental, game);
+      const line = root.querySelector('.outcome__coverage')!;
+      expect(line.textContent).toBe(copy.report.coverageLine(c.fixes, c.used, c.missed));
+      expect(line.previousElementSibling!.classList.contains('outcome__beat')).toBe(true);
+      unmount();
+    }
+  });
+
+  it('a year of no fixes says so', () => {
+    let g = createGame(dental, 3);
+    for (;;) {
+      g = commitFixes(g, dental, []);
+      if (g.state.phase === 'finished') break;
+      g = nextRound(g, dental);
+    }
+    mount(g);
+    expect(root.querySelector('.outcome__coverage')!.textContent).toContain('You fixed nothing this year.');
   });
 });
