@@ -205,7 +205,7 @@ All smallbiz skin strings (no jargon allowed), plus grading helpers.
 - B25 figure helpers: `oneIn(p)` L57 ("1 in N"), `timesAs(ratio)` L62 ("twice", "4 times").
 - `copy` object L67-332: top-level keys `siteTitle`/`siteSubtitle` L68-69, `intro` L71 (`playedHere` L81 (B21), howItWorks L83), `round` L98 (coach L135), `reveal` L142 (`why`/`whyLine` L161 (B24), months L170), `report` L178 (`beatLine` L186, `coverageLine` L198 (B20), `deviceLine` L230 (B21), player style `styleKicker`/`style` L241, totals L266), `dice` L316 (B25, heading and six lines; figures from `TUNING` baseRate, exposureFactor, knownExploitedMultiplier), `a11y` L328.
 - `StyleCopy` L334, `styleFor(id)` L337: style title and line, blended for ids the report does not show.
-- `ordinal(n)` L343; `Grade` type L349; `gradeForRatio(ratio)` L358.
+- `ordinal(n)` L343; `capitalise` exported (B30, also used by ReportCard). `Grade` and `gradeForRatio` moved to copy/pro.ts (B30).
 - B24 break-in "why" line: `BreakInReason` L366, `LIKELY_DOOR` L369 (0.5, a wording threshold), `breakInReasons(finding, asset, modifiers, flagged)` L380 (at most two of exposed, warned, used, likely, in that order; empty when none), `breakInWhy` L398 (the "Why: ..." line or undefined), `flaggedByEvents(events, drawnIds)` L409 (findings events marked as already used).
 
 ### content/copy/pro.ts (177 lines)
@@ -213,7 +213,7 @@ All pro skin strings, method descriptions and the published scoring formula.
 - `Method` L7, `METHODS` L17-32, `methodById` L34: strategy descriptions.
 - `FORMULA` L37-48: heading, `lines` (L39), note; tested against the engine by formula.test.ts.
 - `pro` object L50-174: `title`/`edition`/`subtitle` L51-53, `intro` L55 (rules L65), `round` L76 (cols L89), `result` L112, `report` L125 (nav L129, cols L131, longRunCols L142, truthCols L150), `footer` L163 (link flintscope.com L165).
-- `gradeForRatio` re-export L177 from ./smallbiz.
+- `Grade` type and `gradeForRatio(ratio)` from L176 (B30: moved here from smallbiz copy).
 
 ### content/scenarios/dental.ts (389 lines)
 Bright Smile Family Dental, a dental office; 30 findings plus 2 event-added, 7 events, IT person Marcus, cash 250000.
@@ -320,7 +320,7 @@ Imports theme.css (L1). Section comments:
 
 ### skins/smallbiz/screens/Intro.tsx (133 lines)
 - `teamSheetHref` L24: B27, `<BASE_URL>team/?b=<pack>`, the team host sheet for a business.
-- `KIND_ICON` L28: pack kind -> icon name.
+- Picker icon from `pack.meta.kindIcon` (B30; was a `KIND_ICON` map of pack ids).
 - `Intro` L30-133: pick a business and seed text, start button; `DiceExplainer` fold L100 (B25, after How it works); team host sheet link L127 (B27, `copy.intro.teamLink`); years played on this device L130 (B21, when over 0).
 
 ### skins/smallbiz/screens/Round.tsx (346 lines)
@@ -331,7 +331,7 @@ Imports theme.css (L1). Section comments:
 - `RoundResult` L27-228: plays the reveal via `startReveal`; state month/revealedCount/breaking L44-46; effects L55 (run reveal), L75; hits-per-asset L93; per-break-in `why` lines L99 (B24, `breakInWhy`, shown as `.hit__why small` L181); renders BusinessMap, CashPile and the one Skip button (header, `.round-head__stats`), hit list, next button; root gets `reveal--done` when over (phones put the side column first).
 
 ### skins/smallbiz/screens/ReportCard.tsx (392 lines)
-- `capitalise` L29-31.
+- `capitalise` imported from smallbiz copy (B30).
 - `samePicks` L34-42: compares two games' picks.
 - `ReportCard` L78-392: player style from `nearestInstinct` L82 (shown under the lead L241), coverage line from `coverage` L142 (B20, under the beat line L237), device record line L239 (B21, `device` prop), final ledger by quarter (break-ins only), insurer questions from `insurerYear` L92 (B26, section after the ledger L264: summary, closed fold of families with status in words, fine print), cost ties L113-119, LuckStrip, ShareImage data, copy-link state, `DiceExplainer` fold under the long run L349 (B25), CTA mood L161 (panel above the replay buttons L357 after a rough year, else below L389), replay buttons.
 

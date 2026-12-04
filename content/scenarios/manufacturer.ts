@@ -300,6 +300,7 @@ const base: ScenarioPack = {
   meta: {
     name: 'Kessler Precision Machining',
     kind: 'a machine shop',
+    kindIcon: 'gear',
     tagline: 'Forty-five people, two shifts, eleven CNC machines, and an IT contractor you pay by the hour.',
     intro: [
       'You own the shop. Dave, the IT contractor, just handed you a list of thirty things that are wrong with your computers and walked out to his truck.',

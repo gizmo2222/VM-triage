@@ -3,7 +3,7 @@ import type { Game, Scorecard, StrategyId } from '@engine/types';
 import { allFindings, coverage, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
 import { insurerYear } from '@content/insurer';
-import { SMALLBIZ_STRATEGY_IDS as STRATEGY_IDS, copy, strategyNamesFor, styleFor } from '@content/copy/smallbiz';
+import { SMALLBIZ_STRATEGY_IDS as STRATEGY_IDS, capitalise, copy, strategyNamesFor, styleFor } from '@content/copy/smallbiz';
 import { findingTitle } from '../components/FindingCard';
 import { Icon } from '../components/Icon';
 import { count, days, dollars } from '@skins/shared/format';
@@ -25,10 +25,6 @@ interface Props {
   onReplayOther: () => void;
   /** B21: this year against the record on this device. Absent for playtests or when storage is blocked. */
   device?: DeviceYear;
-}
-
-function capitalise(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /** True when two pick lists match quarter for quarter, ignoring order within a quarter. */

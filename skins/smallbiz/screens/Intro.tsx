@@ -25,8 +25,6 @@ export function teamSheetHref(packId: string): string {
   return `${import.meta.env.BASE_URL}team/?b=${encodeURIComponent(packId)}`;
 }
 
-const KIND_ICON: Record<string, string> = { dental: 'tooth', manufacturer: 'gear', ecommerce: 'cart' };
-
 export function Intro({ packs, packId, seed, unknownPack, challenge, claim, played = 0, onStart }: Props) {
   const [chosen, setChosen] = useState(packId);
   const [picked, setPicked] = useState(false);
@@ -54,7 +52,7 @@ export function Intro({ packs, packId, seed, unknownPack, challenge, claim, play
                 setPicked(true);
               }}>
               <span class="picker__icon">
-                <Icon name={KIND_ICON[p.id]} size="1.9rem" />
+                <Icon name={p.meta.kindIcon} size="1.9rem" />
               </span>
               <span class="picker__name">{p.meta.name}</span>
               <span class="picker__kind">{p.ready ? p.meta.kind : copy.intro.comingSoon}</span>

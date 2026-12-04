@@ -10,11 +10,11 @@ import { defaultProPackId, getProPack, proPacks, toPro, PRO_CONFIG } from '@cont
 import {
   copy,
   styleFor,
-  gradeForRatio,
   ordinal,
   SMALLBIZ_STRATEGY_IDS,
   sortChipsFor,
   strategyNamesFor,
+  capitalise,
   breakInReasons,
   breakInWhy,
   flaggedByEvents,
@@ -25,7 +25,7 @@ import {
 import { TUNING } from '@engine/tuning';
 import type { ActiveModifier, Asset, Finding } from '@engine/types';
 import { allFindings } from '@engine/index';
-import { pro, METHODS, methodById, gradeForRatio as proGrade } from '@content/copy/pro';
+import { pro, METHODS, methodById, gradeForRatio } from '@content/copy/pro';
 import { JARGON } from './jargon';
 
 /** True when a generated string leaks a placeholder. */
@@ -81,6 +81,8 @@ describe('strategyNamesFor', () => {
     expect(strategyNamesFor(meta).assetFirst).toBe('Guest data first');
     expect(sortChipsFor(meta)[3]!.label).toBe('Guest data');
     expect(() => strategyNamesFor({ ...dental.meta, people: '' })).not.toThrow();
+    expect(capitalise('patient data first')).toBe('Patient data first');
+    expect(capitalise('')).toBe('');
   });
 });
 
@@ -102,8 +104,9 @@ describe('gradeForRatio', () => {
     expect(gradeForRatio(ratio)).toBe(grade);
   });
 
-  it('is re-exported unchanged by the pro copy', () => {
-    expect(proGrade).toBe(gradeForRatio);
+  it('lives with the pro copy only (B30)', async () => {
+    const smallbiz: Record<string, unknown> = await import('@content/copy/smallbiz');
+    expect(smallbiz.gradeForRatio).toBeUndefined();
   });
 });
 

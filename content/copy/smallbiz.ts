@@ -32,7 +32,7 @@ export function sortChipsFor(meta: ScenarioMeta): SortChip[] {
     { id: 'severityFirst', label: 'Scariest', hint: 'Whatever sounds worst' },
     { id: 'cheapestFirst', label: 'Cheapest', hint: 'As many as possible' },
     { id: 'threatFirst', label: 'Attacked', hint: 'What criminals use right now' },
-    { id: 'assetFirst', label: `${cap(meta.people)} data`, hint: 'The crown jewels' },
+    { id: 'assetFirst', label: `${capitalise(meta.people)} data`, hint: 'The crown jewels' },
     { id: 'complianceFirst', label: 'The form', hint: meta.audit.instinct },
   ];
 }
@@ -43,7 +43,7 @@ export function strategyNamesFor(meta: ScenarioMeta): Record<StrategyId, string>
     severityFirst: 'Scariest first',
     cheapestFirst: 'Cheapest first',
     threatFirst: 'Attacked first',
-    assetFirst: `${cap(meta.people)} data first`,
+    assetFirst: `${capitalise(meta.people)} data first`,
     complianceFirst: 'The form first',
     likelihoodFirst: 'Most likely to be hit first',
     ssvc: 'Attacked, exposed, critical: a decision tree',
@@ -51,7 +51,8 @@ export function strategyNamesFor(meta: ScenarioMeta): Record<StrategyId, string>
   };
 }
 
-function cap(s: string): string {
+/** Upper-case the first letter (shared with the report's outcome line). */
+export function capitalise(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
@@ -390,23 +391,6 @@ export function ordinal(n: number): string {
   const r = n % 100;
   if (r >= 11 && r <= 13) return `${n}th`;
   return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-}
-
-export type Grade = 'A' | 'B' | 'C' | 'D' | 'F';
-
-/**
- * Grade by ratio to the best order, where both are averaged over many replays
- * of the same year (see engine replayGrade). Within 5% is an A. The
- * small-business report stopped showing a letter on 2026-09-18: a player who
- * won the year and saw a C read it as the house cheating. Kept for the
- * practitioner edition, which is parked.
- */
-export function gradeForRatio(ratio: number): Grade {
-  if (ratio <= 1.05) return 'A';
-  if (ratio <= 1.15) return 'B';
-  if (ratio <= 1.3) return 'C';
-  if (ratio <= 1.5) return 'D';
-  return 'F';
 }
 
 export type BreakInReason = keyof typeof copy.reveal.why;

@@ -25,6 +25,10 @@ describe.each(allPacks.map((p) => [p.id, p] as const))('pack %s', (_id, pack) =>
     }
   });
 
+  it('has a picker icon that exists in Icon.tsx (B30)', () => {
+    expect(ICONS[pack.meta.kindIcon], `kind icon "${pack.meta.kindIcon}"`).toBeTruthy();
+  });
+
   it('has an icon and a note for every asset, including event-added ones', () => {
     const ids = pack.assets.map((a) => a.id);
     for (const e of pack.events) for (const eff of e.effects) if (eff.kind === 'addAsset') ids.push(eff.asset.id);
