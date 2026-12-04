@@ -97,6 +97,7 @@ The full map with every symbol is [docs/doc-map.md](docs/doc-map.md). Line numbe
 
 ### Build, `build/`
 - `csp.ts` (40): the CSP policy, `cspTag`, `cspPlugin` (build only). Test `csp.test.ts` (30).
+- `meta.ts` (60): description, Open Graph and Twitter tags for `index.html` only, absolute URLs from `SITE_ORIGIN` (default https://flintscope.com) plus `BASE_PATH`; copy in `content/copy/meta.ts`. The card picture is `public/og.png` (1200x630), drawn from `build/og-card.html` (redraw steps in its header comment). Test `meta.test.ts`.
 
 ## Known loose ends (as of phase 10)
 
