@@ -46,9 +46,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B36 | Pro `cheapestFirst` leaves 3-4 points unused a sprint (greedy `pickUnderCapacity` stalls) | state Deferred; findings phase 7 | S | 1 | done 2026-12-05 |
 | B37 | `debug=1` works in production builds (skins/shared/playtest.ts) | state Deferred; findings phase 4 | S | 1 | won't do (Nick, 2026-12-04): keep `debug=1`; it shows only the player's own odds |
 | B38 | Drop whichever of `playerRank`, `bestStrategy`, `worstStrategy`, `GameState.scenarioId` are still unread after B8; keep the engine barrel as is (Nick, 2026-12-04) | findings phase 5 risky | S | 1 | done 2026-12-05 |
-| B39 | Hindsight labels on the report: Fix now / Soon / Watch / Leave, no SSVC names | research #18 | M | 1 | todo |
+| B39 | Hindsight labels on the report: Fix now / Soon / Watch / Leave, no SSVC names | research #18 | M | 1 | done 2026-12-05 |
 | B40 | Before-and-after guess: "Which fix matters most?" before quarter 1 and again on the report | research #19 | M | 1 | todo |
-| B41 | Font weight trim (four Plex files) and metric-matched fallbacks to cut layout shift | findings phase 6 deferred | M | 1 | todo |
+| B41 | Font weight trim (four Plex files) and metric-matched fallbacks to cut layout shift | findings phase 6 deferred | M | 1 | done 2026-12-05 |
 | B42 | Two-column breakpoint 900 to about 760 px (four media blocks in app.css plus the commit bar) | findings phase 6 deferred | M | 1 | todo |
 | B43 | Five rarely-worth-fixing cards (manufacturer `payroll-shared-pc`, `badges-old-pc`; ecommerce `wifi-slack-password`, `newmarketplace-full-access`; dental `web-cert`): retune or accept; balance test after | state Deferred; findings phase 7 | M | 1 | todo |
 | B44 | Printable 30-card deck per pack (static PDF) | research #20 | M | 1 | todo |
@@ -170,3 +170,9 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B35, 2026-12-05** (f8c2ad8). docs/playtest-2026-12.md: quarter 1 is the longest decision (30 cards behind 9 rooms, all affordable, no event); the worst reveal is about 7 s (8 break-ins) and skippable; mean reveal about 3 s.
   `ROUND_REPORT=1` with skins/smallbiz/rounds.report.test.ts writes round-report.txt (git-ignored); command in CLAUDE.md. `LEAD_MS` in reveal.ts is exported for it.
   Found B49 (physical findings called open to the internet). A first-quarter nudge is written up as an idea only; it steers play, so it needs Nick before it becomes a row.
+- **B41, 2026-12-05** (113d221). Plex Sans 700 is gone (22.8 KB); the six `font-weight: 700` rules in app.css are 600, so `<strong>` resolves to the 600 face with no faux bold. Plex files 5 to 4 (Sans 400/600, Mono 500/600); Spectral 500, 500-italic (`.voice`) and 600 stay.
+  theme.css adds Plex Sans Fallback (Arial), Spectral Fallback (Georgia) and Plex Mono Fallback (Courier New) with size-adjust and ascent/descent/line-gap overrides read from the font files; each sits after its brand face in the three variables. theme.test.ts checks the stacks, the faces and at most four Plex imports.
+  Mono 600 (about 22 rules) kept; folding it into 500 would save another 15.6 KB but changes the labels. No layout-shift measurement in a real browser.
+- **B39, 2026-12-05** (c065aa6). The report has a "Looking back" card after the insurer card: "A simple rule would have called 8 problems Fix now. You fixed 6 of them, 3 in your first quarter.", a one-line note on what the rule reads, and a fold with Fix now / Soon / Watch / Leave groups, each problem with "fixed in your 2nd quarter", "left open" or "broken into".
+  engine/hindsight.ts `hindsight(scenario, game)` gives every finding (events' added ones too) its `ssvcTier`, after replaying the drawn events' permanent effects (`applyImmediate`, now exported from game.ts, not the barrel); copy `copy.report.hindsight`. No decision-tree names; jargon test covers it.
+  Checked in the browser pane (dental, blended auto): card and fold render. B40's report card sits right after it.
