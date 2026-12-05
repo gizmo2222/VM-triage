@@ -6,6 +6,7 @@ export {
   STRATEGIES,
   getStrategy,
   pickUnderCapacity,
+  topUp,
   blendedScore,
   severityFirst,
   threatFirst,

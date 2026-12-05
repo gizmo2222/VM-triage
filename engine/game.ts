@@ -275,7 +275,8 @@ export function nextRound(game: Game, scenario: Scenario): Game {
 
 /** What a strategy would fix this round, under the current capacity. */
 export function autoPick(game: Game, strategyId: StrategyId): Id[] {
-  return pickUnderCapacity(rankBacklog(game, strategyId), game.state.capacity);
+  const fill = getStrategy(strategyId).fill ?? pickUnderCapacity;
+  return fill(rankBacklog(game, strategyId), game.state.capacity);
 }
 
 /** The ranked backlog for a strategy, given this round's events. */

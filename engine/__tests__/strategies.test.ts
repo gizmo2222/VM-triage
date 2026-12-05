@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { STRATEGIES, pickUnderCapacity } from '../strategies';
+import { STRATEGIES, pickUnderCapacity, topUp } from '../strategies';
+import { autoPick, commitFixes, createGame, nextRound } from '../game';
 import { STRATEGY_IDS } from '../types';
+import { proPacks } from '@content/pro';
 import { assets, findings } from './fixture';
 
 const ids = (fs: { id: string }[]) => fs.map((f) => f.id);
@@ -87,6 +89,54 @@ describe('pickUnderCapacity', () => {
       const picks = pickUnderCapacity(findings, cap);
       const cost = picks.reduce((s, id) => s + findings.find((f) => f.id === id)!.fixCost, 0);
       expect(cost).toBeLessThanOrEqual(cap);
+    }
+  });
+});
+
+describe('topUp (B36)', () => {
+  const cost = (picks: string[]) => picks.reduce((s, id) => s + findings.find((f) => f.id === id)!.fixCost, 0);
+
+  it('spends the leftover by swapping a pick for a costlier one, keeping the count', () => {
+    const ranked = STRATEGIES.cheapestFirst.rank(findings, assets);
+    const greedy = pickUnderCapacity(ranked, 4);
+    expect(cost(greedy)).toBe(3);
+    const filled = topUp(ranked, 4, greedy);
+    expect(filled).toHaveLength(greedy.length);
+    expect(cost(filled)).toBe(4);
+  });
+
+  it('changes nothing when the fill is already full or nothing costlier fits', () => {
+    const ranked = STRATEGIES.cheapestFirst.rank(findings, assets);
+    expect(topUp(ranked, 3, pickUnderCapacity(ranked, 3))).toEqual(pickUnderCapacity(ranked, 3));
+    expect(topUp(ranked, 0, [])).toEqual([]);
+  });
+
+  it('never exceeds capacity and never loses a fix', () => {
+    const ranked = STRATEGIES.cheapestFirst.rank(findings, assets);
+    for (let cap = 0; cap <= 12; cap++) {
+      const greedy = pickUnderCapacity(ranked, cap);
+      const filled = topUp(ranked, cap, greedy);
+      expect(cost(filled)).toBeLessThanOrEqual(cap);
+      expect(cost(filled)).toBeGreaterThanOrEqual(cost(greedy));
+      expect(filled).toHaveLength(greedy.length);
+    }
+  });
+
+  it('pro cheapestFirst leaves under 2 points a game unused (was 3-4; now about 1.1-1.5)', () => {
+    for (const sc of proPacks) {
+      let unused = 0;
+      const seeds = 60;
+      for (let seed = 1; seed <= seeds; seed++) {
+        let g = createGame(sc, seed);
+        while (g.state.phase !== 'finished') {
+          const picks = autoPick(g, 'cheapestFirst');
+          const spent = picks.reduce((s, id) => s + g.state.backlog.find((f) => f.id === id)!.fixCost, 0);
+          unused += g.state.capacity - spent;
+          g = commitFixes(g, sc, picks);
+          if (g.state.phase === 'resolved') g = nextRound(g, sc);
+        }
+      }
+      expect(unused / seeds, sc.id).toBeLessThan(2);
     }
   });
 });
