@@ -1,16 +1,12 @@
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
-import { resolve } from 'node:path';
+import { aliases } from './build/aliases';
 
+// Tests share the alias block but not vite.config.ts itself, which adds the build-only
+// CSP and meta plugins and the page inputs.
 export default defineConfig({
   plugins: [preact()],
-  resolve: {
-    alias: {
-      '@engine': resolve(import.meta.dirname, 'engine'),
-      '@content': resolve(import.meta.dirname, 'content'),
-      '@skins': resolve(import.meta.dirname, 'skins'),
-    },
-  },
+  resolve: { alias: aliases(import.meta.dirname) },
   test: {
     include: ['engine/**/*.test.ts', 'content/**/*.test.ts', 'skins/**/*.test.{ts,tsx}', 'build/**/*.test.ts'],
     environment: 'node',

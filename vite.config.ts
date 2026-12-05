@@ -3,6 +3,7 @@ import preact from '@preact/preset-vite';
 import { resolve } from 'node:path';
 import { cspPlugin } from './build/csp';
 import { metaPlugin } from './build/meta';
+import { aliases } from './build/aliases';
 
 // BASE_PATH is set by the FlintScope site deploy to "/game/".
 // Locally it defaults to "/" so `npm run dev` works without config.
@@ -17,13 +18,7 @@ const withPro = process.env.GAME_PRO === '1';
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [preact(), cspPlugin(), metaPlugin()],
-  resolve: {
-    alias: {
-      '@engine': resolve(import.meta.dirname, 'engine'),
-      '@content': resolve(import.meta.dirname, 'content'),
-      '@skins': resolve(import.meta.dirname, 'skins'),
-    },
-  },
+  resolve: { alias: aliases(import.meta.dirname) },
   build: {
     rollupOptions: {
       input: {
