@@ -51,7 +51,7 @@ Playtest links (both skins): `?b=<pack>&s=<seed>&fix=q1:id,id;q2:id&auto=<strate
 - Brand tokens live in `skins/smallbiz/theme.css`; `theme.test.ts` fails if a text pairing drops under 4.5:1.
 - Mobile first, keyboard playable, nothing carried by colour alone, reduced motion respected. No state library.
 - Builds carry a strict Content-Security-Policy meta tag (`build/csp.ts`, build only; `connect-src 'none'`). New runtime needs such as a fetch, an external font or an inline script must change that policy and its test.
-- Imports use the aliases `@engine`, `@content`, `@skins` (set in both Vite configs and tsconfig).
+- Imports use the aliases `@engine`, `@content`, `@skins` (one block in `build/aliases.ts`, used by both Vite configs; `build/aliases.test.ts` checks that tsconfig `paths` match).
 
 ## Doc map (short)
 
