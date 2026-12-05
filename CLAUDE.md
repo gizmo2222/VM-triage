@@ -25,6 +25,10 @@ Balance tables (writes `balance-report-<scenario>.txt` to the repo root, git-ign
 ```powershell
 $env:BALANCE_REPORT = '1'; npm test; Remove-Item Env:BALANCE_REPORT
 ```
+Round lengths per quarter (B35; writes `round-report.txt`, git-ignored; findings in docs/playtest-2026-12.md):
+```powershell
+$env:ROUND_REPORT = '1'; npx vitest run skins/smallbiz/rounds.report.test.ts; Remove-Item Env:ROUND_REPORT
+```
 Typecheck only, and the production build (typecheck then Vite into `dist/`):
 ```powershell
 npm run typecheck
