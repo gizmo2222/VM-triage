@@ -1657,6 +1657,81 @@ button.tile.tile--active:hover {
   margin-top: var(--space-3);
 }
 
+/* B39: looking back. Each group is named in words; the left rule only echoes the label. */
+.hindsight__summary {
+  font-size: var(--text-sm);
+}
+.hindsight__explain {
+  margin-top: var(--space-2);
+}
+.hindsight__fold {
+  margin-top: var(--space-3);
+}
+.hindsight__group {
+  margin-top: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--line);
+}
+.hindsight__group--t3 {
+  border-left-color: var(--ink);
+}
+.hindsight__group--t2 {
+  border-left-color: var(--slate);
+}
+.hindsight__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+}
+.hindsight__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--slate);
+  white-space: nowrap;
+}
+.hindsight__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.hindsight__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.hindsight__name {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.hindsight__status {
+  font-family: var(--font-mono);
+  color: var(--slate);
+}
+.hindsight__row--fixed .hindsight__status,
+.hindsight__row--broken .hindsight__status {
+  color: var(--ink);
+}
+.hindsight__row--broken .hindsight__status {
+  font-weight: 600;
+}
+.hindsight__empty {
+  margin: 0;
+}
+@media (forced-colors: active) {
+  .hindsight__group {
+    border-left-color: CanvasText;
+  }
+}
+
 .lesson {
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 1.1rem + 1vw, 1.7rem);

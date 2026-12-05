@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Game, Scorecard, StrategyId } from '@engine/types';
-import { allFindings, coverage, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
+import { allFindings, coverage, hindsight, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
+import type { HindsightTier } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
 import { insurerYear } from '@content/insurer';
 import { SMALLBIZ_STRATEGY_IDS as STRATEGY_IDS, capitalise, copy, strategyNamesFor, styleFor } from '@content/copy/smallbiz';
@@ -38,6 +39,9 @@ function samePicks(a: readonly (readonly string[])[], b: readonly (readonly stri
     return [...other].sort().every((id, j) => id === sorted[j]);
   });
 }
+
+/** B39: hindsight groups, most urgent first. */
+const HINDSIGHT_TIERS: readonly HindsightTier[] = [3, 2, 1, 0];
 
 /** The long run is 1,600 games; compute it once per pack per page load. */
 const longRunCache = new Map<string, ReturnType<typeof longRun>>();
@@ -89,6 +93,11 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
   const insurer = useMemo(() => insurerYear(pack, game), [pack, game]);
   const insurerTotal = insurer.reduce((n, r) => n + r.total, 0);
   const insurerFixed = insurer.reduce((n, r) => n + r.fixed, 0);
+  // B39: looking back, the plain label a simple rule gives every problem the year had.
+  const looking = useMemo(() => hindsight(pack, game), [pack, game]);
+  const fixNow = looking.filter((i) => i.tier === 3);
+  const fixNowFixed = fixNow.filter((i) => i.fixedRound !== undefined);
+  const fixNowFirst = fixNowFixed.filter((i) => i.fixedRound === 1).length;
 
   type Row = { id: StrategyId | 'you'; name: string; sub?: string; cost: number; incidents: number };
   const rows: Row[] = [
@@ -267,6 +276,41 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
           </details>
         )}
         <p class="insurer__fine small muted">{copy.report.insurer.finePrint}</p>
+      </section>
+
+      <section class="card hindsight" aria-labelledby="hindsight-title">
+        <h2 id="hindsight-title">{copy.report.hindsight.heading}</h2>
+        <p class="hindsight__summary">{copy.report.hindsight.summary(fixNow.length, fixNowFixed.length, fixNowFirst)}</p>
+        <p class="hindsight__explain small muted">{copy.report.hindsight.explain}</p>
+        <details class="fold hindsight__fold">
+          <summary>{copy.report.hindsight.toggle}</summary>
+          {HINDSIGHT_TIERS.map((tier) => {
+            const items = looking.filter((i) => i.tier === tier);
+            return (
+              <div key={tier} class={`hindsight__group hindsight__group--t${tier}`}>
+                <h3 class="hindsight__label">
+                  <span class="hindsight__tier">{copy.report.hindsight.labels[tier]}</span>{' '}
+                  <span class="hindsight__count">{copy.report.hindsight.count(items.length)}</span>
+                </h3>
+                {items.length === 0 ? (
+                  <p class="hindsight__empty small muted">{copy.report.hindsight.empty}</p>
+                ) : (
+                  <ul class="hindsight__list">
+                    {items.map((i) => (
+                      <li
+                        key={i.finding.id}
+                        class={`hindsight__row${i.brokenInto ? ' hindsight__row--broken' : i.fixedRound !== undefined ? ' hindsight__row--fixed' : ''}`}
+                      >
+                        <span class="hindsight__name">{findingTitle(i.finding)}</span>
+                        <span class="hindsight__status">{copy.report.hindsight.status(i.fixedRound, i.brokenInto)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </details>
       </section>
 
       <section class="card" aria-labelledby="compare-title">

@@ -2,6 +2,7 @@ import type { ActiveModifier, Asset, Finding, GameEvent, Id, StrategyId } from '
 import { TUNING } from '@engine/tuning';
 import type { ScenarioMeta } from '../types';
 import type { InsurerFamilyId } from '../insurer';
+import type { HindsightTier } from '@engine/index';
 import { SITE_TITLE } from './meta';
 
 /**
@@ -318,6 +319,32 @@ export const copy = {
             : `Fixed ${fixed} of ${total}`,
       finePrint:
         "These are common questions on insurance forms, not any one insurer's. Every insurer asks its own, and this game cannot say whether any insurer would accept your answers.",
+    },
+    /**
+     * B39: hindsight labels from engine `hindsight`. A plain verdict per problem, never a score,
+     * never the hidden dice. Never name the decision tree the rule comes from.
+     */
+    hindsight: {
+      heading: 'Looking back',
+      explain:
+        'A simple rule that reads only what the cards showed (open to the internet, criminals already use it, how easy it is to try, how important the room is) would have labelled your problems like this.',
+      labels: { 3: 'Fix now', 2: 'Soon', 1: 'Watch', 0: 'Leave' } satisfies Record<HindsightTier, string>,
+      /** `total` problems labelled Fix now, `fixed` of them fixed, `first` of those in the first quarter. */
+      summary: (total: number, fixed: number, first: number) => {
+        if (total === 0) return 'A simple rule would have called none of your problems Fix now.';
+        const lead = `A simple rule would have called ${total === 1 ? '1 problem' : `${total} problems`} Fix now.`;
+        if (fixed === 0) return `${lead} ${total === 1 ? 'You did not fix it.' : 'You fixed none of them.'}`;
+        const did = total === 1 ? 'You fixed it' : fixed === total ? 'You fixed all of them' : `You fixed ${fixed} of them`;
+        const early =
+          first === 0 ? '' : first === fixed ? (fixed === 1 ? ', in your first quarter' : ', all in your first quarter') : `, ${first} in your first quarter`;
+        return `${lead} ${did}${early}.`;
+      },
+      toggle: 'Show every problem',
+      count: (n: number) => (n === 1 ? '1 problem' : `${n} problems`),
+      empty: 'None this year',
+      /** One problem's year: a break-in outranks everything, then the quarter it was fixed. */
+      status: (fixedRound: number | undefined, brokenInto: boolean): string =>
+        brokenInto ? 'broken into' : fixedRound !== undefined ? `fixed in your ${ordinal(fixedRound)} quarter` : 'left open',
     },
     compareHeading: 'Same problems. Same luck. Different order.',
     compareHint: 'How the year would have gone with each order. Shorter bar is better.',
