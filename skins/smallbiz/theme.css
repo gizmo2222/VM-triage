@@ -2,6 +2,40 @@
  * Brand theme. Change colours and fonts here and nowhere else.
  * Seeded with the FlintScope brass / ink / paper values.
  */
+/*
+ * Metric-matched fallbacks (B41). Each face rewrites a local system font so it
+ * takes the same space as the brand face and the swap does not move the layout.
+ * size-adjust = ratio of the average advance width of English text (letter
+ * frequency weighted, a-z and space) in the brand regular face to the same
+ * measure in the system face; ascent, descent and line-gap overrides are the
+ * brand face's hhea values divided by size-adjust. Read from the @fontsource
+ * latin woff2 files (Sans 400, Spectral 500, Mono 500) and the Windows Arial,
+ * Georgia and Courier New files with fontTools. local() adds no network call.
+ */
+@font-face {
+  font-family: 'Plex Sans Fallback';
+  src: local('Arial'), local('Arimo');
+  size-adjust: 101.83%;
+  ascent-override: 100.66%;
+  descent-override: 27.01%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Spectral Fallback';
+  src: local('Georgia');
+  size-adjust: 101.28%;
+  ascent-override: 104.57%;
+  descent-override: 45.72%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Mono Fallback';
+  src: local('Courier New'), local('Cousine');
+  size-adjust: 99.98%;
+  ascent-override: 102.52%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
 :root {
   /* Palette */
   --brass: #c9a24b;
@@ -29,9 +63,9 @@
 
   /* Type */
   /* Brand faces, self-hosted from @fontsource (see main.tsx). No runtime network call. */
-  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-display: 'Spectral', 'Georgia', 'Times New Roman', serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+  --font-body: 'IBM Plex Sans', 'Plex Sans Fallback', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Spectral', 'Spectral Fallback', 'Georgia', 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', 'Plex Mono Fallback', ui-monospace, 'Cascadia Mono', Menlo, monospace;
   --text: 1rem;
   --text-sm: 0.875rem;
   --text-lg: 1.25rem;

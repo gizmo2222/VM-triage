@@ -55,3 +55,31 @@ describe('theme contrast', () => {
     expect(contrast(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('font fallbacks (B41)', () => {
+  const stacks: [string, string][] = [
+    ['font-body', 'Plex Sans Fallback'],
+    ['font-display', 'Spectral Fallback'],
+    ['font-mono', 'Plex Mono Fallback'],
+  ];
+
+  it.each(stacks)('--%s lists %s right after the brand face', (name, fallback) => {
+    const m = css.match(new RegExp(`--${name}:\\s*'[^']+',\\s*'([^']+)'`));
+    expect(m?.[1]).toBe(fallback);
+  });
+
+  it.each(stacks)('%s: %s is a local face with size-adjust and overrides', (_name, fallback) => {
+    const block = css.match(new RegExp(`@font-face\\s*\\{[^}]*'${fallback}'[^}]*\\}`))?.[0] ?? '';
+    expect(block).toMatch(/src:\s*local\(/);
+    expect(block).not.toMatch(/url\(/);
+    for (const prop of ['size-adjust', 'ascent-override', 'descent-override', 'line-gap-override']) {
+      expect(block).toContain(`${prop}:`);
+    }
+  });
+
+  it('the small-business entry loads at most four IBM Plex files', () => {
+    const main = readFileSync(resolve(import.meta.dirname, 'main.tsx'), 'utf-8');
+    const plex = main.match(/@fontsource\/ibm-plex-[a-z]+\/[^']+/g) ?? [];
+    expect(plex.length).toBeLessThanOrEqual(4);
+  });
+});

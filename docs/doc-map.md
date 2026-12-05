@@ -302,8 +302,8 @@ Timed month-by-month reveal engine for RoundResult (no Preact).
 - `RevealHandlers` L7-14, `RevealRun` L16-21 (interfaces).
 - `startReveal` L27-69: schedules months and hits, returns `{skip, stop}`; finishes once.
 
-### skins/smallbiz/theme.css (55 lines)
-Brand tokens in `:root` L5-55. Tokens: --brass, --brass-deep, --brass-text, --brass-soft, --ink, --ink-soft, --slate, --slate-soft, --paper, --paper-deep, --card, --line, --good, --good-soft, --bad, --bad-soft, --warn, --warn-soft, --font-body, --font-display, --font-mono, --text, --text-sm, --text-lg, --text-xl, --text-2xl, --leading, --space-1..6, --space-8, --radius, --radius-sm, --measure, --shadow, --focus.
+### skins/smallbiz/theme.css (89 lines; fallback @font-face L5-38, :root from L39)
+Brand tokens in `:root` L39-89. Tokens: --brass, --brass-deep, --brass-text, --brass-soft, --ink, --ink-soft, --slate, --slate-soft, --paper, --paper-deep, --card, --line, --good, --good-soft, --bad, --bad-soft, --warn, --warn-soft, --font-body, --font-display, --font-mono, --text, --text-sm, --text-lg, --text-xl, --text-2xl, --leading, --space-1..6, --space-8, --radius, --radius-sm, --measure, --shadow, --focus.
 
 ### skins/smallbiz/app.css (1809 lines)
 Imports theme.css (L1). Section comments:
