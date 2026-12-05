@@ -104,6 +104,12 @@ Hindsight labels for the report (B39).
 - `HindsightTier` L6 (0..3), `HindsightItem` L8-16 (finding, tier, fixedRound, brokenInto).
 - `hindsight(scenario, game)` L28-52: every finding the year had (pack plus event-added from draws so far), with each drawn event's permanent effects replayed via `applyImmediate` (fixed findings included); tier from `ssvcTier`, ordered by the `ssvc` ranker; durational effects ignored. Tests: `engine/__tests__/hindsight.test.ts` (125).
 
+### engine/guess.ts (56 lines)
+The before-and-after guess (B40).
+- `GUESS_STRATEGIES` L5: severityFirst, threatFirst, assetFirst, cheapestFirst (visible info only).
+- `guessCandidates(game, ids?, n = 4)` L14-37: round-robin over the instincts' `rankBacklog` orders, each offering its best problem not yet offered, until n distinct; no randomness, never the dice.
+- `GuessOutcome` L39-46, `guessOutcomes(game, ids)` L48-56: fixed round and first real break-in round per id. Tests: `engine/__tests__/guess.test.ts`.
+
 ### engine/prng.ts (55 lines)
 Seeded randomness.
 - `Rng` L7-14: interface with `next`, `int`, `shuffle`.
@@ -131,7 +137,7 @@ Every magic number. Balance test gates changes.
 - `BLENDED_AUDIT_BONUS` (end of file): 0.12, score bonus for items an open audit asks about; moved here from strategies.ts.
 
 ### engine/index.ts (39 lines)
-Barrel: re-exports all of types, prng, tuning, strategies, resolve, game, scorecard, style and hindsight (public API of the engine). Does not re-export `ResolveInput` / `ResolveResult`.
+Barrel: re-exports all of types, prng, tuning, strategies, resolve, game, scorecard, style, hindsight and guess (public API of the engine). Does not re-export `ResolveInput` / `ResolveResult`.
 
 ### engine/__tests__/game.test.ts (322 lines)
 validateScenario, createGame, commitFixes (capacity, exploit rolls, emergency debt, finish), events, impactOf, autoPick/runStrategy, buildScorecard, deck override, script replay, replayGrade, replayLuck, longRun.
@@ -208,7 +214,7 @@ All smallbiz skin strings (no jargon allowed), plus grading helpers.
 - `SortChip`, `sortChipsFor(meta)` L28-36: sort chips for the round screen.
 - `strategyNamesFor(meta)` L39-50; private `cap` L52.
 - B25 figure helpers: `oneIn(p)` L57 ("1 in N"), `timesAs(ratio)` L62 ("twice", "4 times").
-- `copy` object L67-332: top-level keys `siteTitle`/`siteSubtitle` L68-69, `intro` L71 (`playedHere` L81 (B21), howItWorks L83), `round` L98 (coach L135), `reveal` L142 (`why`/`whyLine` L161 (B24), months L170), `report` L178 (`beatLine` L186, `coverageLine` L198 (B20), `deviceLine` L230 (B21), player style `styleKicker`/`style` L241, totals L266, B39 `hindsight` L327-348: labels Fix now/Soon/Watch/Leave, `summary(total, fixed, first)`, `status(fixedRound, brokenInto)`, never the decision tree's names), `dice` L316 (B25, heading and six lines; figures from `TUNING` baseRate, exposureFactor, knownExploitedMultiplier), `a11y` L328.
+- `copy` object L67-332: top-level keys `siteTitle`/`siteSubtitle` L68-69, `intro` L71 (`playedHere` L81 (B21), howItWorks L83), `round` L98 (coach L135), `reveal` L142 (`why`/`whyLine` L161 (B24), months L170), `report` L178 (`beatLine` L186, `coverageLine` L198 (B20), `deviceLine` L230 (B21), player style `styleKicker`/`style` L241, totals L266, B39 `hindsight` L327-348: labels Fix now/Soon/Watch/Leave, `summary(total, fixed, first)`, `status(fixedRound, brokenInto)`, never the decision tree's names; B40 `guessAgain` L364: `before`, `status(fixedRound, brokenRound)`, `changed`, `stuck`, `note`), B40 `guess` L108 (before-guess screen: heading, lead, `meta(room, points)`, lock, skip), `dice` L316 (B25, heading and six lines; figures from `TUNING` baseRate, exposureFactor, knownExploitedMultiplier), `a11y` L328.
 - `StyleCopy` L334, `styleFor(id)` L337: style title and line, blended for ids the report does not show.
 - `ordinal(n)` L343; `capitalise` exported (B30, also used by ReportCard). `Grade` and `gradeForRatio` moved to copy/pro.ts (B30).
 - B24 break-in "why" line: `BreakInReason` L366, `LIKELY_DOOR` L369 (0.5, a wording threshold), `breakInReasons(finding, asset, modifiers, flagged)` L380 (at most two of exposed, warned, used, likely, in that order; empty when none), `breakInWhy` L398 (the "Why: ..." line or undefined), `flaggedByEvents(events, drawnIds)` L409 (findings events marked as already used).
@@ -268,7 +274,7 @@ Per pack (`describe.each` L4): event copy checks.
 The `f(...)` finding builder (L4) shared by the three packs.
 ## Small-business skin (`skins/smallbiz/`, served at `/`)
 
-Screen flow is Intro -> Round -> RoundResult -> ReportCard (`Screen` = intro | round | result | report). All state lives in `App.tsx` (pack id, seed, session with game, screen); the URL carries pack and seed (`b`, `s`, rewritten by `writeUrl` on every change) plus playtest params.
+Screen flow is Intro -> Guess (B40, skippable; never on a playtest link) -> Round -> RoundResult -> ReportCard (`Screen` = intro | guess | round | result | report). All state lives in `App.tsx` (pack id, seed, session with game, screen); the URL carries pack and seed (`b`, `s`, rewritten by `writeUrl` on every change) plus playtest params.
 
 ### index.html (repo root, 18 lines)
 Entry page: title "What First", inline SVG favicon, `<div id="app">`, loads `/skins/smallbiz/main.tsx`.
@@ -276,9 +282,9 @@ Entry page: title "What First", inline SVG favicon, `<div id="app">`, loads `/sk
 ### skins/smallbiz/main.tsx (15 lines)
 Mounts `App` into `#app` (L15; throws if `#app` is missing, L14).
 
-### skins/smallbiz/App.tsx (222 lines)
+### skins/smallbiz/App.tsx (251 lines)
 Top-level state, URL sync, screen switch and footer.
-- `Screen` type L17: intro | round | result | report.
+- `Screen` type L18: intro | guess | round | result | report. `BeforeGuess` L21 (candidates, picked): B40, App state only, never sessionStorage or the URL; `start` sets it from `guessCandidates` unless `hasPlaytest`, `lockGuess` L122, `skipGuess` L127; the guess screen saves the year as `round` (L87) so a reload skips it; passed to ReportCard as `guess` only when picked. Line numbers below predate B40.
 - `Session` interface L19-25: pack, seed, game, `scripted` (playtest start, never counted in the device record).
 - `App` L27-222: state (packId, seed, session, screen, `deviceYear` L64, `playedHere` L68); `start` L95, `commit` L108, `advance` L117 (records the finished year in `stats.ts` on the step into the report, L120, so a resumed report never counts twice); render L157-200 with the four screens, footer L202.
 - URL params (parsed in `@skins/shared`, called from App):
@@ -312,7 +318,7 @@ Brand tokens in `:root` L39-89. Tokens: --brass, --brass-deep, --brass-text, --b
 
 ### skins/smallbiz/app.css (1809 lines)
 Imports theme.css (L1). Section comments:
-- L3 Base (includes the shared `summary` rule L52, the forced-colors focus note L71 and the in-flow "Go to Fix" skip link L108); L126 small-caps label; L139 Shell; L184 Cards and bits; L261 Buttons; L323 Intro; L458 Round head; L565 Round grid; L582 Event slip; L624 Chips; L666 Map; L815 Panel (phone bottom sheet L841, B23: fixed, 60vh, own scroll, covers the commit bar, `.round--sheet` pads the page); L1003 Picks strip; L1058 Commit bar; L1094 Reveal; L1222 Report (luck strip note L1289, B25 dice fold under the long run `.longrun + .dice` L1601, B26 insurer questions `.insurer__*` L1607, B39 looking back `.hindsight__*` L1660); L1757 Motion; L1789 Forced colours.
+- L3 Base (includes the shared `summary` rule L52, the forced-colors focus note L71 and the in-flow "Go to Fix" skip link L108); L126 small-caps label; L139 Shell; L184 Cards and bits; L261 Buttons; L323 Intro; L458 Guess (B40: `.guess`, `.guess-pick__*`); L562 Round head; L565 Round grid; L582 Event slip; L624 Chips; L666 Map; L815 Panel (phone bottom sheet L841, B23: fixed, 60vh, own scroll, covers the commit bar, `.round--sheet` pads the page); L1003 Picks strip; L1058 Commit bar; L1094 Reveal; L1222 Report (luck strip note L1289, B25 dice fold under the long run `.longrun + .dice` L1601, B26 insurer questions `.insurer__*` L1607, B39 looking back `.hindsight__*` L1765, B40 `.guess-again__*` after it); L1757 Motion; L1789 Forced colours.
 - `@media (min-width: 900px)`: L16, L145, L570, L833, L1083 (desktop two-column layouts).
 - `@media (min-width: 560px)`: L673 (map).
 - `@media (max-width: 899px)`: L841 (asset panel as a bottom sheet), L1136 (reveal order on phones).
@@ -338,7 +344,13 @@ Imports theme.css (L1). Section comments:
 ### skins/smallbiz/screens/ReportCard.tsx (392 lines)
 - `capitalise` imported from smallbiz copy (B30).
 - `samePicks` L34-42: compares two games' picks.
-- `ReportCard` L78-392: player style from `nearestInstinct` L82 (shown under the lead L241), coverage line from `coverage` L142 (B20, under the beat line L237), device record line L239 (B21, `device` prop), final ledger by quarter (break-ins only), insurer questions from `insurerYear` L92 (B26, section after the ledger L264: summary, closed fold of families with status in words, fine print), looking back from `hindsight` L97 (B39, section after the insurer card L281: Fix now summary, one-line explanation, closed fold of four labelled groups `HINDSIGHT_TIERS` L44 with each finding's status), cost ties L113-119, LuckStrip, ShareImage data, copy-link state, `DiceExplainer` fold under the long run L349 (B25), CTA mood L161 (panel above the replay buttons L357 after a rough year, else below L389), replay buttons.
+- `ReportCard` L78-392: player style from `nearestInstinct` L82 (shown under the lead L241), coverage line from `coverage` L142 (B20, under the beat line L237), device record line L239 (B21, `device` prop), final ledger by quarter (break-ins only), insurer questions from `insurerYear` L92 (B26, section after the ledger L264: summary, closed fold of families with status in words, fine print), looking back from `hindsight` L97 (B39, section after the insurer card: Fix now summary, one-line explanation, closed fold of four labelled groups `HINDSIGHT_TIERS` L47 with each finding's status), B40 guess again (optional `guess` prop; `section.guess-again` L340 right after the hindsight card: first pick, the four with `guessOutcomes` status lines, `GuessPicker` again, then a changed/stuck line and note in a `role=status` box that takes focus), cost ties L113-119, LuckStrip, ShareImage data, copy-link state, `DiceExplainer` fold under the long run L349 (B25), CTA mood L161 (panel above the replay buttons L357 after a rough year, else below L389), replay buttons.
+
+### skins/smallbiz/screens/Guess.tsx (42 lines)
+- `Guess` (B40): before quarter 1, h1 "Before you start: which fix matters most?", `GuessPicker` of the four candidates, Lock it in (disabled until a pick) and a Skip link-button.
+
+### skins/smallbiz/components/GuessPicker.tsx (54 lines)
+- `GuessPicker` (B40): native radio group in a fieldset (visually hidden legend), one row per problem with title, room and points, optional note line, `disabled` once locked. Used by Guess and ReportCard.
 
 ### skins/smallbiz/components/FindingCard.tsx (65 lines)
 - `findingTitle` L15: shared `headline ?? plainTitle` helper (used by Round, RoundResult, ReportCard).

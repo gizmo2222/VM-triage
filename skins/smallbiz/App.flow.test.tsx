@@ -47,6 +47,13 @@ const h1 = () => root.querySelector('h1')?.textContent ?? '';
 const onIntro = () => !!root.querySelector('.intro');
 const onRound = () => /\d+ of \d+/.test(root.querySelector('.round-head, main')?.textContent ?? '') && !!button(copy.round.commit(0));
 const onReport = () => !!button(copy.report.replaySame);
+const onGuess = () => !!root.querySelector('.guess');
+
+/** B40: Play opens the before-guess; tests that only want the round skip it. */
+async function skipGuess() {
+  expect(onGuess()).toBe(true);
+  await click(button(copy.guess.skip));
+}
 
 beforeEach(() => {
   window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }) as never;
@@ -98,6 +105,7 @@ describe('App flow', () => {
     expect(h1()).toBe(pack.meta.name);
 
     await click(button(copy.intro.start));
+    await skipGuess();
     expect(onIntro()).toBe(false);
     const q = new URLSearchParams(window.location.search);
     expect(q.get('b')).toBe('dental');
@@ -179,6 +187,7 @@ describe('App flow', () => {
     expect(root.textContent).toContain(other.meta.tagline);
 
     await click(button(copy.intro.start));
+    await skipGuess();
     expect(new URLSearchParams(window.location.search).get('b')).toBe(other.id);
     expect(root.textContent).toContain(`${other.meta.roundLabel} 1 of ${other.config.rounds}`);
   });
@@ -193,6 +202,7 @@ describe('App flow', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await click(button(copy.intro.start));
+    await skipGuess();
     expect(new URLSearchParams(window.location.search).get('s')).toBe('abc');
   });
 
@@ -239,11 +249,83 @@ describe('App flow', () => {
     expect(tagLink('https://x.test/p?a=1&utm_content=old', 'starter', 'dental')).toBe('https://x.test/p?a=1&utm_content=starter-dental&utm_source=whatfirst');
   });
 
+  describe('the before-guess (B40)', () => {
+    const radios = () => Array.from(root.querySelectorAll<HTMLInputElement>('.guess input[type="radio"]'));
+    async function skipQuarters() {
+      for (;;) {
+        await click(button(copy.round.commit(0)));
+        await click(button(copy.round.skipConfirm));
+        const finish = button(copy.reveal.finish);
+        if (finish) return click(finish);
+        await click(button(copy.reveal.next));
+      }
+    }
+
+    it('Play opens the guess; locking a pick goes to quarter 1 and the report asks again', async () => {
+      go('?b=dental&s=7');
+      await mount();
+      await click(button(copy.intro.start));
+      expect(onGuess()).toBe(true);
+      expect(h1()).toBe(copy.guess.heading);
+      expect(document.activeElement?.tagName).toBe('H1');
+      expect(radios()).toHaveLength(4);
+      expect(button(copy.guess.lock)!.disabled).toBe(true);
+      const pick = radios()[2]!;
+      await click(pick);
+      expect(pick.checked).toBe(true);
+      expect(button(copy.guess.lock)!.disabled).toBe(false);
+      await click(button(copy.guess.lock));
+      expect(onRound()).toBe(true);
+      expect(root.textContent).toContain(`${getPack('dental')!.meta.roundLabel} 1 of`);
+      // Kept in memory only: nothing about the guess in the saved year or the URL.
+      expect(sessionStorage.getItem('whatfirst:year') ?? '').not.toContain('guess');
+      expect(window.location.search).not.toContain(pick.value);
+
+      await skipQuarters();
+      expect(onReport()).toBe(true);
+      expect(root.querySelector('section.guess-again')).toBeTruthy();
+
+      // Replaying the same year asks again.
+      await click(button(copy.report.replaySame));
+      expect(onGuess()).toBe(true);
+    });
+
+    it('Skip goes straight to quarter 1 and leaves no card on the report', async () => {
+      go('?b=dental&s=7');
+      await mount();
+      await click(button(copy.intro.start));
+      await click(button(copy.guess.skip));
+      expect(onRound()).toBe(true);
+      await skipQuarters();
+      expect(onReport()).toBe(true);
+      expect(root.querySelector('section.guess-again')).toBeNull();
+    });
+
+    it('a playtest link never shows the guess', async () => {
+      go(`?b=dental&s=7&fix=q1:${getPack('dental')!.findings[0]!.id}`);
+      await mount();
+      expect(onGuess()).toBe(false);
+      expect(onRound()).toBe(true);
+    });
+
+    it('a reload on the guess resumes at quarter 1, not the guess', async () => {
+      go('?b=dental&s=7');
+      await mount();
+      await click(button(copy.intro.start));
+      expect(onGuess()).toBe(true);
+      await reload();
+      expect(onGuess()).toBe(false);
+      expect(onRound()).toBe(true);
+      expect(root.textContent).toContain(' 1 of ');
+    });
+  });
+
   describe('Reload keeps the year (B7)', () => {
     it('a reload on a result screen comes back to it, and Next carries on into quarter 2', async () => {
       go('?b=dental&s=7');
       await mount();
       await click(button(copy.intro.start));
+      await skipGuess();
       await click(button(copy.round.commit(0)));
       await click(button(copy.round.skipConfirm));
       await reload();
@@ -269,6 +351,7 @@ describe('App flow', () => {
       go('?b=dental&s=7');
       await mount();
       await click(button(copy.intro.start));
+      await skipGuess();
       go('?b=dental&s=8');
       await reload();
       expect(onIntro()).toBe(true);
@@ -276,6 +359,7 @@ describe('App flow', () => {
       go('?b=dental&s=7');
       await mount();
       await click(button(copy.intro.start));
+      await skipGuess();
       go('?b=dental&s=7&l=1000');
       await reload();
       expect(onIntro()).toBe(true);
@@ -313,6 +397,7 @@ describe('App flow', () => {
       await mount();
       expect(root.querySelector('.intro__played')).toBeNull();
       await click(button(copy.intro.start));
+      await skipGuess();
       await finishYear();
       expect(onReport()).toBe(true);
       expect(deviceText()).toBe(copy.report.deviceLine('first', 1, name, ''));
@@ -327,6 +412,7 @@ describe('App flow', () => {
 
       // The same year again with the same picks: counted, and it ties the best rather than beating it.
       await click(button(copy.report.replaySame));
+      await skipGuess();
       await finishYear();
       expect(loadStats().played).toBe(2);
       expect(deviceText()).toBe(copy.report.deviceLine('notBest', 2, name, dollars(cost)));
@@ -357,6 +443,7 @@ describe('App flow', () => {
         go('?b=dental&s=7');
         await mount();
         await click(button(copy.intro.start));
+        await skipGuess();
         await finishYear();
         expect(onReport()).toBe(true);
         expect(deviceText()).toBeUndefined();
