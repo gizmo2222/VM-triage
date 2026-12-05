@@ -10,3 +10,4 @@ coverage/
 !.env.example
 .claude/worktrees/
 .playwright-mcp/
+round-report.txt

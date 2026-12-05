@@ -2,7 +2,7 @@ import type { Incident } from '@engine/types';
 
 export const MONTH_MS = 650;
 export const BREAK_MS = 550;
-const LEAD_MS = 200;
+export const LEAD_MS = 200;
 
 export interface RevealHandlers {
   /** A month (0..2) starts. */
