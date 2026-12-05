@@ -201,7 +201,6 @@ export interface RoundRecord {
 
 export interface GameState {
   seed: number;
-  scenarioId: Id;
   /** 1-based. */
   round: number;
   phase: Phase;
@@ -249,8 +248,4 @@ export interface OutcomeSummary {
 export interface Scorecard {
   player: OutcomeSummary;
   strategies: Record<StrategyId, OutcomeSummary>;
-  /** 1 = beat every built-in strategy. Ties share rank. */
-  playerRank: number;
-  bestStrategy: StrategyId;
-  worstStrategy: StrategyId;
 }

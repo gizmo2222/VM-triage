@@ -248,9 +248,6 @@ describe('buildScorecard', () => {
     expect(Object.keys(card.strategies).sort()).toEqual([...STRATEGY_IDS].sort());
     expect(card.player).toEqual(summarize(g));
     expect(card.player.totalCost).toBe(card.strategies.blended.totalCost);
-    expect(card.playerRank).toBeGreaterThanOrEqual(1);
-    expect(card.playerRank).toBeLessThanOrEqual(STRATEGY_IDS.length + 1);
-    expect(card.strategies[card.bestStrategy].totalCost).toBeLessThanOrEqual(card.strategies[card.worstStrategy].totalCost);
   });
 });
 

@@ -12,17 +12,7 @@ export function buildScorecard(game: Game, scenario: Scenario): Scorecard {
   const player = summarize(game);
   const strategies = {} as Record<StrategyId, OutcomeSummary>;
   for (const id of STRATEGY_IDS) strategies[id] = runStrategy(scenario, game.state.seed, id);
-
-  let playerRank = 1;
-  let best: StrategyId = STRATEGY_IDS[0]!;
-  let worst: StrategyId = STRATEGY_IDS[0]!;
-  for (const id of STRATEGY_IDS) {
-    const c = strategies[id].totalCost;
-    if (c < player.totalCost) playerRank++;
-    if (c < strategies[best].totalCost) best = id;
-    if (c > strategies[worst].totalCost) worst = id;
-  }
-  return { player, strategies, playerRank, bestStrategy: best, worstStrategy: worst };
+  return { player, strategies };
 }
 
 export interface LongRunRow {
