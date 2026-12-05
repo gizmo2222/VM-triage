@@ -59,6 +59,10 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 
 Not carried over: `frame-ancestors` (flintscope.com already sends `frame-ancestors 'none'` and `X-Frame-Options: DENY`); the pro tie comparator and the unguarded pro `applyPlaytest` (fixed in phase 10); the four surviving mutants and two uncovered paths (equivalent or masked, overhaul-findings.md "Phase 3"); @types/node 26 (waits for CI to move past Node 22); CRLF files (index is LF).
 
+## Orchestrator hand-over (2026-12-04)
+
+Nick asked for every todo row to be completed, then a commit, push and deploy. The first orchestrator ran batches through B31 (862a301) and handed over at the context limit. A new orchestrator session runs `/backlog`: one `/backlog work` batch at a time until no todo rows remain. Then it checks main (`npm test`, `npm run typecheck`, `npm run build`, and a `BASE_PATH=/game/` build), looks in a browser at the rows not yet checked by eye (B5 share picture, B22 phone reveal, B26 insurer card, B28, B29-B31), and deploys. There is no deploy step in this repo: the FlintScope site repo builds `main`, so find how that repo is triggered before deploying. B17 stays parked (needs-decision); B15, B18, B19 and B37 are settled.
+
 ## How the L items split
 
 Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker-view replay is B47-B48.
