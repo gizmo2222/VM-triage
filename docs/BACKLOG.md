@@ -42,10 +42,10 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B32 | Share the alias block between vite.config.ts, vitest.config.ts and tsconfig.json without pulling the CSP plugin into tests | findings phase 5 risky | S | 1 | done 2026-12-05 |
 | B33 | vite.config.ts imports `./build/csp` without an extension; add it and confirm the FlintScope build still works | findings phase 6 config | S | 1 | done 2026-12-05 |
 | B34 | CI hardening: `npm ci --ignore-scripts`, a Dependabot config for github-actions, actions v5 to v7 (keep SHA pins and build/ci.test.ts) | state Deferred, balance and tests | S | 1 | done 2026-12-05 |
-| B35 | Playtest review of the longest rounds with `?fix=` and `?auto=` links; write what drags into docs | research #24 | S | 1 | todo |
-| B36 | Pro `cheapestFirst` leaves 3-4 points unused a sprint (greedy `pickUnderCapacity` stalls) | state Deferred; findings phase 7 | S | 1 | todo |
+| B35 | Playtest review of the longest rounds with `?fix=` and `?auto=` links; write what drags into docs | research #24 | S | 1 | done 2026-12-05 |
+| B36 | Pro `cheapestFirst` leaves 3-4 points unused a sprint (greedy `pickUnderCapacity` stalls) | state Deferred; findings phase 7 | S | 1 | done 2026-12-05 |
 | B37 | `debug=1` works in production builds (skins/shared/playtest.ts) | state Deferred; findings phase 4 | S | 1 | won't do (Nick, 2026-12-04): keep `debug=1`; it shows only the player's own odds |
-| B38 | Drop whichever of `playerRank`, `bestStrategy`, `worstStrategy`, `GameState.scenarioId` are still unread after B8; keep the engine barrel as is (Nick, 2026-12-04) | findings phase 5 risky | S | 1 | todo |
+| B38 | Drop whichever of `playerRank`, `bestStrategy`, `worstStrategy`, `GameState.scenarioId` are still unread after B8; keep the engine barrel as is (Nick, 2026-12-04) | findings phase 5 risky | S | 1 | done 2026-12-05 |
 | B39 | Hindsight labels on the report: Fix now / Soon / Watch / Leave, no SSVC names | research #18 | M | 1 | todo |
 | B40 | Before-and-after guess: "Which fix matters most?" before quarter 1 and again on the report | research #19 | M | 1 | todo |
 | B41 | Font weight trim (four Plex files) and metric-matched fallbacks to cut layout shift | findings phase 6 deferred | M | 1 | todo |
@@ -56,6 +56,7 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B46 | preact 11, step 2: screenshot pass of both skins at 375, 768, 1280 px plus axe, forced colours and motion-on; fix what moved; then merge B45 and B46 together | findings phase 5 risky | M | 1 | todo |
 | B47 | Attacker-view replay, step 1: design note in this file and engine data (which break-ins, in what order, from truth the engine holds), with tests | research #21 | M | 1 | todo |
 | B48 | Attacker-view replay, step 2: optional screen after the report behind a button, copy in `content/`, jargon test passing | research #21 | M | 1 | todo |
+| B49 | Break-in "Why:" line drops "open to the internet" for findings tagged `physical` (dental `pay-paper-slips` read "Card slips in an unlocked drawer. Why: open to the internet"); `breakInReasons` in content/copy/smallbiz.ts plus a copy test | B35 playtest | S | 1 | todo |
 
 Not carried over: `frame-ancestors` (flintscope.com already sends `frame-ancestors 'none'` and `X-Frame-Options: DENY`); the pro tie comparator and the unguarded pro `applyPlaytest` (fixed in phase 10); the four surviving mutants and two uncovered paths (equivalent or masked, overhaul-findings.md "Phase 3"); @types/node 26 (waits for CI to move past Node 22); CRLF files (index is LF).
 
@@ -160,3 +161,12 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B34, 2026-12-05** (1bd17bc). ci.yml runs `npm ci --ignore-scripts` (the lockfile has no install scripts), checkout v7.0.1 with `persist-credentials: false`, setup-node v7.2.0, both still SHA-pinned.
   New .github/dependabot.yml opens weekly github-actions updates; build/ci.test.ts checks the flag, the credentials line and the Dependabot entry.
   Dependabot runs started on push; its PRs must keep the `# vN` comment that ci.test.ts requires. Suite 46 files, 531 tests.
+- **B38, 2026-12-05** (2d5cdf1). `Scorecard.playerRank`, `bestStrategy`, `worstStrategy` and `GameState.scenarioId` are gone; no skin read them. The engine barrel is unchanged.
+  scorecard.test.ts now checks the replay beside the player (same picks, same cost) and that an unfinished game is refused.
+  Pro and small-business skins needed no change.
+- **B36, 2026-12-05** (491e068). cheapestFirst now fills with `topUp` (engine/strategies.ts, exported): after the greedy fill it swaps picks, last first, for the unpicked finding that uses most of the leftover. Same number of fixes, more points spent.
+  `Strategy.fill` is optional (types.ts) and `autoPick` uses it, defaulting to `pickUnderCapacity`; only cheapestFirst sets it. Pro cheapestFirst leaves 1.1-1.5 points a game, down from 3.3-4.2; small business 0.1-0.3 down to about 0.
+  Balance gate and seed-pinned tests pass unchanged. cheapestFirst's picks (the "Cheapest" chip, its report bar) can differ slightly from before on the same seed.
+- **B35, 2026-12-05** (f8c2ad8). docs/playtest-2026-12.md: quarter 1 is the longest decision (30 cards behind 9 rooms, all affordable, no event); the worst reveal is about 7 s (8 break-ins) and skippable; mean reveal about 3 s.
+  `ROUND_REPORT=1` with skins/smallbiz/rounds.report.test.ts writes round-report.txt (git-ignored); command in CLAUDE.md. `LEAD_MS` in reveal.ts is exported for it.
+  Found B49 (physical findings called open to the internet). A first-quarter nudge is written up as an idea only; it steers play, so it needs Nick before it becomes a row.
