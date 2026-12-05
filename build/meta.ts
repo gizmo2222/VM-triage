@@ -1,5 +1,5 @@
 import type { HtmlTagDescriptor, Plugin } from 'vite';
-import { pageMeta } from '../content/copy/meta';
+import { pageMeta } from '../content/copy/meta.ts';
 
 /** Where the FlintScope site serves the game. Override with SITE_ORIGIN. */
 export const DEFAULT_ORIGIN = 'https://flintscope.com';

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
-import { aliases } from './build/aliases';
+import { aliases } from './build/aliases.ts';
 
 // Tests share the alias block but not vite.config.ts itself, which adds the build-only
 // CSP and meta plugins and the page inputs.

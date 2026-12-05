@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { resolve } from 'node:path';
-import { cspPlugin } from './build/csp';
-import { metaPlugin } from './build/meta';
-import { aliases } from './build/aliases';
+import { cspPlugin } from './build/csp.ts';
+import { metaPlugin } from './build/meta.ts';
+import { aliases } from './build/aliases.ts';
 
 // BASE_PATH is set by the FlintScope site deploy to "/game/".
 // Locally it defaults to "/" so `npm run dev` works without config.
