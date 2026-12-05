@@ -1,0 +1,8 @@
+# Weekly pull requests that move the SHA-pinned actions in .github/workflows
+# to new releases (build/ci.test.ts checks every pin keeps its version comment).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
