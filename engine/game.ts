@@ -116,7 +116,13 @@ function computeCapacity(s: Scenario, modifiers: readonly ActiveModifier[], emer
   return Math.max(TUNING.minCapacity, cap);
 }
 
-function applyImmediate(state: GameState, effect: EventEffect): GameState {
+/**
+ * Apply one event effect's permanent part (new asset and findings, known-exploited
+ * flag, exposure change) to a state. Durational effects return the state unchanged;
+ * beginRound keeps them as modifiers. Exported for `hindsight`, which replays a
+ * year's draws over every finding.
+ */
+export function applyImmediate(state: GameState, effect: EventEffect): GameState {
   switch (effect.kind) {
     case 'addAsset': {
       if (state.assets.some((a) => a.id === effect.asset.id)) return state;

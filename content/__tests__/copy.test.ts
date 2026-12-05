@@ -533,3 +533,45 @@ describe('smallbiz dice explainer (B25)', () => {
     }
   });
 });
+
+describe('smallbiz hindsight labels (B39)', () => {
+  const h = copy.report.hindsight;
+
+  it('labels the four tiers in plain words', () => {
+    expect([h.labels[3], h.labels[2], h.labels[1], h.labels[0]]).toEqual(['Fix now', 'Soon', 'Watch', 'Leave']);
+  });
+
+  it('writes the summary for none, one and many, with the first-quarter clause', () => {
+    expect(h.summary(6, 4, 2)).toBe('A simple rule would have called 6 problems Fix now. You fixed 4 of them, 2 in your first quarter.');
+    expect(h.summary(6, 4, 0)).toBe('A simple rule would have called 6 problems Fix now. You fixed 4 of them.');
+    expect(h.summary(6, 6, 6)).toBe('A simple rule would have called 6 problems Fix now. You fixed all of them, all in your first quarter.');
+    expect(h.summary(6, 1, 1)).toBe('A simple rule would have called 6 problems Fix now. You fixed 1 of them, in your first quarter.');
+    expect(h.summary(3, 0, 0)).toBe('A simple rule would have called 3 problems Fix now. You fixed none of them.');
+    expect(h.summary(1, 1, 1)).toBe('A simple rule would have called 1 problem Fix now. You fixed it, in your first quarter.');
+    expect(h.summary(1, 1, 0)).toBe('A simple rule would have called 1 problem Fix now. You fixed it.');
+    expect(h.summary(1, 0, 0)).toBe('A simple rule would have called 1 problem Fix now. You did not fix it.');
+    expect(h.summary(0, 0, 0)).toBe('A simple rule would have called none of your problems Fix now.');
+  });
+
+  it('gives each problem a status, a break-in first', () => {
+    expect(h.status(2, false)).toBe('fixed in your 2nd quarter');
+    expect(h.status(undefined, false)).toBe('left open');
+    expect(h.status(undefined, true)).toBe('broken into');
+    expect(h.count(1)).toBe('1 problem');
+    expect(h.count(3)).toBe('3 problems');
+  });
+
+  it('never names the decision tree or its verdicts, and stays plain', () => {
+    const all = [
+      h.heading, h.explain, h.toggle, ...Object.values(h.labels),
+      h.summary(6, 4, 2), h.summary(1, 0, 0), h.summary(0, 0, 0),
+      h.status(1, false), h.status(undefined, false), h.status(undefined, true),
+    ];
+    for (const s of all) {
+      expect(s, s).not.toMatch(JARGON);
+      expect(s, s).not.toMatch(/\b(Act|Attend|Track)\b/);
+      expect(bad(s), s).toBe(false);
+      expect(s, s).not.toMatch(/exploit|%|odds/i);
+    }
+  });
+});

@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { autoPick, buildScorecard, commitFixes, coverage, createGame, nextRound } from '@engine/index';
+import { autoPick, buildScorecard, commitFixes, coverage, createGame, hindsight, nextRound } from '@engine/index';
+import { JARGON } from '@content/__tests__/jargon';
 import type { Game } from '@engine/types';
 import { dental } from '@content/scenarios/dental';
 import { copy } from '@content/copy/smallbiz';
@@ -164,5 +165,40 @@ describe('ReportCard insurer questions (B26)', () => {
       rows.map((r) => copy.report.insurer.status(r.fixed, r.total)),
     );
     expect(section.querySelector('.insurer__fine')!.textContent).toBe(copy.report.insurer.finePrint);
+  });
+});
+
+describe('ReportCard looking back (B39)', () => {
+  it('follows the insurer card with the summary and four labelled groups in a closed fold', () => {
+    const game = finished(7);
+    mount(game);
+    const section = root.querySelector('section.hindsight')!;
+    expect(section).not.toBeNull();
+    expect(section.previousElementSibling!.classList.contains('insurer')).toBe(true);
+    expect(section.querySelector('h2')!.textContent).toBe(copy.report.hindsight.heading);
+    const items = hindsight(dental, game);
+    const fixNow = items.filter((i) => i.tier === 3);
+    const fixed = fixNow.filter((i) => i.fixedRound !== undefined);
+    const first = fixed.filter((i) => i.fixedRound === 1).length;
+    expect(fixNow.length).toBeGreaterThan(0);
+    expect(section.querySelector('.hindsight__summary')!.textContent).toBe(
+      copy.report.hindsight.summary(fixNow.length, fixed.length, first),
+    );
+    expect(section.querySelector('.hindsight__explain')!.textContent).toBe(copy.report.hindsight.explain);
+    const fold = section.querySelector('details')!;
+    expect(fold.open).toBe(false);
+    const labels = [...section.querySelectorAll('.hindsight__tier')].map((n) => n.textContent);
+    expect(labels).toEqual(['Fix now', 'Soon', 'Watch', 'Leave']);
+    const rows = [...section.querySelectorAll('.hindsight__row')];
+    expect(rows).toHaveLength(items.length);
+    const groups = [3, 2, 1, 0].flatMap((t) => items.filter((i) => i.tier === t));
+    expect(rows.map((li) => li.querySelector('.hindsight__name')!.textContent)).toEqual(
+      groups.map((i) => i.finding.headline ?? i.finding.plainTitle),
+    );
+    expect(rows.map((li) => li.querySelector('.hindsight__status')!.textContent)).toEqual(
+      groups.map((i) => copy.report.hindsight.status(i.fixedRound, i.brokenInto)),
+    );
+    expect(section.textContent).not.toMatch(JARGON);
+    expect(section.textContent).not.toMatch(/\b(Act|Attend|Track)\b|%/);
   });
 });
