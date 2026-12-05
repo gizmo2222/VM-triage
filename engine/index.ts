@@ -37,6 +37,8 @@ export { buildScorecard, coverage, longRun, longRunOrder, replayGrade, replayLuc
 export type { Coverage, LongRunRow, ReplayGrade, ReplayLuck } from './scorecard';
 export { nearestInstinct } from './style';
 export { hindsight } from './hindsight';
+export { GUESS_STRATEGIES, guessCandidates, guessOutcomes } from './guess';
+export type { GuessOutcome } from './guess';
 export type { HindsightItem, HindsightTier } from './hindsight';
 export type { NearestInstinct } from './style';
 export type { CreateOptions } from './game';

@@ -455,6 +455,110 @@ ol {
   color: var(--ink);
 }
 
+/* ---- Guess (B40: before quarter 1, and asked again on the report) ------- */
+.guess {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.guess h1 {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+  margin-bottom: var(--space-3);
+}
+.guess__lead {
+  margin: 0 0 var(--space-4);
+}
+.guess__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.guess__skip {
+  appearance: none;
+  font: inherit;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+}
+.guess-pick {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.guess-pick__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.guess-pick__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+/* Chosen: a thicker ink border and the native filled dot, not colour alone. */
+.guess-pick__item--on {
+  border: 2px solid var(--ink);
+  padding: calc(var(--space-3) - 1px);
+  background: var(--brass-soft);
+}
+.guess-pick__radio {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.guess-pick__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  cursor: pointer;
+}
+/* The whole row is the target: the label stretches over it. */
+.guess-pick__label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.guess-pick__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.guess-pick__meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+.guess-pick__note {
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.guess-pick:disabled .guess-pick__radio,
+.guess-pick:disabled .guess-pick__label {
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .guess-pick__item--on {
+    border-color: Highlight;
+  }
+}
+
 /* ---- Round head ---------------------------------------------------------- */
 .round-head {
   display: flex;
@@ -1730,6 +1834,28 @@ button.tile.tile--active:hover {
   .hindsight__group {
     border-left-color: CanvasText;
   }
+}
+
+.guess-again__before {
+  font-weight: 600;
+}
+.guess-again__ask {
+  margin-bottom: var(--space-3);
+}
+.guess-again__lock {
+  margin-top: var(--space-3);
+}
+.guess-again__verdict:not(:empty) {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--ink);
+}
+.guess-again__line {
+  font-weight: 600;
+  margin: 0 0 var(--space-1);
+}
+.guess-again__note {
+  margin: 0;
 }
 
 .lesson {

@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { autoPick, buildScorecard, commitFixes, coverage, createGame, hindsight, nextRound } from '@engine/index';
+import { autoPick, buildScorecard, commitFixes, coverage, createGame, guessCandidates, guessOutcomes, hindsight, nextRound } from '@engine/index';
 import { JARGON } from '@content/__tests__/jargon';
-import type { Game } from '@engine/types';
+import type { Game, Id } from '@engine/types';
 import { dental } from '@content/scenarios/dental';
 import { copy } from '@content/copy/smallbiz';
 import { insurerYear } from '@content/insurer';
@@ -22,10 +22,18 @@ function finished(seed: number): Game {
 const noop = () => {};
 let root: HTMLDivElement;
 
-function mount(game: Game) {
+function mount(game: Game, guess?: { candidates: Id[]; picked: Id }) {
   act(() => {
     render(
-      <ReportCard game={game} pack={dental} scorecard={buildScorecard(game, dental)} onReplaySame={noop} onReplayNew={noop} onReplayOther={noop} />,
+      <ReportCard
+        game={game}
+        pack={dental}
+        scorecard={buildScorecard(game, dental)}
+        onReplaySame={noop}
+        onReplayNew={noop}
+        onReplayOther={noop}
+        guess={guess}
+      />,
       root,
     );
   });
@@ -200,5 +208,60 @@ describe('ReportCard looking back (B39)', () => {
     );
     expect(section.textContent).not.toMatch(JARGON);
     expect(section.textContent).not.toMatch(/\b(Act|Attend|Track)\b|%/);
+  });
+});
+describe('ReportCard guess again (B40)', () => {
+  const game = finished(7);
+  const candidates = guessCandidates(createGame(dental, 7));
+  const titleOf = (id: Id) => {
+    const f = dental.findings.find((x) => x.id === id)!;
+    return f.headline ?? f.plainTitle;
+  };
+  const card = () => root.querySelector('section.guess-again');
+  const radios = () => [...root.querySelectorAll<HTMLInputElement>('section.guess-again input[type="radio"]')];
+  const lock = () => [...card()!.querySelectorAll('button')].find((b) => b.textContent === copy.guess.lock);
+  function choose(i: number) {
+    act(() => radios()[i]!.click());
+    act(() => lock()!.click());
+  }
+
+  it('shows no card without a before-guess', () => {
+    mount(game);
+    expect(card()).toBeNull();
+  });
+
+  it('follows the hindsight card, names the first pick and says what happened to each of the four', () => {
+    mount(game, { candidates, picked: candidates[1]! });
+    const section = card()!;
+    expect(section.previousElementSibling!.classList.contains('hindsight')).toBe(true);
+    expect(section.querySelector('h2')!.textContent).toBe(copy.report.guessAgain.heading);
+    expect(section.querySelector('.guess-again__before')!.textContent).toBe(copy.report.guessAgain.before(titleOf(candidates[1]!)));
+    expect([...section.querySelectorAll('.guess-pick__title')].map((n) => n.textContent)).toEqual(candidates.map(titleOf));
+    expect([...section.querySelectorAll('.guess-pick__note')].map((n) => n.textContent)).toEqual(
+      guessOutcomes(game, candidates).map((o) => copy.report.guessAgain.status(o.fixedRound, o.brokenRound)),
+    );
+    expect(radios().some((r) => r.checked)).toBe(false);
+    expect(lock()!.disabled).toBe(true);
+    expect(section.querySelector('.guess-again__line')).toBeNull();
+    expect(section.textContent).not.toMatch(JARGON);
+  });
+
+  it('after the second pick says the player changed their mind, with the honest note', () => {
+    mount(game, { candidates, picked: candidates[0]! });
+    choose(3);
+    const section = card()!;
+    expect(section.querySelector('.guess-again__line')!.textContent).toBe(
+      copy.report.guessAgain.changed(titleOf(candidates[0]!), titleOf(candidates[3]!)),
+    );
+    expect(section.querySelector('.guess-again__note')!.textContent).toBe(copy.report.guessAgain.note);
+    expect(lock()).toBeUndefined();
+    expect(section.querySelector('fieldset')!.disabled).toBe(true);
+    expect(document.activeElement).toBe(section.querySelector('.guess-again__line'));
+  });
+
+  it('says the player stuck with it when the second pick matches the first', () => {
+    mount(game, { candidates, picked: candidates[2]! });
+    choose(2);
+    expect(card()!.querySelector('.guess-again__line')!.textContent).toBe(copy.report.guessAgain.stuck(titleOf(candidates[2]!)));
   });
 });

@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { Game, Scorecard, StrategyId } from '@engine/types';
-import { allFindings, coverage, hindsight, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Game, Id, Scorecard, StrategyId } from '@engine/types';
+import { allFindings, coverage, guessOutcomes, hindsight, longRun, longRunOrder, nearestInstinct, replayLuck } from '@engine/index';
 import type { HindsightTier } from '@engine/index';
 import type { ScenarioPack } from '@content/types';
 import { insurerYear } from '@content/insurer';
 import { SMALLBIZ_STRATEGY_IDS as STRATEGY_IDS, capitalise, copy, strategyNamesFor, styleFor } from '@content/copy/smallbiz';
 import { findingTitle } from '../components/FindingCard';
 import { Icon } from '../components/Icon';
+import { GuessPicker } from '../components/GuessPicker';
 import { count, days, dollars } from '@skins/shared/format';
 import { buildUrl } from '@skins/shared/seed';
 import { useCopy } from '@skins/shared/clipboard';
@@ -27,6 +28,8 @@ interface Props {
   onReplayOther: () => void;
   /** B21: this year against the record on this device. Absent for playtests or when storage is blocked. */
   device?: DeviceYear;
+  /** B40: the guess made before quarter 1, if the player made one. No guess, no card. */
+  guess?: { candidates: readonly Id[]; picked: Id };
 }
 
 /** True when two pick lists match quarter for quarter, ignoring order within a quarter. */
@@ -76,7 +79,7 @@ function useLongRun(pack: ScenarioPack, years: number) {
   return done?.key === key ? done.lr : longRunCache.get(key);
 }
 
-export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, onReplayOther, device }: Props) {
+export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, onReplayOther, device, guess }: Props) {
   // No grade. The year the player watched comes first; then how lucky its dice were.
   const luck = useMemo(() => replayLuck(pack, game, 100), [pack, game]);
   // Player style (B5): the order the player's picks were closest to, quarter by quarter.
@@ -98,6 +101,26 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
   const fixNow = looking.filter((i) => i.tier === 3);
   const fixNowFixed = fixNow.filter((i) => i.fixedRound !== undefined);
   const fixNowFirst = fixNowFixed.filter((i) => i.fixedRound === 1).length;
+  // B40: the before-guess asked again, now the year is known.
+  const [againPick, setAgainPick] = useState<Id | undefined>(undefined);
+  const [againLocked, setAgainLocked] = useState<Id | undefined>(undefined);
+  const verdictRef = useRef<HTMLParagraphElement>(null);
+  // The Lock button goes away once used; hand focus to the verdict so it is not lost.
+  useEffect(() => {
+    if (againLocked !== undefined) verdictRef.current?.focus();
+  }, [againLocked]);
+  const guessFindings = guess ? guess.candidates.map((id) => findingById.get(id)).filter((f) => f !== undefined) : [];
+  const guessNotes = useMemo(
+    () =>
+      new Map(
+        guess ? guessOutcomes(game, guess.candidates).map((o) => [o.id, copy.report.guessAgain.status(o.fixedRound, o.brokenRound)]) : [],
+      ),
+    [game, guess],
+  );
+  const titleOf = (id: Id) => {
+    const f = findingById.get(id);
+    return f ? findingTitle(f) : id;
+  };
 
   type Row = { id: StrategyId | 'you'; name: string; sub?: string; cost: number; incidents: number };
   const rows: Row[] = [
@@ -312,6 +335,45 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
           })}
         </details>
       </section>
+
+      {guess && guessFindings.length > 0 && (
+        <section class="card guess-again" aria-labelledby="guess-again-title">
+          <h2 id="guess-again-title">{copy.report.guessAgain.heading}</h2>
+          <p class="guess-again__before">{copy.report.guessAgain.before(titleOf(guess.picked))}</p>
+          <p class="guess-again__ask small muted">{copy.report.guessAgain.ask}</p>
+          <GuessPicker
+            name="guess-after"
+            findings={guessFindings}
+            assets={game.state.assets}
+            value={againLocked ?? againPick}
+            onChange={setAgainPick}
+            notes={guessNotes}
+            disabled={againLocked !== undefined}
+          />
+          {againLocked === undefined && (
+            <button
+              type="button"
+              class="btn btn--primary guess-again__lock"
+              disabled={againPick === undefined}
+              onClick={() => againPick !== undefined && setAgainLocked(againPick)}
+            >
+              {copy.guess.lock}
+            </button>
+          )}
+          <div class="guess-again__verdict" role="status">
+            {againLocked !== undefined && (
+              <>
+                <p class="guess-again__line" ref={verdictRef} tabIndex={-1}>
+                  {againLocked === guess.picked
+                    ? copy.report.guessAgain.stuck(titleOf(guess.picked))
+                    : copy.report.guessAgain.changed(titleOf(guess.picked), titleOf(againLocked))}
+                </p>
+                <p class="guess-again__note small muted">{copy.report.guessAgain.note}</p>
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
       <section class="card" aria-labelledby="compare-title">
         <h2 id="compare-title">{copy.report.compareHeading}</h2>

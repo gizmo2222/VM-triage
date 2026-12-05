@@ -575,3 +575,35 @@ describe('smallbiz hindsight labels (B39)', () => {
     }
   });
 });
+
+describe('smallbiz before-and-after guess (B40)', () => {
+  const g = copy.guess;
+  const a = copy.report.guessAgain;
+
+  it('asks before quarter 1 in plain words, with a room-and-points line per option', () => {
+    expect(g.heading).toBe('Before you start: which fix matters most?');
+    expect(g.meta('Front desk', 1)).toBe('Front desk · 1\u00a0pt');
+    expect(g.meta('Front desk', 3)).toBe('Front desk · 3\u00a0pts');
+    expect([g.lock, g.skip]).toEqual(['Lock it in', 'Skip']);
+  });
+
+  it('says what the year did to each problem: a break-in outranks a fix', () => {
+    expect(a.status(undefined, 2)).toBe('broken into in your 2nd quarter');
+    expect(a.status(1, 3)).toBe('broken into in your 3rd quarter');
+    expect(a.status(4, undefined)).toBe('fixed in your 4th quarter');
+    expect(a.status(undefined, undefined)).toBe('left open and never hit');
+  });
+
+  it('names the first pick, then the change of mind or the stick', () => {
+    expect(a.before('The door')).toBe('Before the year you picked The door.');
+    expect(a.changed('The door', 'The window')).toBe('You changed your mind: The door, then The window.');
+    expect(a.stuck('The door')).toBe('You stuck with The door.');
+    expect(a.note).toMatch(/no right answer/);
+  });
+
+  it('carries no jargon and never mentions odds', () => {
+    const all = [g.heading, g.lead, g.legend, g.lock, g.skip, g.meta('Room', 2), a.heading, a.ask, a.note, a.status(undefined, 1)].join(' ');
+    expect(all).not.toMatch(JARGON);
+    expect(all).not.toMatch(/%|odds|chance|exploit/i);
+  });
+});

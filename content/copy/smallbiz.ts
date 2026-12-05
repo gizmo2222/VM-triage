@@ -101,6 +101,20 @@ export const copy = {
     friendSays: (lost: string) => `Your friend says they lost ${lost}.`,
   },
 
+  /**
+   * B40: the before-guess, between Play and the first quarter. A personal "did you change
+   * your mind" moment, not a test: no answer is marked right, and the dice are never hinted.
+   */
+  guess: {
+    heading: 'Before you start: which fix matters most?',
+    lead: 'Four of your problems. Pick the one you would fix first if you could fix only one. You will see it again at the end.',
+    legend: 'Which fix matters most?',
+    /** One option: the room it is in and what it costs. The points never wrap apart (no-break space). */
+    meta: (room: string, points: number) => `${room} · ${points === 1 ? '1\u00a0pt' : `${points}\u00a0pts`}`,
+    lock: 'Lock it in',
+    skip: 'Skip',
+  },
+
   round: {
     title: (n: number, total: number, label: string) => `${label} ${n} of ${total}`,
     cash: 'Cash on hand',
@@ -345,6 +359,22 @@ export const copy = {
       /** One problem's year: a break-in outranks everything, then the quarter it was fixed. */
       status: (fixedRound: number | undefined, brokenInto: boolean): string =>
         brokenInto ? 'broken into' : fixedRound !== undefined ? `fixed in your ${ordinal(fixedRound)} quarter` : 'left open',
+    },
+    /** B40: the before-guess asked again, only when the player made one before quarter 1. */
+    guessAgain: {
+      heading: 'Which fix matters most, now?',
+      before: (title: string) => `Before the year you picked ${title}.`,
+      /** What the year did to one of the four: a break-in outranks a fix. */
+      status: (fixedRound: number | undefined, brokenRound: number | undefined): string =>
+        brokenRound !== undefined
+          ? `broken into in your ${ordinal(brokenRound)} quarter`
+          : fixedRound !== undefined
+            ? `fixed in your ${ordinal(fixedRound)} quarter`
+            : 'left open and never hit',
+      ask: 'Knowing how the year went, which would you pick now?',
+      changed: (first: string, second: string) => `You changed your mind: ${first}, then ${second}.`,
+      stuck: (title: string) => `You stuck with ${title}.`,
+      note: "There is no right answer here, only what this year's dice did. Another year would roll them differently.",
     },
     compareHeading: 'Same problems. Same luck. Different order.',
     compareHint: 'How the year would have gone with each order. Shorter bar is better.',

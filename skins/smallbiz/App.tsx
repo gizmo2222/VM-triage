@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Game, Id } from '@engine/types';
-import { buildScorecard, commitFixes, createGame, nextRound, summarize } from '@engine/index';
+import { buildScorecard, commitFixes, createGame, guessCandidates, nextRound, summarize } from '@engine/index';
 import { allPacks, defaultPackId, getPack } from '@content/index';
 import type { ScenarioPack } from '@content/types';
 import { copy } from '@content/copy/smallbiz';
@@ -8,13 +8,20 @@ import { randomSeed, readUrl, writeUrl } from '@skins/shared/seed';
 import { applyPlaytest, hasPlaytest, readPlaytest } from '@skins/shared/playtest';
 import { footer, tagLink } from './config';
 import { Intro } from './screens/Intro';
+import { Guess } from './screens/Guess';
 import { Round } from './screens/Round';
 import { RoundResult } from './screens/RoundResult';
 import { ReportCard } from './screens/ReportCard';
 import { clearYear, loadYear, replayYear, saveYear, yearOf } from './resume';
 import { type DeviceYear, loadStats, recordFinishedYear, standingOf } from './stats';
 
-type Screen = 'intro' | 'round' | 'result' | 'report';
+type Screen = 'intro' | 'guess' | 'round' | 'result' | 'report';
+
+/** B40: the before-guess. In memory only: never in sessionStorage or the URL. */
+interface BeforeGuess {
+  candidates: Id[];
+  picked?: Id;
+}
 
 interface Session {
   pack: ScenarioPack;
@@ -66,6 +73,7 @@ export function App() {
     resumed?.screen === 'report' ? standingOf(loadStats(), resumed.session.pack.id) : undefined,
   );
   const playedHere = useMemo(() => (screen === 'intro' ? loadStats().played : 0), [screen]);
+  const [guess, setGuess] = useState<BeforeGuess | undefined>(undefined);
 
   // Keep the URL shareable at all times.
   useEffect(() => {
@@ -73,8 +81,10 @@ export function App() {
   }, [packId, seed]);
 
   // Save the year after every step; back on the intro there is nothing to resume.
+  // The guess screen saves as the round, so a reload goes straight to quarter 1 (B40).
   useEffect(() => {
-    if (session && screen !== 'intro') saveYear(yearOf(session.pack.id, session.seed, session.game, screen));
+    if (session && screen !== 'intro')
+      saveYear(yearOf(session.pack.id, session.seed, session.game, screen === 'guess' ? 'round' : screen));
     else clearYear();
   }, [session, screen]);
 
@@ -98,12 +108,26 @@ export function App() {
       if (!pack || !pack.ready) return;
       setPackId(nextPackId);
       setSeed(nextSeed);
-      setSession({ pack, seed: nextSeed, game: createGame(pack, nextSeed) });
+      const game = createGame(pack, nextSeed);
+      setSession({ pack, seed: nextSeed, game });
       setDeviceYear(undefined);
-      setScreen('round');
+      // B40: ask the before-guess every fresh year, but never on a playtest link.
+      const candidates = hasPlaytest(playtest) ? [] : guessCandidates(game);
+      setGuess(candidates.length > 0 ? { candidates } : undefined);
+      setScreen(candidates.length > 0 ? 'guess' : 'round');
     },
-    [],
+    [playtest],
   );
+
+  const lockGuess = useCallback((id: Id) => {
+    setGuess((g) => (g ? { ...g, picked: id } : g));
+    setScreen('round');
+  }, []);
+
+  const skipGuess = useCallback(() => {
+    setGuess(undefined);
+    setScreen('round');
+  }, []);
 
   const commit = useCallback(
     (ids: Id[]) => {
@@ -132,6 +156,7 @@ export function App() {
 
   const backToIntro = useCallback(() => {
     setSession(null);
+    setGuess(undefined);
     setDeviceYear(undefined);
     setScreen('intro');
   }, []);
@@ -167,6 +192,9 @@ export function App() {
               onStart={start}
             />
           )}
+          {screen === 'guess' && session && guess && (
+            <Guess game={session.game} candidates={guess.candidates} onLock={lockGuess} onSkip={skipGuess} />
+          )}
           {screen === 'round' && session && (
             <Round
               key={session.game.state.round}
@@ -192,6 +220,7 @@ export function App() {
               pack={session.pack}
               scorecard={scorecard}
               device={deviceYear}
+              guess={guess?.picked !== undefined ? { candidates: guess.candidates, picked: guess.picked } : undefined}
               onReplaySame={() => start(session.pack.id, session.seed)}
               onReplayNew={() => start(session.pack.id, randomSeed())}
               onReplayOther={backToIntro}
