@@ -142,6 +142,8 @@ export type Ranker = (findings: readonly Finding[], assets: readonly Asset[], ct
 export interface Strategy {
   id: StrategyId;
   rank: Ranker;
+  /** How the ranked list becomes this round's picks. Defaults to `pickUnderCapacity`. */
+  fill?: (ranked: readonly Finding[], capacity: number) => Id[];
 }
 
 // ---- Hidden ground truth -------------------------------------------------

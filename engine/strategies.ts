@@ -124,7 +124,7 @@ export const STRATEGIES: Record<StrategyId, Strategy> = {
   threatFirst: { id: 'threatFirst', rank: threatFirst },
   assetFirst: { id: 'assetFirst', rank: assetFirst },
   complianceFirst: { id: 'complianceFirst', rank: complianceFirst },
-  cheapestFirst: { id: 'cheapestFirst', rank: cheapestFirst },
+  cheapestFirst: { id: 'cheapestFirst', rank: cheapestFirst, fill: (ranked, capacity) => topUp(ranked, capacity, pickUnderCapacity(ranked, capacity)) },
   likelihoodFirst: { id: 'likelihoodFirst', rank: likelihoodFirst },
   ssvc: { id: 'ssvc', rank: ssvc },
   blended: { id: 'blended', rank: blended },
@@ -151,4 +151,34 @@ export function pickUnderCapacity(ranked: readonly Finding[], capacity: number):
     if (remaining <= 0) break;
   }
   return picked;
+}
+
+/**
+ * Spend what a fill left over without dropping a fix. Walk the picks from the
+ * last (lowest ranked) up and swap each for the unpicked finding that uses the
+ * most of the leftover, earliest ranked on a tie. Same number of fixes, more
+ * points spent. Used by cheapestFirst, whose cheapest-first fill otherwise
+ * stalls once only costly fixes remain (B36).
+ */
+export function topUp(ranked: readonly Finding[], capacity: number, picked: readonly Id[]): Id[] {
+  const byId = new Map(ranked.map((f) => [f.id, f]));
+  const picks = picked.map((id) => byId.get(id)!);
+  let remaining = capacity - picks.reduce((s, f) => s + f.fixCost, 0);
+  const taken = new Set(picked);
+  for (let i = picks.length - 1; i >= 0 && remaining > 0; i--) {
+    const out = picks[i]!;
+    let best: Finding | undefined;
+    for (const f of ranked) {
+      if (taken.has(f.id)) continue;
+      const extra = f.fixCost - out.fixCost;
+      if (extra <= 0 || extra > remaining) continue;
+      if (!best || f.fixCost > best.fixCost) best = f;
+    }
+    if (!best) continue;
+    remaining -= best.fixCost - out.fixCost;
+    taken.delete(out.id);
+    taken.add(best.id);
+    picks[i] = best;
+  }
+  return ranked.filter((f) => taken.has(f.id)).map((f) => f.id);
 }
