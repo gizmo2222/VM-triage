@@ -185,7 +185,6 @@ export function createGame(scenario: Scenario, seed: number, opts: CreateOptions
   const truth = rollTruth(scenario, seed >>> 0, opts.deck);
   const initial: GameState = {
     seed: seed >>> 0,
-    scenarioId: scenario.id,
     round: 1,
     phase: 'choose',
     capacity: scenario.config.capacityPerRound,

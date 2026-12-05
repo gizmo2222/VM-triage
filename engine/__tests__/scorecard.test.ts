@@ -16,45 +16,32 @@ function play(sc: typeof scenario, seed: number, strategy: StrategyId) {
 }
 
 describe('buildScorecard', () => {
-  it('replays each strategy on the game seed and ranks the player by strictly cheaper strategies', () => {
+  it('replays each strategy on the game seed beside the player', () => {
     const g = play(scenario, 8, 'cheapestFirst');
     const card = buildScorecard(g, scenario);
+    expect(Object.keys(card).sort()).toEqual(['player', 'strategies']);
     for (const id of STRATEGY_IDS) expect(card.strategies[id]).toEqual(runStrategy(scenario, 8, id));
-    const cheaper = STRATEGY_IDS.filter((id) => card.strategies[id].totalCost < card.player.totalCost).length;
-    expect(card.playerRank).toBe(1 + cheaper);
+    expect(card.player).toEqual(summarize(g));
   });
 
-  it('ties with a strategy do not push the player down (same picks as that strategy)', () => {
-    const g = play(scenario, 8, 'blended');
-    const card = buildScorecard(g, scenario);
+  it('a player with the same picks as a strategy costs the same (same dice)', () => {
+    const card = buildScorecard(play(scenario, 8, 'blended'), scenario);
     expect(card.player.totalCost).toBe(card.strategies.blended.totalCost);
-    const cheaper = STRATEGY_IDS.filter((id) => card.strategies[id].totalCost < card.player.totalCost).length;
-    expect(card.playerRank).toBe(1 + cheaper);
-    // blended itself is never counted as beating the player
-    expect(card.playerRank).toBeLessThanOrEqual(STRATEGY_IDS.length);
   });
 
-  it('best and worst are the true min and max cost, first listed id winning ties', () => {
-    for (const seed of [1, 2, 3, 8, 21]) {
-      const card = buildScorecard(play(scenario, seed, 'severityFirst'), scenario);
-      const costs = STRATEGY_IDS.map((id) => card.strategies[id].totalCost);
-      expect(card.strategies[card.bestStrategy].totalCost).toBe(Math.min(...costs));
-      expect(card.strategies[card.worstStrategy].totalCost).toBe(Math.max(...costs));
-      expect(card.bestStrategy).toBe(STRATEGY_IDS[costs.indexOf(Math.min(...costs))]);
-      expect(card.worstStrategy).toBe(STRATEGY_IDS[costs.indexOf(Math.max(...costs))]);
-    }
-  });
-
-  it('a player who does nothing is ranked behind every strategy that spends', () => {
+  it('a player who fixes nothing is summarized with no fixes', () => {
     let g = createGame(scenario, 4);
     while (g.state.phase !== 'finished') {
       g = commitFixes(g, scenario, []);
       if (g.state.phase === 'resolved') g = nextRound(g, scenario);
     }
     const card = buildScorecard(g, scenario);
-    const cheaper = STRATEGY_IDS.filter((id) => card.strategies[id].totalCost < card.player.totalCost).length;
-    expect(card.playerRank).toBe(1 + cheaper);
     expect(card.player).toEqual(summarize(g));
+    expect(card.player.fixedByRound.flat()).toEqual([]);
+  });
+
+  it('refuses an unfinished game', () => {
+    expect(() => buildScorecard(createGame(scenario, 1), scenario)).toThrow();
   });
 });
 
