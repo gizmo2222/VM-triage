@@ -39,9 +39,9 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B29 | Duplicate coach and empty-panel text on desktop when nothing is selected | findings phase 6 deferred | S | 1 | done 2026-12-04 |
 | B30 | Small-business clean-ups: `Grade` thresholds out of smallbiz copy, local `capitalise` in ReportCard.tsx, `KIND_ICON` pack ids into `ScenarioMeta` | findings phase 5 risky | S | 1 | done 2026-12-04 |
 | B31 | Pro clean-ups: `roundLabel` render or drop, `MISS = 0.2` and the ±0.3 note read from TUNING, copy-link logic shared in skins/shared with its 2 s timer cleared on unmount | findings phase 5 risky | S | 1 | done 2026-12-04 |
-| B32 | Share the alias block between vite.config.ts, vitest.config.ts and tsconfig.json without pulling the CSP plugin into tests | findings phase 5 risky | S | 1 | todo |
-| B33 | vite.config.ts imports `./build/csp` without an extension; add it and confirm the FlintScope build still works | findings phase 6 config | S | 1 | todo |
-| B34 | CI hardening: `npm ci --ignore-scripts`, a Dependabot config for github-actions, actions v5 to v7 (keep SHA pins and build/ci.test.ts) | state Deferred, balance and tests | S | 1 | todo |
+| B32 | Share the alias block between vite.config.ts, vitest.config.ts and tsconfig.json without pulling the CSP plugin into tests | findings phase 5 risky | S | 1 | done 2026-12-05 |
+| B33 | vite.config.ts imports `./build/csp` without an extension; add it and confirm the FlintScope build still works | findings phase 6 config | S | 1 | done 2026-12-05 |
+| B34 | CI hardening: `npm ci --ignore-scripts`, a Dependabot config for github-actions, actions v5 to v7 (keep SHA pins and build/ci.test.ts) | state Deferred, balance and tests | S | 1 | done 2026-12-05 |
 | B35 | Playtest review of the longest rounds with `?fix=` and `?auto=` links; write what drags into docs | research #24 | S | 1 | todo |
 | B36 | Pro `cheapestFirst` leaves 3-4 points unused a sprint (greedy `pickUnderCapacity` stalls) | state Deferred; findings phase 7 | S | 1 | todo |
 | B37 | `debug=1` works in production builds (skins/shared/playtest.ts) | state Deferred; findings phase 4 | S | 1 | won't do (Nick, 2026-12-04): keep `debug=1`; it shows only the player's own odds |
@@ -151,3 +151,12 @@ Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker
 - **B31, 2026-12-04** (6ee3581). Dropped the pro `roundLabel: 'Sprint'` override in `toPro` (the pro skin never read it; its copy says Sprint itself). `TRUTH_MISS` (0.2) lives in content/copy/pro.ts and feeds both ProReport and `truthSummary`; `FORMULA.note` reads ±`TUNING.likelihoodNoise`.
   New skins/shared/clipboard.ts `useCopy` hook backs the copy buttons on both reports, clears its 2 s timer on unmount and sets nothing after unmount; clipboard.test.tsx covers it.
   Suite 45 files, 521 tests; both builds (default and `GAME_PRO=1`) pass.
+- **B32, 2026-12-05** (9de7aac). New build/aliases.ts holds the one alias block (`ALIAS_DIRS`, `aliases(root)`); vite.config.ts and vitest.config.ts both use it, and vitest still leaves out the CSP and meta plugins.
+  tsconfig.json cannot import TS, so build/aliases.test.ts checks its `paths` list the same names and folders. A new alias goes in aliases.ts and tsconfig together.
+  CLAUDE.md's alias rule updated.
+- **B33, 2026-12-05** (da25185). Relative imports in vite.config.ts, vitest.config.ts and build/meta.ts name their `.ts` extension; tsconfig gains `allowImportingTsExtensions` (fine with `noEmit`).
+  build/config.test.ts now also checks that every relative import in the config chain (both configs, build/csp.ts, meta.ts, aliases.ts) ends in `.ts`.
+  `BASE_PATH=/game/` build checked: assets under /game/, og:image https://flintscope.com/game/og.png.
+- **B34, 2026-12-05** (1bd17bc). ci.yml runs `npm ci --ignore-scripts` (the lockfile has no install scripts), checkout v7.0.1 with `persist-credentials: false`, setup-node v7.2.0, both still SHA-pinned.
+  New .github/dependabot.yml opens weekly github-actions updates; build/ci.test.ts checks the flag, the credentials line and the Dependabot entry.
+  Dependabot runs started on push; its PRs must keep the `# vN` comment that ci.test.ts requires. Suite 46 files, 531 tests.
