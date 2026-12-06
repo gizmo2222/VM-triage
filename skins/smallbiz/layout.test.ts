@@ -39,3 +39,14 @@ describe('event slip on a phone (B28)', () => {
     expect(css).not.toMatch(/\.slip__title \{[^}]*(text-overflow|line-clamp|white-space: nowrap)/);
   });
 });
+
+describe('two-column breakpoint (B42)', () => {
+  it('uses DESKTOP_MIN_WIDTH in the media queries and never the old 900 px', async () => {
+    const { DESKTOP_MIN_WIDTH } = await import('./screens/Round');
+    const mins = [...css.matchAll(/@media[^{]*\(min-width: (\d+)px\)/g)].map((m) => Number(m[1]));
+    const maxes = [...css.matchAll(/@media[^{]*\(max-width: (\d+)px\)/g)].map((m) => Number(m[1]));
+    expect(mins).toContain(DESKTOP_MIN_WIDTH);
+    expect(maxes).toContain(DESKTOP_MIN_WIDTH - 1);
+    expect(css).not.toMatch(/\b(900|899)px/);
+  });
+});

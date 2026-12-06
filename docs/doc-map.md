@@ -335,7 +335,7 @@ Imports theme.css (L1). Section comments:
 - `Intro` L30-133: pick a business and seed text, start button; `DiceExplainer` fold L100 (B25, after How it works); team host sheet link L127 (B27, `copy.intro.teamLink`); years played on this device L130 (B21, when over 0).
 
 ### skins/smallbiz/screens/Round.tsx (346 lines)
-- `narrowScreen` L13: under 900 px, where the asset panel is a bottom sheet (B23).
+- `narrowScreen` L13: under 760 px, where the asset panel is a bottom sheet (B23).
 - `Round` L25-346: choose up to the quarter's fix budget. State selected/chip/order/active L27-30; effect L40 (focus after render), L115 (panel open: focus the title; on phones no page scroll, sheet back to top); helpers `toggle` L72, `useChip` L82, `clear` L89, `closePanel` L96, `removePick` L102, `odds` L142; Go to Fix closes the sheet first on phones; renders BusinessMap, FindingCard list, picks strip, commit bar.
 
 ### skins/smallbiz/screens/RoundResult.tsx (228 lines)

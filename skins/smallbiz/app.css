@@ -10,10 +10,10 @@
 html {
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
-  /* Below 900px the commit bar is fixed to the bottom; keep focused controls above it. */
+  /* Below 760px the commit bar is fixed to the bottom; keep focused controls above it. */
   scroll-padding-bottom: 6rem;
 }
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   html {
     scroll-padding-bottom: 0;
   }
@@ -142,7 +142,7 @@ ol {
   margin: 0 auto;
   padding: var(--space-3) var(--space-4) calc(var(--space-8) + 5rem);
 }
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .shell--wide {
     max-width: 68rem;
     padding-bottom: var(--space-8);
@@ -671,7 +671,7 @@ ol {
   display: grid;
   gap: var(--space-4);
 }
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .round-grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: var(--space-6);
@@ -946,15 +946,15 @@ button.tile.tile--active:hover {
   text-align: center;
   margin-bottom: var(--space-4);
 }
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .panel-empty {
     display: block;
   }
 }
-/* B23: under 900 px the open panel is a bottom sheet, so the map stays in view
+/* B23: under 760 px the open panel is a bottom sheet, so the map stays in view
    and the next tap swaps the room with no page scroll. It covers the commit bar
    while open (Close, Esc or Go to Fix fold it away). Not a modal: no backdrop. */
-@media (max-width: 899px) {
+@media (max-width: 759px) {
   .panel {
     position: fixed;
     left: 0;
@@ -1196,7 +1196,7 @@ button.tile.tile--active:hover {
   color: var(--slate);
   font-weight: 600;
 }
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .commit-bar {
     position: static;
     padding: var(--space-3) 0 0;
@@ -1249,7 +1249,7 @@ button.tile.tile--active:hover {
   align-self: center;
 }
 /* Phones: once the quarter is over, the break-ins and Next come before the map. */
-@media (max-width: 899px) {
+@media (max-width: 759px) {
   .reveal--done .round-grid__side {
     order: -1;
   }
@@ -1975,7 +1975,7 @@ button.tile.tile--active:hover {
     animation: rise 220ms var(--ease-out) both;
   }
 }
-@media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+@media (prefers-reduced-motion: no-preference) and (max-width: 759px) {
   .panel {
     animation: sheet-in 200ms var(--ease-out) both;
   }
@@ -2015,7 +2015,7 @@ button.tile.tile--active:hover {
   }
 }
 /* The sheet's top edge is the only line between it and the page behind. */
-@media (forced-colors: active) and (max-width: 899px) {
+@media (forced-colors: active) and (max-width: 759px) {
   .panel {
     border-top-color: CanvasText;
   }
