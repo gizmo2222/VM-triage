@@ -9,8 +9,11 @@ import { CashPile } from '../components/CashPile';
 import { Icon } from '../components/Icon';
 import { QuarterPips } from '../components/QuarterPips';
 
-/** Below the desktop breakpoint (app.css, 900 px) the asset panel is a bottom sheet. */
-const narrowScreen = () => window.innerWidth < 900;
+/** The two-column breakpoint in px; app.css media queries use the same number (layout.test.ts). */
+export const DESKTOP_MIN_WIDTH = 760;
+
+/** Below the desktop breakpoint (app.css, 760 px) the asset panel is a bottom sheet. */
+const narrowScreen = () => window.innerWidth < DESKTOP_MIN_WIDTH;
 
 interface Props {
   game: Game;
