@@ -76,6 +76,19 @@ describe('HostSheet (B27)', () => {
     expect(readUrl()).toEqual({ packId: 'ecommerce', seed: parseSeedParam('7') });
   });
 
+  it('links to the card deck for the chosen business (B44)', async () => {
+    await mount('?b=dental&s=7');
+    const link = () => Array.from(root.querySelectorAll('a')).find((a) => a.textContent === team.deckLink)!;
+    expect(link().getAttribute('href')).toBe('/deck/?b=dental');
+    expect(link().closest('.no-print')).not.toBeNull();
+    const select = root.querySelector<HTMLSelectElement>('#team-business')!;
+    await act(() => {
+      select.value = 'ecommerce';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(link().getAttribute('href')).toBe('/deck/?b=ecommerce');
+  });
+
   it('prints from the button', async () => {
     await mount('?b=dental&s=7');
     // happy-dom has no window.print; stand one in for the browser's.

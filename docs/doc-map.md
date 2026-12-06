@@ -427,6 +427,12 @@ Reads theme.css and checks every listed text/background token pairing clears WCA
 - `skins/smallbiz/team/team.css`: imports `../theme.css`; screen styles, one 560px breakpoint, forced colours, then `@media print` (one A4/Letter page, black on white, `.no-print` hidden).
 - Copy: `content/copy/team.ts` (`team`). Tests: `skins/smallbiz/team/HostSheet.test.tsx` (sheet and Intro link, happy-dom), `content/__tests__/team.test.ts` (jargon, three questions).
 
+### Card deck (B44, `deck/index.html`, served at `/deck/`, always built)
+- `deck/index.html` loads `skins/smallbiz/deck/main.tsx`, which sets `document.title` and mounts `DeckSheet`.
+- `skins/smallbiz/deck/DeckSheet.tsx`: `initialPack` (URL `b`, unknown -> default), `gameLink` (game URL with `b` only), `DeckSheet` (picker, print button, how-to from `deck.howSteps(points, quarters)`, one `.dcard` per `pack.findings`, using `findingTitle`, `Icon`, `copy.round.cost`, `meta.audit.badge`).
+- `skins/smallbiz/deck/deck.css`: imports `../theme.css`; responsive grid on screen, then `@media print` (how-to page, 3 x 3 cards of 80mm rows, dashed borders, `.no-print` hidden).
+- Copy: `content/copy/deck.ts` (`deck`); `team.deckLink` and `deckHref` in `HostSheet.tsx` link to it. Tests: `skins/smallbiz/deck/DeckSheet.test.tsx`, `content/__tests__/deck.test.ts`, `build/csp.test.ts` page list.
+
 ### Flags
 - No TODO, FIXME or commented-out code in the skin.
 - `MONTH_MS` (reveal.ts:3) and `BREAK_MS` (reveal.ts:4), `ShareRow` (ShareImage.tsx:5) are exported but never imported elsewhere.

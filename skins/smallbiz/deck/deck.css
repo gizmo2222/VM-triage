@@ -1,0 +1,365 @@
+@import '../theme.css';
+
+/*
+ * B44: the card deck at /deck/. On screen: the how-to, then a responsive grid
+ * of cards. In print: the how-to on page one, then 3 x 3 cards per page with
+ * dashed cut lines, black on white, picker and button hidden.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text);
+  line-height: var(--leading);
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: var(--brass-deep);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: var(--radius-sm);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: var(--text-lg);
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+p {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.deck {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.deck__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.deck__eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brass-text);
+}
+
+.deck__back {
+  font-size: var(--text-sm);
+  padding: var(--space-2) 0;
+}
+
+.deck__how {
+  max-width: var(--measure);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5) var(--space-4);
+}
+
+.deck__lead {
+  margin-top: var(--space-2);
+  color: var(--slate);
+}
+
+.deck__controls {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4);
+  background: var(--paper-deep);
+  border-radius: var(--radius-sm);
+}
+
+.deck__label {
+  font-weight: 600;
+}
+
+.deck__controls select {
+  font: inherit;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.deck__print {
+  appearance: none;
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--brass);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.deck__print:hover {
+  background: var(--brass-deep);
+}
+
+.deck__hint {
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+
+.deck__steps {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.deck__steps li + li {
+  margin-top: var(--space-2);
+}
+
+.deck__play {
+  margin-top: var(--space-4);
+  font-weight: 600;
+}
+
+.deck__count {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--slate);
+}
+
+.deck__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  break-inside: avoid;
+}
+
+.dcard__room {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--brass-text);
+}
+
+.dcard__headline {
+  font-size: var(--text-lg);
+}
+
+.dcard__plain {
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+
+.dcard__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.dcard__cost {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  padding: 0 var(--space-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+
+.dcard__badge {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--brass-text);
+  border-radius: var(--radius-sm);
+  color: var(--brass-text);
+  font-weight: 600;
+}
+
+.dcard__n {
+  margin-left: auto;
+  color: var(--slate);
+}
+
+.icon {
+  flex: none;
+}
+
+.deck__footer {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--slate);
+}
+
+@media (min-width: 560px) {
+  .deck {
+    padding: var(--space-6) var(--space-4);
+  }
+  .deck__how {
+    padding: var(--space-6);
+  }
+}
+
+@media (forced-colors: active) {
+  .deck__print {
+    border-color: ButtonText;
+  }
+  .dcard {
+    border-color: CanvasText;
+  }
+}
+
+/* ---- Print: how-to page, then 3 x 3 cards per page ------------------------ */
+@page {
+  margin: 10mm;
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    color: #000 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  html,
+  body {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .deck {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .deck__how {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    break-after: page;
+  }
+
+  h1 {
+    font-size: 22pt;
+  }
+
+  h2 {
+    font-size: 14pt;
+  }
+
+  .deck__steps {
+    font-size: 12pt;
+  }
+
+  .deck__play a {
+    text-decoration: none;
+  }
+
+  /* Three rows of three; the row height fills the page inside its margins (A4 277mm, Letter 259mm: 80mm fits both). */
+  .deck__grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 80mm;
+    gap: 0;
+  }
+
+  .dcard {
+    padding: 4mm;
+    gap: 2mm;
+    border: 1px dashed #000;
+    border-radius: 0;
+    margin: 0 -0.5px -0.5px 0;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+
+  .dcard__headline {
+    font-size: 13pt;
+  }
+
+  .dcard__plain {
+    font-size: 9.5pt;
+  }
+
+  .dcard__cost {
+    border: 1.5px solid #000;
+  }
+
+  .dcard__badge {
+    border: 1px solid #000;
+  }
+}

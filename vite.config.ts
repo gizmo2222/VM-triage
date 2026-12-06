@@ -12,7 +12,7 @@ import { aliases } from './build/aliases.ts';
 //
 // The practitioner edition is parked and is not published. It still runs under
 // `npm run dev` at /pro/, but a build only includes it when GAME_PRO=1.
-// The team host sheet (B27, team/index.html) is always built.
+// The team host sheet (B27, team/index.html) and the card deck (B44, deck/index.html) are always built.
 const withPro = process.env.GAME_PRO === '1';
 
 export default defineConfig({
@@ -24,6 +24,7 @@ export default defineConfig({
       input: {
         smallbiz: resolve(import.meta.dirname, 'index.html'),
         team: resolve(import.meta.dirname, 'team/index.html'),
+        deck: resolve(import.meta.dirname, 'deck/index.html'),
         ...(withPro ? { pro: resolve(import.meta.dirname, 'pro/index.html') } : {}),
       },
     },
