@@ -23,7 +23,7 @@ export const deck = {
     `Each person gets ${points} points to spend in a quarter. A card shows what it costs to fix.`,
     'Pick what you would fix first, then say why. Expect to disagree.',
     `A year has ${quarters} quarters. Pick again each quarter, with the problems you left open.`,
-    'Then play the same year online to see what the dice do to the problems you left.',
+    'Then play a year online and watch what the dice do to the problems you left.',
   ],
   playLink: (business: string) => `Play ${business} online`,
 
