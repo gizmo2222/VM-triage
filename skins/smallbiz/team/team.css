@@ -208,6 +208,11 @@ p {
   border-bottom: 1px solid var(--slate-soft);
 }
 
+.sheet__deck {
+  margin-top: var(--space-5);
+  font-weight: 600;
+}
+
 .sheet__footer {
   margin-top: var(--space-4);
   font-size: var(--text-sm);

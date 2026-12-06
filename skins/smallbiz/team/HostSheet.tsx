@@ -16,6 +16,11 @@ export function gameBase(): string {
   return new URL(import.meta.env.BASE_URL, window.location.href).href;
 }
 
+/** B44: the printable card deck for a business, beside this sheet under the deploy base. */
+export function deckHref(packId: string): string {
+  return `${import.meta.env.BASE_URL}deck/?b=${encodeURIComponent(packId)}`;
+}
+
 /** The business and code from the URL; an unknown or unready business falls back, a missing code is picked fresh. */
 function initial(packs: ScenarioPack[]): { packId: string; seed: number } {
   const url = readUrl();
@@ -110,6 +115,10 @@ export function HostSheet({ packs = allPacks }: Props) {
             ))}
           </ol>
         </section>
+
+        <p class="sheet__deck no-print">
+          <a href={deckHref(pack.id)}>{team.deckLink}</a>
+        </p>
       </main>
 
       <footer class="sheet__footer no-print">

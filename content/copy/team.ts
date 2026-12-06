@@ -37,5 +37,8 @@ export const team = {
     'What is the one thing we would fix at our real business this month?',
   ],
 
+  /** B44: link from the host sheet to the printable cards, for the chosen business. */
+  deckLink: 'Want the problems on paper? Print the card deck',
+
   footer: 'What First is a free game from FlintScope. Nothing you do on this page leaves your browser.',
 };

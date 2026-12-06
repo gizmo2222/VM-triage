@@ -17,7 +17,7 @@ Dev server on http://localhost:5173 (`.claude/launch.json` config `dev` pins the
 ```powershell
 npm test
 ```
-Vitest, 45 files and 521 tests, about 6 seconds warm (up to 25 cold). DOM tests (screens, components, App flows) run under happy-dom, chosen per file by a `// @vitest-environment happy-dom` docblock; the rest run in Node. The balance test (500 seeds per scenario, all strategies, both configurations) is the slow part and is the gate on any change to findings, events or `engine/tuning.ts`. One file:
+Vitest, 51 files and 581 tests, about 6 seconds warm (up to 25 cold). DOM tests (screens, components, App flows) run under happy-dom, chosen per file by a `// @vitest-environment happy-dom` docblock; the rest run in Node. The balance test (500 seeds per scenario, all strategies, both configurations) is the slow part and is the gate on any change to findings, events or `engine/tuning.ts`. One file:
 ```powershell
 npx vitest run engine/__tests__/game.test.ts
 ```
@@ -93,6 +93,9 @@ The full map with every symbol is [docs/doc-map.md](docs/doc-map.md). Line numbe
 
 ### Team host sheet, `/team/` (B27, always built)
 - `team/index.html` -> `skins/smallbiz/team/main.tsx`; `HostSheet.tsx` (120): one code in the URL, business picker, full game link, run steps, three debrief questions, `window.print()`; `team.css` imports `theme.css` and holds the `@media print` one-page sheet. Copy in `content/copy/team.ts`. Tests `HostSheet.test.tsx`, `content/__tests__/team.test.ts`.
+
+### Card deck, `/deck/` (B44, always built)
+- `deck/index.html` -> `skins/smallbiz/deck/main.tsx`; `DeckSheet.tsx`: business picker (`?b=`), a how-to block (points and quarters read from the pack config), one card per base finding (headline, plain sentence, room and icon, `copy.round.cost`, form badge; no hidden numbers). `deck.css` prints the how-to on page one, then 3 x 3 cards per page with dashed cut lines; "Save as PDF" in the print dialog is the PDF (no committed file, so it cannot drift from the packs). Copy in `content/copy/deck.ts`; the host sheet links to it (`deckHref`). Tests `DeckSheet.test.tsx`, `content/__tests__/deck.test.ts`.
 
 ### Shared helpers, `skins/shared/` (about 150 lines plus 270 of tests)
 - `seed.ts` (68): `parseSeedParam` L19-30 (1-7 base36 chars up to 0xffffffff, else FNV hash of the word), `readUrl` L32-37 (`b`/`business`, `s`/`seed`), `seedToParam` L39, `buildUrl` L43-50, `writeUrl` L52-55, `randomSeed` L58, `dailySeed` L65-68 (UTC date hash; pro only).
