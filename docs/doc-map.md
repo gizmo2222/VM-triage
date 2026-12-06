@@ -173,6 +173,9 @@ Edge cases added in phase 3: `validateScenario` event effects L20, `commitFixes`
 
 ### engine/__tests__/robust.test.ts (48 lines)
 `commitScripted` duplicates L17, `validateScenario` NaN L24, `replayLuck` ties L34.
+### engine/__tests__/cards.report.test.ts (76 lines)
+B43: `cardStats` L23 (per pack and card: share of seeds in play, burned with no fixes, and fixed by each strategy), smoke test L50, `CARD_REPORT=1` writes `card-report.txt` L58.
+
 ### engine/__tests__/fixture.ts (86 lines)
 Test fixture, not a test: `assets` L5, `findings` L31, `events` L40, `scenario` L68, `scenarioWithOnlyEvent` L82-86.
 

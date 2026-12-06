@@ -121,7 +121,7 @@ const findings: Finding[] = [
   f('payroll-shared-pc', 'payroll',
     "Payroll runs on the receptionist's computer, between the visitor log and the radio",
     'HR and payroll processed on a general-use workstation',
-    5.5, 0.2, 2, { compliance: true, tags: ['payroll'] }),
+    6.5, 0.3, 2, { compliance: true, tags: ['payroll'] }),
   f('payroll-w2-share', 'payroll',
     "Last year's W-2s are in a shared folder anyone in the building can open",
     'Employee PII stored on an open network share',
@@ -153,7 +153,7 @@ const findings: Finding[] = [
   f('badges-old-pc', 'cameras',
     "The door badge system runs on a PC under the receptionist's desk that has not been updated in years",
     'Access control server unpatched, vendor software EOL',
-    5.5, 0.15, 2, { tags: ['cameras', 'eol'] }),
+    5.5, 0.15, 1, { tags: ['cameras', 'eol'] }),
 
   // ---- Website and quote form --------------------------------------------
   f('web-cms', 'website',
