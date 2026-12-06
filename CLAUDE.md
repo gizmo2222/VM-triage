@@ -29,6 +29,10 @@ Round lengths per quarter (B35; writes `round-report.txt`, git-ignored; findings
 ```powershell
 $env:ROUND_REPORT = '1'; npx vitest run skins/smallbiz/rounds.report.test.ts; Remove-Item Env:ROUND_REPORT
 ```
+Card fix rates per strategy (B43; writes `card-report.txt`, git-ignored; findings in docs/playtest-2026-12.md):
+```powershell
+$env:CARD_REPORT = '1'; npx vitest run engine/__tests__/cards.report.test.ts; Remove-Item Env:CARD_REPORT
+```
 Typecheck only, and the production build (typecheck then Vite into `dist/`):
 ```powershell
 npm run typecheck
@@ -71,7 +75,7 @@ The full map with every symbol is [docs/doc-map.md](docs/doc-map.md). Line numbe
 - `prng.ts` (55): `mulberry32` L16-25, `createRng` L27-45, `seedFromString` L48-55 (FNV-1a).
 - `tuning.ts` (38): `TUNING` L7-33 (baseRate 0.22, maxRoundProbability 0.9, exposure factors, KEV multiplier 1.8, likelihood noise 0.3, impact table), `SENSITIVITY_WEIGHT` L35.
 - `index.ts` (37): barrel for everything above.
-- Tests: `game.test.ts` (322) lifecycle and scoring; `balance.test.ts` (110) the gate: 500 seeds, no strategy wins over 70% overall, every strategy wins somewhere, blended has the lowest mean cost in every scenario, no instinct tops over 40% of seeds; `edges.test.ts` (264) edge cases; `scorecard.test.ts` (153); `strategies.test.ts` (92); `prng.test.ts` (61); `robust.test.ts` (48); `replay.test.ts` (44); `fixture.ts` (86) shared scenario fixture.
+- Tests: `game.test.ts` (322) lifecycle and scoring; `balance.test.ts` (110) the gate: 500 seeds, no strategy wins over 70% overall, every strategy wins somewhere, blended has the lowest mean cost in every scenario, no instinct tops over 40% of seeds; `edges.test.ts` (264) edge cases; `scorecard.test.ts` (153); `strategies.test.ts` (92); `prng.test.ts` (61); `robust.test.ts` (48); `replay.test.ts` (44); `cards.report.test.ts` (B43, per-card fix rates, `CARD_REPORT=1`); `fixture.ts` (86) shared scenario fixture.
 
 ### Content, `content/` (packs and copy; about 1,720 lines plus 500 of tests)
 - `types.ts` (69): `ScenarioMeta` L8-50, `ScenarioPack` L52-56, `applyHeadlines` L59-69.

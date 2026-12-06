@@ -11,3 +11,4 @@ coverage/
 .claude/worktrees/
 .playwright-mcp/
 round-report.txt
+card-report.txt
