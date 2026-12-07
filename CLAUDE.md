@@ -17,7 +17,7 @@ Dev server on http://localhost:5173 (`.claude/launch.json` config `dev` pins the
 ```powershell
 npm test
 ```
-Vitest, 54 files and 591 tests, about 6 seconds warm (up to 25 cold). DOM tests (screens, components, App flows) run under happy-dom, chosen per file by a `// @vitest-environment happy-dom` docblock; the rest run in Node. The balance test (500 seeds per scenario, all strategies, both configurations) is the slow part and is the gate on any change to findings, events or `engine/tuning.ts`. One file:
+Vitest, 55 files and 597 tests, about 6 seconds warm (up to 25 cold). DOM tests (screens, components, App flows) run under happy-dom, chosen per file by a `// @vitest-environment happy-dom` docblock; the rest run in Node. The balance test (500 seeds per scenario, all strategies, both configurations) is the slow part and is the gate on any change to findings, events or `engine/tuning.ts`. One file:
 ```powershell
 npx vitest run engine/__tests__/game.test.ts
 ```
@@ -75,6 +75,7 @@ The full map with every symbol is [docs/doc-map.md](docs/doc-map.md). Line numbe
 - `resolve.ts` (126): `exploitProbability` L16-31, `impactOf` L34-47, `resolveRound` L74-126.
 - `strategies.ts` (154): eight rankers L40-120 (`severityFirst` L40, `threatFirst` L46, `assetFirst` L53, `complianceFirst` L61, `cheapestFirst` L67, `likelihoodFirst` L73, `ssvc` L94, `blended` L117), `blendedScore` L105-115, `STRATEGIES` L122-131, `pickUnderCapacity` L143-154 (greedy, not a knapsack).
 - `scorecard.ts` (145): `buildScorecard` L9, `longRun` L39, `longRunOrder` L60, `replaySeeds` L75, `replayGrade` L92-115, `replayLuck` L132-145 (ties count as half).
+- `attacker.ts` (B47): `attackerView(scenario, game)`, the year from the attacker's side for the B48 screen: per quarter, got-in, blocked and close-call tries, easiest door first, replayed from the game's own truth.
 - `style.ts` (51): `nearestInstinct` L28-51, the player-style title (B5): mean per-quarter overlap of the player's fixes with each strategy's pick from the same backlog, ties to the earliest id.
 - `prng.ts` (55): `mulberry32` L16-25, `createRng` L27-45, `seedFromString` L48-55 (FNV-1a).
 - `tuning.ts` (38): `TUNING` L7-33 (baseRate 0.22, maxRoundProbability 0.9, exposure factors, KEV multiplier 1.8, likelihood noise 0.3, impact table), `SENSITIVITY_WEIGHT` L35.
