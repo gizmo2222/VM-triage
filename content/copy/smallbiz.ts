@@ -471,7 +471,8 @@ export function breakInReasons(
   flagged: ReadonlySet<Id> = new Set(),
 ): BreakInReason[] {
   const has: Record<BreakInReason, boolean> = {
-    exposed: asset?.internetExposed === true,
+    // B49: a door you can only open in person (tagged `physical`) is never "open to the internet", whatever its room.
+    exposed: asset?.internetExposed === true && !finding.tags.includes('physical'),
     warned: modifiers.some(
       (m) => m.effect.kind === 'likelihoodBoost' && m.effect.multiplier > 1 && finding.tags.includes(m.effect.tag),
     ),

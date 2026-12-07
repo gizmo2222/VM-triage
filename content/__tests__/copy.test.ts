@@ -476,6 +476,18 @@ describe('smallbiz break-in why line (B24)', () => {
     expect(breakInWhy(all, room(true), [])).toBe('Why: open to the internet, and criminals already use it.');
   });
 
+  it('never calls a physical door open to the internet (B49)', () => {
+    const slips = door({ tags: ['payments', 'physical'] });
+    expect(breakInReasons(slips, room(true), [])).toEqual([]);
+    expect(breakInWhy(slips, room(true), [])).toBeUndefined();
+    expect(breakInReasons({ ...slips, knownExploited: true }, room(true), [])).toEqual(['used']);
+    const pack = getPack('dental')!;
+    const real = pack.findings.find((x) => x.id === 'pay-paper-slips')!;
+    const asset = pack.assets.find((a) => a.id === real.assetId);
+    expect(asset?.internetExposed).toBe(true);
+    expect(breakInWhy(real, asset, []) ?? '').not.toContain(w.exposed);
+  });
+
   it('gives no line when nothing applies (internal room, quiet quarter, unflagged, unlikely)', () => {
     expect(breakInReasons(door(), room(false), [])).toEqual([]);
     expect(breakInWhy(door(), room(false), [])).toBeUndefined();
