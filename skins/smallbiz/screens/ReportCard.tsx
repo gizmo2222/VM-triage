@@ -16,6 +16,7 @@ import { ctaMood, worstMiss } from '../cta';
 import { CashPile } from '../components/CashPile';
 import { LuckStrip } from '../components/LuckStrip';
 import { DiceExplainer } from '../components/DiceExplainer';
+import { AttackerYear } from './AttackerYear';
 import { ShareImage, type ShareData } from '../components/ShareImage';
 import type { DeviceYear } from '../stats';
 
@@ -105,6 +106,15 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
   const [againPick, setAgainPick] = useState<Id | undefined>(undefined);
   const [againLocked, setAgainLocked] = useState<Id | undefined>(undefined);
   const verdictRef = useRef<HTMLParagraphElement>(null);
+  // B48: the year from the other side, an optional view over the report. The report stays
+  // mounted (hidden), so its state survives, and Back hands focus to the button that opened it.
+  const [attackerOpen, setAttackerOpen] = useState(false);
+  const attackerButton = useRef<HTMLButtonElement>(null);
+  const attackerWasOpen = useRef(false);
+  useEffect(() => {
+    if (attackerOpen) attackerWasOpen.current = true;
+    else if (attackerWasOpen.current) attackerButton.current?.focus();
+  }, [attackerOpen]);
   // The Lock button goes away once used; hand focus to the verdict so it is not lost.
   useEffect(() => {
     if (againLocked !== undefined) verdictRef.current?.focus();
@@ -243,245 +253,254 @@ export function ReportCard({ game, pack, scorecard, onReplaySame, onReplayNew, o
   ];
 
   return (
-    <div class="report">
-      <h1 tabIndex={-1}>{copy.report.heading}</h1>
+    <>
+      <div class="report" hidden={attackerOpen}>
+        <h1 tabIndex={-1}>{copy.report.heading}</h1>
 
-      <section class="outcome" aria-labelledby="outcome-title">
-        <span class="outcome__rank">
-          <b>{rankLabel}</b>
-          {matchedName && <> · {copy.report.sameAs(matchedName)}</>}
-        </span>
-        <h2 id="outcome-title" class="outcome__lead">
-          {outcome}
-        </h2>
-        <p class="outcome__beat">{beatLine}</p>
-        <p class="outcome__coverage small muted">{coverageLine}</p>
-        {device && (
-          <p class="outcome__device small muted">{copy.report.deviceLine(device.standing, device.played, pack.meta.name, dollars(device.best))}</p>
-        )}
-        <p class="outcome__style">
-          <span class="outcome__style-kicker">{copy.report.styleKicker}</span>{' '}
-          <strong class="outcome__style-title">{style.title}</strong>{' '}
-          <span class="outcome__style-line">{style.line}</span>
-        </p>
-        <LuckStrip costs={luck.costs} actual={scorecard.player.totalCost} median={luck.median} label={luckAlt} />
-        <p class="outcome__luck">
-          {copy.report.luckLead(luck.years, dollars(luck.median))} {luckLine}
-        </p>
-      </section>
+        <section class="outcome" aria-labelledby="outcome-title">
+          <span class="outcome__rank">
+            <b>{rankLabel}</b>
+            {matchedName && <> · {copy.report.sameAs(matchedName)}</>}
+          </span>
+          <h2 id="outcome-title" class="outcome__lead">
+            {outcome}
+          </h2>
+          <p class="outcome__beat">{beatLine}</p>
+          <p class="outcome__coverage small muted">{coverageLine}</p>
+          {device && (
+            <p class="outcome__device small muted">{copy.report.deviceLine(device.standing, device.played, pack.meta.name, dollars(device.best))}</p>
+          )}
+          <p class="outcome__style">
+            <span class="outcome__style-kicker">{copy.report.styleKicker}</span>{' '}
+            <strong class="outcome__style-title">{style.title}</strong>{' '}
+            <span class="outcome__style-line">{style.line}</span>
+          </p>
+          <LuckStrip costs={luck.costs} actual={scorecard.player.totalCost} median={luck.median} label={luckAlt} />
+          <p class="outcome__luck">
+            {copy.report.luckLead(luck.years, dollars(luck.median))} {luckLine}
+          </p>
+        </section>
 
-      <section class="ledger-card">
-        <CashPile value={cashLeft} from={pack.meta.cashOnHand} ms={1100} big />
-        <dl class="ledger">
-          {ledger.map(([k, v]) => (
-            <div key={k} class="ledger__row">
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section class="card insurer" aria-labelledby="insurer-title">
-        <h2 id="insurer-title">{copy.report.insurer.heading}</h2>
-        <p class="insurer__summary">{copy.report.insurer.summary(insurerFixed, insurerTotal)}</p>
-        {insurer.length > 0 && (
-          <details class="fold insurer__fold">
-            <summary>{copy.report.insurer.toggle}</summary>
-            <ul class="insurer__list">
-              {insurer.map((r) => (
-                <li key={r.family} class={`insurer__row insurer__row--${r.status}`}>
-                  <span class="insurer__name">{copy.report.insurer.families[r.family]}</span>
-                  <span class="insurer__status">{copy.report.insurer.status(r.fixed, r.total)}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-        <p class="insurer__fine small muted">{copy.report.insurer.finePrint}</p>
-      </section>
-
-      <section class="card hindsight" aria-labelledby="hindsight-title">
-        <h2 id="hindsight-title">{copy.report.hindsight.heading}</h2>
-        <p class="hindsight__summary">{copy.report.hindsight.summary(fixNow.length, fixNowFixed.length, fixNowFirst)}</p>
-        <p class="hindsight__explain small muted">{copy.report.hindsight.explain}</p>
-        <details class="fold hindsight__fold">
-          <summary>{copy.report.hindsight.toggle}</summary>
-          {HINDSIGHT_TIERS.map((tier) => {
-            const items = looking.filter((i) => i.tier === tier);
-            return (
-              <div key={tier} class={`hindsight__group hindsight__group--t${tier}`}>
-                <h3 class="hindsight__label">
-                  <span class="hindsight__tier">{copy.report.hindsight.labels[tier]}</span>{' '}
-                  <span class="hindsight__count">{copy.report.hindsight.count(items.length)}</span>
-                </h3>
-                {items.length === 0 ? (
-                  <p class="hindsight__empty small muted">{copy.report.hindsight.empty}</p>
-                ) : (
-                  <ul class="hindsight__list">
-                    {items.map((i) => (
-                      <li
-                        key={i.finding.id}
-                        class={`hindsight__row${i.brokenInto ? ' hindsight__row--broken' : i.fixedRound !== undefined ? ' hindsight__row--fixed' : ''}`}
-                      >
-                        <span class="hindsight__name">{findingTitle(i.finding)}</span>
-                        <span class="hindsight__status">{copy.report.hindsight.status(i.fixedRound, i.brokenInto)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+        <section class="ledger-card">
+          <CashPile value={cashLeft} from={pack.meta.cashOnHand} ms={1100} big />
+          <dl class="ledger">
+            {ledger.map(([k, v]) => (
+              <div key={k} class="ledger__row">
+                <dt>{k}</dt>
+                <dd>{v}</dd>
               </div>
-            );
-          })}
-        </details>
-      </section>
+            ))}
+          </dl>
+        </section>
 
-      {guess && guessFindings.length > 0 && (
-        <section class="card guess-again" aria-labelledby="guess-again-title">
-          <h2 id="guess-again-title">{copy.report.guessAgain.heading}</h2>
-          <p class="guess-again__before">{copy.report.guessAgain.before(titleOf(guess.picked))}</p>
-          <p class="guess-again__ask small muted">{copy.report.guessAgain.ask}</p>
-          <GuessPicker
-            name="guess-after"
-            findings={guessFindings}
-            assets={game.state.assets}
-            value={againLocked ?? againPick}
-            onChange={setAgainPick}
-            notes={guessNotes}
-            disabled={againLocked !== undefined}
-          />
-          {againLocked === undefined && (
+        <section class="card insurer" aria-labelledby="insurer-title">
+          <h2 id="insurer-title">{copy.report.insurer.heading}</h2>
+          <p class="insurer__summary">{copy.report.insurer.summary(insurerFixed, insurerTotal)}</p>
+          {insurer.length > 0 && (
+            <details class="fold insurer__fold">
+              <summary>{copy.report.insurer.toggle}</summary>
+              <ul class="insurer__list">
+                {insurer.map((r) => (
+                  <li key={r.family} class={`insurer__row insurer__row--${r.status}`}>
+                    <span class="insurer__name">{copy.report.insurer.families[r.family]}</span>
+                    <span class="insurer__status">{copy.report.insurer.status(r.fixed, r.total)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          <p class="insurer__fine small muted">{copy.report.insurer.finePrint}</p>
+        </section>
+
+        <section class="card hindsight" aria-labelledby="hindsight-title">
+          <h2 id="hindsight-title">{copy.report.hindsight.heading}</h2>
+          <p class="hindsight__summary">{copy.report.hindsight.summary(fixNow.length, fixNowFixed.length, fixNowFirst)}</p>
+          <p class="hindsight__explain small muted">{copy.report.hindsight.explain}</p>
+          <details class="fold hindsight__fold">
+            <summary>{copy.report.hindsight.toggle}</summary>
+            {HINDSIGHT_TIERS.map((tier) => {
+              const items = looking.filter((i) => i.tier === tier);
+              return (
+                <div key={tier} class={`hindsight__group hindsight__group--t${tier}`}>
+                  <h3 class="hindsight__label">
+                    <span class="hindsight__tier">{copy.report.hindsight.labels[tier]}</span>{' '}
+                    <span class="hindsight__count">{copy.report.hindsight.count(items.length)}</span>
+                  </h3>
+                  {items.length === 0 ? (
+                    <p class="hindsight__empty small muted">{copy.report.hindsight.empty}</p>
+                  ) : (
+                    <ul class="hindsight__list">
+                      {items.map((i) => (
+                        <li
+                          key={i.finding.id}
+                          class={`hindsight__row${i.brokenInto ? ' hindsight__row--broken' : i.fixedRound !== undefined ? ' hindsight__row--fixed' : ''}`}
+                        >
+                          <span class="hindsight__name">{findingTitle(i.finding)}</span>
+                          <span class="hindsight__status">{copy.report.hindsight.status(i.fixedRound, i.brokenInto)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </details>
+        </section>
+
+        {guess && guessFindings.length > 0 && (
+          <section class="card guess-again" aria-labelledby="guess-again-title">
+            <h2 id="guess-again-title">{copy.report.guessAgain.heading}</h2>
+            <p class="guess-again__before">{copy.report.guessAgain.before(titleOf(guess.picked))}</p>
+            <p class="guess-again__ask small muted">{copy.report.guessAgain.ask}</p>
+            <GuessPicker
+              name="guess-after"
+              findings={guessFindings}
+              assets={game.state.assets}
+              value={againLocked ?? againPick}
+              onChange={setAgainPick}
+              notes={guessNotes}
+              disabled={againLocked !== undefined}
+            />
+            {againLocked === undefined && (
+              <button
+                type="button"
+                class="btn btn--primary guess-again__lock"
+                disabled={againPick === undefined}
+                onClick={() => againPick !== undefined && setAgainLocked(againPick)}
+              >
+                {copy.guess.lock}
+              </button>
+            )}
+            <div class="guess-again__verdict" role="status">
+              {againLocked !== undefined && (
+                <>
+                  <p class="guess-again__line" ref={verdictRef} tabIndex={-1}>
+                    {againLocked === guess.picked
+                      ? copy.report.guessAgain.stuck(titleOf(guess.picked))
+                      : copy.report.guessAgain.changed(titleOf(guess.picked), titleOf(againLocked))}
+                  </p>
+                  <p class="guess-again__note small muted">{copy.report.guessAgain.note}</p>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+
+        <section class="card" aria-labelledby="compare-title">
+          <h2 id="compare-title">{copy.report.compareHeading}</h2>
+          <p class="small muted">{copy.report.compareHint}</p>
+          <ol id="compare-bars" class={`bars${allOrders ? '' : ' bars--folded'}`}>
+            {rows.map((r) => {
+              const tag = tagFor(r);
+              return (
+                <li
+                  key={r.id}
+                  class={`bar${r.id === 'you' ? ' bar--you' : ''}${r.cost === bestCost ? ' bar--best' : ''}${folded(r) ? ' bar--fold' : ''}`}
+                >
+                  <span class="bar__name">
+                    {r.name}
+                    {r.sub && <span class="bar__sub">{r.sub}</span>}
+                  </span>
+                  <span class="bar__value">
+                    {tag && <span class={`bar__tag${r.cost === bestCost ? ' bar__tag--best' : ' bar__tag--tie'}`}>{tag}</span>}
+                    {dollars(r.cost)}
+                  </span>
+                  <span class="bar__track">
+                    <span class="bar__fill" style={`width:${Math.max(3, (r.cost / maxCost) * 100)}%`} />
+                  </span>
+                  <details class="bar__fixes">
+                    <summary>{r.id === 'you' ? copy.report.fixesToggleYou : copy.report.fixesToggle(longName(r.id as StrategyId))}</summary>
+                    <ol class="fixlist">
+                      {fixesFor(r.id).map((ids, qi) => (
+                        <li key={qi}>
+                          <span class="fixlist__q">{copy.report.quarterShort(qi + 1)}</span>
+                          {ids.length === 0 ? (
+                            <span class="muted">{copy.report.fixesNone}</span>
+                          ) : (
+                            <ul class="fixlist__items">
+                              {ids.map((fid) => {
+                                const f = findingById.get(fid);
+                                return (
+                                  <li key={fid}>
+                                    {f && <Icon name={pack.meta.assetIcons[f.assetId]} />}
+                                    {f ? findingTitle(f) : fid}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                </li>
+              );
+            })}
+          </ol>
+          {foldedCount > 0 && (
             <button
               type="button"
-              class="btn btn--primary guess-again__lock"
-              disabled={againPick === undefined}
-              onClick={() => againPick !== undefined && setAgainLocked(againPick)}
+              class="btn btn--sm bars__toggle"
+              aria-expanded={allOrders}
+              aria-controls="compare-bars"
+              onClick={() => setAllOrders((v) => !v)}
             >
-              {copy.guess.lock}
+              {allOrders ? copy.report.ordersFewer : copy.report.ordersMore(foldedCount)}
             </button>
           )}
-          <div class="guess-again__verdict" role="status">
-            {againLocked !== undefined && (
-              <>
-                <p class="guess-again__line" ref={verdictRef} tabIndex={-1}>
-                  {againLocked === guess.picked
-                    ? copy.report.guessAgain.stuck(titleOf(guess.picked))
-                    : copy.report.guessAgain.changed(titleOf(guess.picked), titleOf(againLocked))}
-                </p>
-                <p class="guess-again__note small muted">{copy.report.guessAgain.note}</p>
-              </>
-            )}
+          <div class="longrun" aria-busy={longRunLine ? undefined : 'true'}>
+            <span class="kicker">{copy.report.longRunHeading}</span>
+            {longRunLine ? <p>{longRunLine}</p> : <p class="muted">{copy.report.longRunPending(YEARS)}</p>}
+          </div>
+          <DiceExplainer />
+        </section>
+
+        <section class="card card--quiet">
+          <p class="lesson">{copy.report.lesson}</p>
+          <p>{copy.report.lessonDetail}</p>
+        </section>
+
+        <div class="attacker-open">
+          <button type="button" class="btn" ref={attackerButton} onClick={() => setAttackerOpen(true)}>
+            {copy.report.attacker.open}
+          </button>
+        </div>
+
+        {ctaFirst && panel}
+
+        <section class="after" aria-label={copy.report.afterKicker}>
+          <span class="kicker">{copy.report.afterKicker}</span>
+          <div class="btn-row">
+            <button type="button" class="btn" onClick={onReplaySame}>
+              {copy.report.replaySame}
+            </button>
+            <button type="button" class="btn" onClick={onReplayNew}>
+              {copy.report.replayNew}
+            </button>
+            <button type="button" class="btn" onClick={onReplayOther}>
+              {copy.report.replayOther}
+            </button>
+          </div>
+          <div class="after__pass">
+            <ShareImage data={shareData} />
+            <div class="share-row">
+              <input type="text" readOnly value={shareUrl} aria-label={copy.report.shareHeading} onFocus={(e) => (e.target as HTMLInputElement).select()} />
+              <button type="button" class="btn" onClick={() => copyText('link', shareUrl)} aria-live="polite">
+                {copied === 'link' ? copy.report.copied : copy.report.copyLink}
+              </button>
+            </div>
+            <div class="share-row share-row--text">
+              <p class="small share-text">{resultText}</p>
+              <button type="button" class="btn" onClick={() => copyText('text', resultText)} aria-live="polite">
+                {copied === 'text' ? copy.report.copied : copy.report.copyResult}
+              </button>
+            </div>
           </div>
         </section>
-      )}
 
-      <section class="card" aria-labelledby="compare-title">
-        <h2 id="compare-title">{copy.report.compareHeading}</h2>
-        <p class="small muted">{copy.report.compareHint}</p>
-        <ol id="compare-bars" class={`bars${allOrders ? '' : ' bars--folded'}`}>
-          {rows.map((r) => {
-            const tag = tagFor(r);
-            return (
-              <li
-                key={r.id}
-                class={`bar${r.id === 'you' ? ' bar--you' : ''}${r.cost === bestCost ? ' bar--best' : ''}${folded(r) ? ' bar--fold' : ''}`}
-              >
-                <span class="bar__name">
-                  {r.name}
-                  {r.sub && <span class="bar__sub">{r.sub}</span>}
-                </span>
-                <span class="bar__value">
-                  {tag && <span class={`bar__tag${r.cost === bestCost ? ' bar__tag--best' : ' bar__tag--tie'}`}>{tag}</span>}
-                  {dollars(r.cost)}
-                </span>
-                <span class="bar__track">
-                  <span class="bar__fill" style={`width:${Math.max(3, (r.cost / maxCost) * 100)}%`} />
-                </span>
-                <details class="bar__fixes">
-                  <summary>{r.id === 'you' ? copy.report.fixesToggleYou : copy.report.fixesToggle(longName(r.id as StrategyId))}</summary>
-                  <ol class="fixlist">
-                    {fixesFor(r.id).map((ids, qi) => (
-                      <li key={qi}>
-                        <span class="fixlist__q">{copy.report.quarterShort(qi + 1)}</span>
-                        {ids.length === 0 ? (
-                          <span class="muted">{copy.report.fixesNone}</span>
-                        ) : (
-                          <ul class="fixlist__items">
-                            {ids.map((fid) => {
-                              const f = findingById.get(fid);
-                              return (
-                                <li key={fid}>
-                                  {f && <Icon name={pack.meta.assetIcons[f.assetId]} />}
-                                  {f ? findingTitle(f) : fid}
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              </li>
-            );
-          })}
-        </ol>
-        {foldedCount > 0 && (
-          <button
-            type="button"
-            class="btn btn--sm bars__toggle"
-            aria-expanded={allOrders}
-            aria-controls="compare-bars"
-            onClick={() => setAllOrders((v) => !v)}
-          >
-            {allOrders ? copy.report.ordersFewer : copy.report.ordersMore(foldedCount)}
-          </button>
-        )}
-        <div class="longrun" aria-busy={longRunLine ? undefined : 'true'}>
-          <span class="kicker">{copy.report.longRunHeading}</span>
-          {longRunLine ? <p>{longRunLine}</p> : <p class="muted">{copy.report.longRunPending(YEARS)}</p>}
-        </div>
-        <DiceExplainer />
-      </section>
-
-      <section class="card card--quiet">
-        <p class="lesson">{copy.report.lesson}</p>
-        <p>{copy.report.lessonDetail}</p>
-      </section>
-
-      {ctaFirst && panel}
-
-      <section class="after" aria-label={copy.report.afterKicker}>
-        <span class="kicker">{copy.report.afterKicker}</span>
-        <div class="btn-row">
-          <button type="button" class="btn" onClick={onReplaySame}>
-            {copy.report.replaySame}
-          </button>
-          <button type="button" class="btn" onClick={onReplayNew}>
-            {copy.report.replayNew}
-          </button>
-          <button type="button" class="btn" onClick={onReplayOther}>
-            {copy.report.replayOther}
-          </button>
-        </div>
-        <div class="after__pass">
-          <ShareImage data={shareData} />
-          <div class="share-row">
-            <input type="text" readOnly value={shareUrl} aria-label={copy.report.shareHeading} onFocus={(e) => (e.target as HTMLInputElement).select()} />
-            <button type="button" class="btn" onClick={() => copyText('link', shareUrl)} aria-live="polite">
-              {copied === 'link' ? copy.report.copied : copy.report.copyLink}
-            </button>
-          </div>
-          <div class="share-row share-row--text">
-            <p class="small share-text">{resultText}</p>
-            <button type="button" class="btn" onClick={() => copyText('text', resultText)} aria-live="polite">
-              {copied === 'text' ? copy.report.copied : copy.report.copyResult}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {!ctaFirst && panel}
-    </div>
+        {!ctaFirst && panel}
+      </div>
+      {attackerOpen && <AttackerYear game={game} pack={pack} onBack={() => setAttackerOpen(false)} />}
+    </>
   );
 }

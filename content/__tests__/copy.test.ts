@@ -619,3 +619,31 @@ describe('smallbiz before-and-after guess (B40)', () => {
     expect(all).not.toMatch(/%|odds|chance|exploit/i);
   });
 });
+
+describe('smallbiz year from the other side (B48)', () => {
+  const a = copy.report.attacker;
+
+  it('leads with the count, singular and plural', () => {
+    expect(a.count(3, 4)).toBe('You locked 3 doors they later tried. They got in 4 times.');
+    expect(a.count(1, 1)).toBe('You locked 1 door they later tried. They got in once.');
+    expect(a.count(0, 0)).toBe('None of the doors you locked were tried. They never got in.');
+    expect(a.count(2, 0)).toBe('You locked 2 doors they later tried. They never got in.');
+  });
+
+  it('says when a locked door was fixed, and folds extra near misses', () => {
+    expect(a.blocked(2, 3)).toBe('They tried it. It was locked: you fixed it in your 2nd quarter.');
+    expect(a.blocked(3, 3)).toBe('They tried it. It was locked: you fixed it this quarter.');
+    expect(a.moreClose(1)).toBe('And 1 more near miss.');
+    expect(a.moreClose(3)).toBe('And 3 more near misses.');
+    expect(a.quarter('Quarter', 2)).toBe('Quarter 2');
+  });
+
+  it('carries no jargon and never mentions odds', () => {
+    const all = [
+      ...[a.open, a.heading, a.intro, a.count(2, 3), a.blocked(1, 2), a.gotIn, a.closeCall, a.moreClose(2), a.quiet, a.back],
+      ...Object.values(a.tags),
+    ].join(' ');
+    expect(all).not.toMatch(JARGON);
+    expect(all).not.toMatch(/%|odds|chance|exploit|\broll/i);
+  });
+});
