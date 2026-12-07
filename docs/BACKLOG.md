@@ -66,6 +66,8 @@ Nick asked for every todo row to be completed, then a commit, push and deploy. T
 
 Final check, 2026-12-07, on ba1f8dc. No todo rows left; B17 still needs-decision. `npm test` (56 files, 608 tests), typecheck, the build and the `BASE_PATH=/game/` build (assets under `/game/`) pass. Checked by eye in Playwright on the dev server, no console errors: B5 share picture and style title, B22 phone reveal (Skip in the header, break-in and Next above the fold at 375 px), B26 insurer card, B28 collapsed slip at 375 px, B29 one coach line at 1280 px, B40 guess before quarter 1 and on the report, B41 (layout shift 0 on the intro), B48 attacker screen (focus returns to its button on Back). Deploy: the FlintScope site workflow (`site/.github/workflows/deploy.yml` in gizmo2222/FlintScope) checks out gizmo2222/VM-triage `main`, runs its tests, builds for `/game/` and mirrors `game/`; it runs daily on a schedule (recent runs about 18:00 UTC), on pushes to the site repo, and by hand with `gh workflow run deploy.yml -R gizmo2222/FlintScope`.
 
+Deployed 2026-12-07 with Nick's yes: run 47888399909 built VM-triage bb44644 (56 test files passed) and uploaded. flintscope.com/game/ serves `smallbiz-D4RLjGY9.js`, the same hash as the local `/game/` build, and the attacker screen opens live with no console errors.
+
 ## How the L items split
 
 Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker-view replay is B47-B48.
