@@ -2,7 +2,7 @@ import type { ActiveModifier, Asset, Finding, GameEvent, Id, StrategyId } from '
 import { TUNING } from '@engine/tuning';
 import type { ScenarioMeta } from '../types';
 import type { InsurerFamilyId } from '../insurer';
-import type { HindsightTier } from '@engine/index';
+import type { AttackOutcome, HindsightTier } from '@engine/index';
 import { SITE_TITLE } from './meta';
 
 /**
@@ -375,6 +375,36 @@ export const copy = {
       changed: (first: string, second: string) => `You changed your mind: ${first}, then ${second}.`,
       stuck: (title: string) => `You stuck with ${title}.`,
       note: "There is no right answer here, only what this year's dice did. Another year would roll them differently.",
+    },
+    /**
+     * B48: the year from the other side, from engine `attackerView`. An optional screen behind a
+     * button on the report. Never the odds, the dice or a percentage: only what they tried and how it went.
+     */
+    attacker: {
+      open: 'See the year from the other side',
+      heading: 'The year from the other side',
+      intro: 'The same year, seen by the people trying your doors. Each quarter they start with the easiest door.',
+      /** The one-line count: distinct doors the player fixed that were later tried, and the year's break-ins. */
+      count: (locked: number, gotIn: number) => {
+        const lockedLine =
+          locked === 0
+            ? 'None of the doors you locked were tried.'
+            : `You locked ${locked === 1 ? '1 door' : `${locked} doors`} they later tried.`;
+        const inLine = gotIn === 0 ? 'They never got in.' : gotIn === 1 ? 'They got in once.' : `They got in ${gotIn} times.`;
+        return `${lockedLine} ${inLine}`;
+      },
+      quarter: (label: string, n: number) => `${label} ${n}`,
+      tags: { blocked: 'Locked', 'got-in': 'Got in', 'close-call': 'Nearly' } satisfies Record<AttackOutcome, string>,
+      blocked: (fixedRound: number, round: number) =>
+        fixedRound === round
+          ? 'They tried it. It was locked: you fixed it this quarter.'
+          : `They tried it. It was locked: you fixed it in your ${ordinal(fixedRound)} quarter.`,
+      gotIn: 'They got in through it.',
+      closeCall: 'They tried it and nearly got in.',
+      /** Close calls past the cap of two a quarter, folded into one line. */
+      moreClose: (n: number) => (n === 1 ? 'And 1 more near miss.' : `And ${n} more near misses.`),
+      quiet: 'They found nothing worth trying.',
+      back: 'Back to your year',
     },
     compareHeading: 'Same problems. Same luck. Different order.',
     compareHint: 'How the year would have gone with each order. Shorter bar is better.',

@@ -7,6 +7,7 @@ import { Intro } from './screens/Intro';
 import { Round } from './screens/Round';
 import { RoundResult } from './screens/RoundResult';
 import { ReportCard } from './screens/ReportCard';
+import { AttackerYear } from './screens/AttackerYear';
 import { FindingCard } from './components/FindingCard';
 import { SMALLBIZ_STRATEGY_IDS, strategyNamesFor, copy, styleFor } from '@content/copy/smallbiz';
 import { days } from '@skins/shared/format';
@@ -74,6 +75,23 @@ describe.each(allPacks.map((p) => [p.id, p] as const))('screens render for %s', 
     expect(report).toContain(`href="https://flintscope.gumroad.com/l/starter?utm_source=whatfirst&amp;utm_content=starter-${pack.id}"`);
     expect(report).toContain(`utm_source=whatfirst&amp;utm_content=free-six-${pack.id}"`);
     expect(report).toMatch(/Same dice for you: http:\/\/localhost\/\?b=[a-z]+&amp;s=7&amp;l=\d+</);
+  });
+
+  it('the year from the other side (B48) has no jargon and no odds', () => {
+    // A year of no fixes and a year played by the FlintScope order, so both break-ins and locked doors show.
+    for (const pick of [() => [], (g: Parameters<typeof autoPick>[0]) => autoPick(g, 'blended')]) {
+      let game = createGame(pack, 7);
+      for (;;) {
+        game = commitFixes(game, pack, pick(game));
+        if (game.state.phase === 'finished') break;
+        game = nextRound(game, pack);
+      }
+      const html = render(<AttackerYear game={game} pack={pack} onBack={noop} />);
+      expect(html).toContain(copy.report.attacker.heading);
+      expect(html).toContain(copy.report.attacker.quarter(pack.meta.roundLabel, pack.config.rounds));
+      expect(html).not.toMatch(JARGON);
+      expect(html).not.toMatch(/\d\s*%/);
+    }
   });
 });
 

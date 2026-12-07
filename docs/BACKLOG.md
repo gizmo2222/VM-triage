@@ -55,7 +55,7 @@ Size: S under an hour, M a session, L several sessions. Value: 3 high, 1 low. St
 | B45 | preact 11, step 1: upgrade on its own branch, fix typecheck and the suite, note every JSX or runtime change (do not merge until B46) | findings phase 5 risky | M | 1 | done 2026-12-06 |
 | B46 | preact 11, step 2: screenshot pass of both skins at 375, 768, 1280 px plus axe, forced colours and motion-on; fix what moved; then merge B45 and B46 together | findings phase 5 risky | M | 1 | done 2026-12-06 |
 | B47 | Attacker-view replay, step 1: design note in this file and engine data (which break-ins, in what order, from truth the engine holds), with tests | research #21 | M | 1 | done 2026-12-06 |
-| B48 | Attacker-view replay, step 2: optional screen after the report behind a button, copy in `content/`, jargon test passing | research #21 | M | 1 | todo |
+| B48 | Attacker-view replay, step 2: optional screen after the report behind a button, copy in `content/`, jargon test passing | research #21 | M | 1 | done 2026-12-07 |
 | B49 | Break-in "Why:" line drops "open to the internet" for findings tagged `physical` (dental `pay-paper-slips` read "Card slips in an unlocked drawer. Why: open to the internet"); `breakInReasons` in content/copy/smallbiz.ts plus a copy test | B35 playtest | S | 1 | todo |
 
 Not carried over: `frame-ancestors` (flintscope.com already sends `frame-ancestors 'none'` and `X-Frame-Options: DENY`); the pro tie comparator and the unguarded pro `applyPlaytest` (fixed in phase 10); the four surviving mutants and two uncovered paths (equivalent or masked, overhaul-findings.md "Phase 3"); @types/node 26 (waits for CI to move past Node 22); CRLF files (index is LF).
