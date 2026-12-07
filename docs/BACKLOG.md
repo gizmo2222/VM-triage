@@ -68,6 +68,14 @@ Nick asked for every todo row to be completed, then a commit, push and deploy. T
 
 Both L items were split on 2026-12-04 (Nick): preact 11 is B45-B46, the attacker-view replay is B47-B48.
 
+## B47 design: attacker-view replay (2026-12-06)
+
+The report gets an optional "See the year from the other side" screen (B48). It must not lengthen the five minutes, so it sits behind a button after the report and is never in the main flow.
+
+- Data (B47, done): `attackerView(scenario, game)` in engine/attacker.ts. No new state and no new randomness: it replays the recorded fixes over the game's own truth, so it works for any finished year, a resumed year and a same-deck replay. Per quarter it lists three kinds of attacker try, easiest door first: `got-in` (the year's break-ins, same set as the incidents), `blocked` (a door the player fixed, this quarter or earlier, that the dice would have opened then) and `close-call` (an open door the dice missed by less than `TUNING.closeCallFactor`, 1.5, times its odds). Audit failures are not attacker tries and stay out.
+- Screen (B48): one block per quarter, in order: "They tried the X. It was locked: you fixed it in your 2nd quarter." / "They got in through the Y." / "They tried the Z and nearly got in." Use `plainTitle` (or the pack headline) and the room name; no odds, rolls or percentages on the small-business skin (the pro skin may show `odds`). Lead with a one-line count ("You locked 3 doors they later tried. They got in 4 times.") and cap close calls at two per quarter so the screen stays short. Copy in content/copy/smallbiz.ts under `report.attacker`; jargon test must cover it. Back returns to the report with focus on the button that opened it.
+- Open for Nick, not blocking: whether the share picture or result line should carry the "doors locked" count. Recommendation: no, keep the share line as it is.
+
 ## Done
 
 (Rows move here with the date and three lines on what changed.)

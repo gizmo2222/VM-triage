@@ -15,6 +15,12 @@ export const TUNING = {
   likelihoodNoise: 0.3,
   likelihoodFloor: 0.02,
 
+  /**
+   * Attacker view (engine/attacker.ts, B47): an open door counts as a close call when its die
+   * missed by less than this times its odds. Read by the replay only, never by play.
+   */
+  closeCallFactor: 1.5,
+
   minCapacity: 1,
   /** Emergency cleanup after incidents never costs more than this many points of the next round. */
   maxEmergencyDebt: 2,

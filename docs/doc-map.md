@@ -99,6 +99,10 @@ Player style for the report (B5).
 - `overlap` L12-19: Jaccard of two pick lists; two empty lists match.
 - `nearestInstinct(scenario, game, ids)` L28-51: replays the player's year (same seed and deck) and, each quarter, scores every strategy's `autoPick` against the player's fixes; mean over quarters; ties go to the earliest id. Tests: `engine/__tests__/style.test.ts` (65).
 
+### engine/attacker.ts (B47)
+
+- `attackerView(scenario, game)`: the year from the attacker's side, one `AttackerRound` per played quarter. Replays the recorded fixes over the game's own truth (`createGame` with the same seed and deck, then truth swapped in) and lists, easiest door first (odds descending, ties by id), each `AttackerTry`: `got-in` (equals that quarter's exploited incidents), `blocked` (fixed this quarter or earlier and the die would have won; carries `fixedRound`), `close-call` (open, die missed by under `TUNING.closeCallFactor` x odds). Fixed doors keep later known-exploited marks. Audit failures are not tries. Tests: `engine/__tests__/attacker.test.ts`.
+
 ### engine/hindsight.ts (52 lines)
 Hindsight labels for the report (B39).
 - `HindsightTier` L6 (0..3), `HindsightItem` L8-16 (finding, tier, fixedRound, brokenInto).
@@ -137,7 +141,7 @@ Every magic number. Balance test gates changes.
 - `BLENDED_AUDIT_BONUS` (end of file): 0.12, score bonus for items an open audit asks about; moved here from strategies.ts.
 
 ### engine/index.ts (39 lines)
-Barrel: re-exports all of types, prng, tuning, strategies, resolve, game, scorecard, style, hindsight and guess (public API of the engine). Does not re-export `ResolveInput` / `ResolveResult`.
+Barrel: re-exports all of types, prng, tuning, strategies, resolve, game, scorecard, style, hindsight, attacker and guess (public API of the engine). Does not re-export `ResolveInput` / `ResolveResult`.
 
 ### engine/__tests__/game.test.ts (322 lines)
 validateScenario, createGame, commitFixes (capacity, exploit rolls, emergency debt, finish), events, impactOf, autoPick/runStrategy, buildScorecard, deck override, script replay, replayGrade, replayLuck, longRun.
