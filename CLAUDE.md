@@ -17,7 +17,7 @@ Dev server on http://localhost:5173 (`.claude/launch.json` config `dev` pins the
 ```powershell
 npm test
 ```
-Vitest, 52 files and 584 tests, about 6 seconds warm (up to 25 cold). DOM tests (screens, components, App flows) run under happy-dom, chosen per file by a `// @vitest-environment happy-dom` docblock; the rest run in Node. The balance test (500 seeds per scenario, all strategies, both configurations) is the slow part and is the gate on any change to findings, events or `engine/tuning.ts`. One file:
+Vitest, 54 files and 591 tests, about 6 seconds warm (up to 25 cold). DOM tests (screens, components, App flows) run under happy-dom, chosen per file by a `// @vitest-environment happy-dom` docblock; the rest run in Node. The balance test (500 seeds per scenario, all strategies, both configurations) is the slow part and is the gate on any change to findings, events or `engine/tuning.ts`. One file:
 ```powershell
 npx vitest run engine/__tests__/game.test.ts
 ```
@@ -46,6 +46,10 @@ $env:GAME_PRO = '1'; npm run build; Remove-Item Env:GAME_PRO
 ```
 ```powershell
 $env:BASE_PATH = '/game/'; npm run build; Remove-Item Env:BASE_PATH
+```
+Screenshot pass (B46, see `tools/README.md`): build with `GAME_PRO=1`, serve it with `npx vite preview --port 4311 --strictPort`, then shoot every screen of both skins at 375, 768 and 1280 px plus motion-on and forced colours at 375 px, with axe-core and console errors (installed Playwright Chromium, no download; output in the git-ignored `ui-shots\`). A run against another build is pixel-diffed with `-Mode Compare -DirA ... -DirB ...`.
+```powershell
+.\tools\ui-shots.ps1 -Mode Shoot -Url http://localhost:4311 -Out ui-shots\now -Strict
 ```
 There is no deploy step here. The FlintScope site repo checks out `main`, runs the tests, builds with `BASE_PATH=/game/` and syncs `dist/` to the server.
 

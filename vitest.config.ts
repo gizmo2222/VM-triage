@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [preact()],
   resolve: { alias: aliases(import.meta.dirname) },
   test: {
-    include: ['engine/**/*.test.ts', 'content/**/*.test.ts', 'skins/**/*.test.{ts,tsx}', 'build/**/*.test.ts'],
+    include: ['engine/**/*.test.ts', 'content/**/*.test.ts', 'skins/**/*.test.{ts,tsx}', 'build/**/*.test.ts', 'tools/**/*.test.ts'],
     environment: 'node',
   },
 });
