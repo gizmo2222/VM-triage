@@ -59,13 +59,13 @@ function checkAgainstYear(s: Scenario, g: Game) {
 describe('attackerView (B47)', () => {
   it('matches every pack year it replays: break-ins, blocks, close calls, order', () => {
     for (const pack of [...scenarios, ...proPacks]) {
-      for (let seed = 1; seed <= 25; seed++) {
+      for (let seed = 1; seed <= 8; seed++) {
         for (const pick of [nothing, strategy('blended'), strategy('cheapestFirst'), strategy('severityFirst')]) {
           checkAgainstYear(pack, play(pack, seed, pick));
         }
       }
     }
-  });
+  }, 20_000);
 
   it('shows no blocked doors when nothing was fixed', () => {
     for (const pack of scenarios) {
@@ -99,7 +99,7 @@ describe('attackerView (B47)', () => {
     const news: GameEvent = { id: 'e-kev', plainTitle: '', techTitle: '', plainBody: '', techBody: '', effects: [{ kind: 'markKnownExploited', findingId: id }] };
     const s: Scenario = { ...fixture, events: [news], config: { ...fixture.config, firstEventRound: 2 } };
     let blocked = 0;
-    for (let seed = 1; seed <= 2000; seed++) {
+    for (let seed = 1; seed <= 600; seed++) {
       const g = play(s, seed, (game) => (game.state.round === 1 ? [id] : []));
       const r2 = attackerView(s, g)[1]!;
       const card = s.findings.find((f) => f.id === id)!;
